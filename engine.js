@@ -83,8 +83,13 @@ function buildLevel(n){
   platforms.push({x:1060,y:GROUND-120,w:165,h:54,type:'platform',route:1,tier:0});
   power('heart',1180,GROUND-68);
  }
+ const checkpoints=isFinal(n)?[]:floor.slice(1).map((f,i)=>{
+   let x=f.x+Math.min(230,Math.max(92,f.w*.28));
+   while(platforms.some(q=>q.type==='crate'&&Math.abs(q.x-x)<110)&&x<f.x+f.w-210)x+=85;
+   return {id:i,x:Math.round(x),y:GROUND-96,w:70,h:96,active:false};
+ });
  const boss=isFinal(n)?{x:1990,y:GROUND-154,w:174,h:154,hp:d.boss,max:d.boss,clock:0,phase:'closed',phaseClock:0,open:false,stun:0,active:false,done:false,round:0}:null;
- return {...d,floor,platforms,routes,items,powerups,enemies,drones,boss,gate:d.length-100,final:isFinal(n)};
+ return {...d,floor,platforms,routes,items,powerups,enemies,drones,checkpoints,boss,gate:d.length-100,final:isFinal(n)};
 }
 class Game {
  constructor(stage=0,score=0){this.stage=clamp(Number(stage)||0,0,LEVELS.length-1);this.score=Number(score)||0;this.completed=false;this.startLevel(this.stage)}
@@ -92,10 +97,43 @@ class Game {
   this.stage=stage;this.stageStartScore=this.score;this.world=buildLevel(stage);
   this.player={x:105,y:GROUND-PLAYER.h,w:PLAYER.w,h:PLAYER.h,vx:0,vy:0,ground:true,coyote:.12,extraJump:false,facing:1,inv:0,hearts:3,checkpoint:105,powers:{feather:false,shield:false,star:false}};
   this.gathered={};this.world.target.forEach(([k])=>this.gathered[k]=0);
-  this.camera=0;this.cameraY=0;this.clock=0;this.mode='play';this.pulses=[];this.hazards=[];this.events=[];this.cool=0;this.prevJump=false;this.prevAct=false;this.lastMessage='';this.gateTip=false;this.completed=false;
+  this.camera=0;this.cameraY=0;this.clock=0;this.mode='play';this.pulses=[];this.hazards=[];this.events=[];this.cool=0;this.prevJump=false;this.prevAct=false;this.jumpBuffer=0;this.lastCheckpoint=-1;this.checkpointSave=null;this.lastMessage='';this.gateTip=false;this.completed=false;
  }
  get total(){return this.world.target.reduce((s,[,v])=>s+v,0)}
  get amount(){return Object.values(this.gathered).reduce((a,b)=>a+b,0)}
+ get nextObjective(){
+  if(this.world.final)return null;
+  const p=this.player;return this.world.items.filter(i=>!i.taken).sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0]||null;
+ }
+ snapshot(){
+   const w=this.world,p=this.player;
+   return {stage:this.stage,score:this.score,stageStartScore:this.stageStartScore,checkpoint:this.lastCheckpoint,items:w.items.filter(i=>i.taken).map(i=>i.id),powersTaken:w.powerups.map((i,n)=>i.taken?n:-1).filter(i=>i>=0),powers:{...p.powers},hearts:p.hearts};
+ }
+ restore(saved,refill=false){
+   if(!saved||saved.stage!==this.stage||this.world.final)return false;
+   const w=this.world,p=this.player;
+   if(!Array.isArray(saved.items)||!Array.isArray(saved.powersTaken))return false;
+   const ci=Number.isInteger(saved.checkpoint)?saved.checkpoint:-1;
+   this.lastCheckpoint=ci>=0&&ci<w.checkpoints.length?ci:-1;
+   const chosen=w.checkpoints[this.lastCheckpoint];
+   const taken=new Set(saved.items.filter(Number.isInteger)),powersTaken=new Set(saved.powersTaken.filter(Number.isInteger));
+   w.items.forEach(i=>{i.taken=taken.has(i.id);if(i.taken)this.gathered[i.key]++});
+   w.powerups.forEach((v,i)=>{v.taken=powersTaken.has(i)});
+   w.checkpoints.forEach((v,i)=>v.active=i<=this.lastCheckpoint);
+   p.checkpoint=chosen?chosen.x:105;p.x=p.checkpoint;p.y=GROUND-p.h;p.vx=p.vy=0;p.ground=true;p.inv=1.6;
+   p.hearts=refill?3:clamp(Number(saved.hearts)||1,1,3);
+   for(const k in p.powers)p.powers[k]=!!saved.powers?.[k]&&w.powerups.some(i=>i.taken&&i.key===k);
+   p.extraJump=p.powers.feather;
+   this.stageStartScore=Math.max(0,Number(saved.stageStartScore)||0);
+   this.score=Math.max(this.stageStartScore,Number(saved.score)||0);
+   this.camera=clamp(p.x-W*.32,0,Math.max(0,w.length-W));return true;
+ }
+ retryCheckpoint(){
+   if(this.world.final){this.restart();return;}
+   const saved=this.checkpointSave||this.snapshot();
+   this.startLevel(this.stage);this.restore(saved,true);
+   this.checkpointSave=this.snapshot();
+ }
  get ready(){return this.world.target.every(([k,c])=>this.gathered[k]>=c)}
  emit(type,data={}){this.events.push({type,...data})}
  msg(t){this.lastMessage=t;this.emit('message',{text:t})}
@@ -115,12 +153,13 @@ class Game {
   const target=move*(312+Math.min(this.stage,4)*2),accel=p.ground?17:9;
   p.vx+=(target-p.vx)*Math.min(1,accel*dt);
   p.coyote=p.ground?.12:Math.max(0,p.coyote-dt);if(p.ground)p.extraJump=!!p.powers.feather;
-  if(input.jump&&!this.prevJump){
-   if(p.ground||p.coyote>0){p.vy=-780;p.ground=false;p.coyote=0;this.emit('jump')}
-   else if(p.extraJump){p.vy=-635;p.extraJump=false;this.emit('doubleJump',{x:p.x+p.w/2,y:p.y+p.h});}
+  this.jumpBuffer=Math.max(0,this.jumpBuffer-dt);if(input.jump&&!this.prevJump)this.jumpBuffer=.13;
+  if(this.jumpBuffer>0){
+   if(p.ground||p.coyote>0){p.vy=-780;p.ground=false;p.coyote=0;this.jumpBuffer=0;this.emit('jump')}
+   else if(p.extraJump){p.vy=-635;p.extraJump=false;this.jumpBuffer=0;this.emit('doubleJump',{x:p.x+p.w/2,y:p.y+p.h});}
   }
   this.prevJump=!!input.jump;
-  if(input.act&&!this.prevAct&&this.cool<=0){
+  if(input.act&&this.cool<=0){
    this.cool=p.powers.star?.28:.45;this.pulses.push({x:p.x+p.w/2+p.facing*24,y:p.y+49,vx:p.facing*(p.powers.star?880:725),r:p.powers.star?32:22,age:0,life:p.powers.star?.65:.52,star:p.powers.star});this.emit('pulse');
   }
   this.prevAct=!!input.act;
@@ -145,14 +184,20 @@ class Game {
    if(q){p.y=q.y+q.h;p.vy=22;}
   }
   if(p.y>H+70){p.inv=0;this.hurt('fall');if(this.mode==='lost')return}
-  for(const item of w.items)if(!item.taken&&hit({...item,y:item.y-8,h:item.h+17},p)){
-   item.taken=true;this.gathered[item.key]++;this.score+=100;this.emit('collect',{key:item.key,x:item.x+item.w/2,y:item.y});if(this.ready)this.msg('Alle Zutaten gesammelt! Zum goldenen Ofen!');
+  for(const c of w.checkpoints)if(!c.active&&c.id>this.lastCheckpoint&&p.ground&&hit(c,p)){
+   c.active=true;this.lastCheckpoint=c.id;p.checkpoint=c.x;
+   w.checkpoints.forEach(q=>{if(q.id<c.id)q.active=true});
+   this.score+=75;this.checkpointSave=this.snapshot();
+   this.emit('checkpoint',{x:c.x+c.w/2,y:c.y});
+ }
+ for(const item of w.items)if(!item.taken&&hit({...item,y:item.y-8,h:item.h+17},p)){
+   item.taken=true;this.gathered[item.key]++;this.score+=100;this.emit('collect',{key:item.key,x:item.x+item.w/2,y:item.y});this.checkpointSave=this.snapshot();if(this.ready)this.msg('Alle Zutaten gesammelt! Zum goldenen Ofen!');
   }
   for(const item of w.powerups)if(!item.taken&&hit(item,p)){
    if(item.key==='heart'&&p.hearts>=3)continue;
    item.taken=true;this.score+=50;
    if(item.key==='heart')p.hearts=Math.min(3,p.hearts+1);else{p.powers[item.key]=true;if(item.key==='feather')p.extraJump=true;}
-   this.emit('power',{key:item.key,x:item.x+item.w/2,y:item.y});
+   if(!w.final)this.checkpointSave=this.snapshot();this.emit('power',{key:item.key,x:item.x+item.w/2,y:item.y});
   }
   for(const e of w.enemies){e.stun=Math.max(0,e.stun-dt);if(e.stun)continue;e.x+=e.dir*e.speed*dt;if(e.x<e.left||e.x>e.right){e.x=clamp(e.x,e.left,e.right);e.dir*=-1}
    if(hit(p,e)){if(p.vy>0&&oldY+p.h<=e.y+24){e.stun=4;p.vy=-420;this.score+=40;this.emit('stun',{x:e.x,y:e.y})}else this.hurt('pastry')}}
@@ -167,7 +212,10 @@ class Game {
     else if(b.phase==='attack')b.phase='open';else if(b.phase==='open')b.phase='closed';else b.phase='warning';
    }
    b.open=b.phase==='open';
-   if(hit(p,b)&&!b.stun&&p.inv<=0){p.x=Math.min(p.x,b.x-p.w);p.vx=-80;this.hurt('boss')}
+   if(hit(p,b)){
+    p.x=oldX>=b.x+b.w-5?b.x+b.w:b.x-p.w;p.vx=0;
+    if(!b.stun&&p.inv<=0)this.hurt('boss');
+   }
   }
   for(const pulse of this.pulses){pulse.age+=dt;pulse.x+=pulse.vx*dt;const box={x:pulse.x-pulse.r,y:pulse.y-pulse.r,w:pulse.r*2,h:pulse.r*2};
    for(const e of w.enemies)if(!e.stun&&hit(box,e)){e.stun=3;pulse.age=pulse.life;this.score+=30;this.emit('stun',{x:e.x,y:e.y});break}
