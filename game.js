@@ -1,10 +1,10 @@
 'use strict';
 (()=>{
-const {Game,LEVELS,NAMES,GROUND,SAVE,isFinal,migrateSave,BOSS_LABELS}=window.BounzyEngine;const FB=window.BounzyFeedback,MR=window.BounzyMaster;
+const {Game,LEVELS,NAMES,GROUND,SAVE,isFinal,migrateSave,BOSS_LABELS,dronePose}=window.BounzyEngine;const FB=window.BounzyFeedback,MR=window.BounzyMaster;
 const $=id=>document.getElementById(id);
 const canvas=$('canvas'),ctx=canvas.getContext('2d',{alpha:false});let W=1280,H=720,worldOffset=0,portrait=false;
-let redrawDirty=true;const art={};const names=['chef-idle','chef-run','chef-jump','chef-run1','chef-run2','chef-run3','chef-air1','chef-air2','chef-win','milk','egg','butter','flour','oven','pastry','ground','crate','sign','flowers','bridge','portal','sugar','salt','yeast','heart','feather','shield','star','stone-depth','brioche','swirl','checkpoint','dough-roll','ferry','village','farm','mill','castle','bakery','chocolate-market','chocolate'];
-const backgrounds=new Set(['village','farm','mill','castle','bakery','chocolate-market']);
+let redrawDirty=true;const art={};const names=['chef-idle','chef-run','chef-jump','chef-run1','chef-run2','chef-run3','chef-air1','chef-air2','chef-win','milk','egg','butter','flour','oven','pastry','ground','crate','sign','flowers','bridge','portal','sugar','salt','yeast','heart','feather','shield','star','stone-depth','brioche','swirl','checkpoint','dough-roll','ferry','village','farm','mill','castle','bakery','chocolate-market','chocolate','butter-lane','chocolate-arena','arena-paving','choco-boss-closed','choco-boss-open'];
+const backgrounds=new Set(['village','farm','mill','castle','bakery','chocolate-market','butter-lane','chocolate-arena','arena-paving']);
 for(const k of names){const im=new Image;im.onload=()=>{redrawDirty=true};im.onerror=()=>{redrawDirty=true};im.src='assets/'+k+(backgrounds.has(k)?'.webp':'.png');art[k]=im}
 const ready=k=>art[k]&&art[k].complete&&art[k].naturalWidth>0;
 const state={left:false,right:false,jump:false,act:false},contacts=new Map(),keysDown=new Set();
@@ -58,7 +58,7 @@ function closeCard(){redrawDirty=true;$('dialog').hidden=true;clearInput()}
 const badge=(icon,label)=>'<span class="badge"><img src="assets/'+icon+'.png" alt="">'+label+'</span>';
 function menu(){
  masterRun=null;mode='menu';paused=true;const save=readSave(),passport=readBook();redrawDirty=true;
- openCard('<div class="eyebrow">EIN KLEINES ABENTEUER IN LUXEMBURG</div><h1>Bounzy der Bäcker</h1><p>Drei echte Backabenteuer! <span class="version">2.1</span></p><div class="levels">'+badge('milk','1 Milch')+badge('egg','2 Eier')+badge('butter','3 Butter')+badge('flour','4 Mehl')+badge('yeast','5 Backzauber')+badge('pastry','6 Croissants')+badge('flour','7–9 Brioche')+badge('swirl','10 Brioche-Finale')+badge('chocolate','11–14 Schokobrötchen')+'</div><p>Vierzehn Level, drei Rezepte! Ein sanfter Einstieg, dann lange, schwierige Backwelten mit hohen Wegen, Aufzügen, Förderbändern, Sprunggebäck, Dampf-Fallen und drei Ofenwächtern. Hol dir das echte Schokobrötchen-Rezept. Neu: Miss dich im Meisterlauf mit deiner eigenen Bestzeit!</p><button class="start" data-command="start">'+(save&&!save.complete?'Weiterspielen · Level '+(save.stage+1):'Abenteuer starten')+'</button> '+(save?'<button class="secondary" data-command="new">Neues Spiel</button>':'')+(passport.unlocked?' <button class="secondary" data-command="recipe">Croissant-Rezept</button>':'')+(passport.unlocked2?' <button class="secondary" data-command="recipe2">Brioche-Rezept</button>':'')+(passport.unlocked3?' <button class="secondary" data-command="recipe3">Schokobrötchen-Rezept</button>':'')+' <button class="secondary master-entry" data-command="masterMenu">🏅 Meisterlauf</button> <button class="secondary passport-button" data-command="book">📖 Backpass</button>'+' <button class="secondary" data-command="help">Steuerung</button> <button class="secondary feedback-entry" data-command="feedback">💬 Feedback geben</button> <button class="secondary" id="installApp">App installieren</button><p class="mini">Pfeile oder A/D = laufen · Leertaste = springen · X = Mehl-Angriff. Drücke ? für Hilfe.</p>');
+ openCard('<div class="eyebrow">EIN KLEINES ABENTEUER IN LUXEMBURG</div><h1>Bounzy der Bäcker</h1><p>Drei echte Backabenteuer! <span class="version">2.2</span></p><div class="levels">'+badge('milk','1 Milch')+badge('egg','2 Eier')+badge('butter','3 Butter')+badge('flour','4 Mehl')+badge('yeast','5 Backzauber')+badge('pastry','6 Croissants')+badge('flour','7–9 Brioche')+badge('swirl','10 Brioche-Finale')+badge('chocolate','11–14 Schokobrötchen')+'</div><p>Vierzehn Level, drei Rezepte! Ein sanfter Einstieg, dann lange, schwierige Backwelten mit hohen Wegen, Aufzügen, Förderbändern, Sprunggebäck, Dampf-Fallen und drei Ofenwächtern. Hol dir das echte Schokobrötchen-Rezept. Neu: Buttergasse, Kakaomarkt und die große Schokoladen-Halle mit einem eigenständigen Ofenwächter. Miss dich im Meisterlauf mit deiner Bestzeit!</p><button class="start" data-command="start">'+(save&&!save.complete?'Weiterspielen · Level '+(save.stage+1):'Abenteuer starten')+'</button> '+(save?'<button class="secondary" data-command="new">Neues Spiel</button>':'')+(passport.unlocked?' <button class="secondary" data-command="recipe">Croissant-Rezept</button>':'')+(passport.unlocked2?' <button class="secondary" data-command="recipe2">Brioche-Rezept</button>':'')+(passport.unlocked3?' <button class="secondary" data-command="recipe3">Schokobrötchen-Rezept</button>':'')+' <button class="secondary master-entry" data-command="masterMenu">🏅 Meisterlauf</button> <button class="secondary passport-button" data-command="book">📖 Backpass</button>'+' <button class="secondary" data-command="help">Steuerung</button> <button class="secondary feedback-entry" data-command="feedback">💬 Feedback geben</button> <button class="secondary" id="installApp">App installieren</button><p class="mini">Pfeile oder A/D = laufen · Leertaste = springen · X = Mehl-Angriff. Drücke ? für Hilfe.</p>');
 }
 function start(fresh=false){
  masterRun=null;const save=fresh?null:readSave();try{localStorage.setItem(BOOK,JSON.stringify(readBook()))}catch(e){}if(fresh)clearSave();
@@ -185,7 +185,7 @@ function process(){
   if(e.type==='token'){needsSave=true;sfx('collect');burst(e.x,e.y,'#ffdb68',15);showMessage('Goldähre '+e.count+'/'+e.total+'! +50 Punkte',2.2)}
   if(e.type==='tokenBonus'){needsSave=true;burst(e.x,e.y,'#ffe79d',25);showMessage(e.heart?'3 Goldähren! +1 Herz':'3 Goldähren! +125 Bonuspunkte',3.3)}
   if(e.type==='ferryRide'){needsSave=true;sfx('collect');burst(e.x,e.y-16,'#ffe19b',16);showMessage('Backkorb-Fähre geschafft! +75 Punkte',3)}if(e.type==='liftRide'){needsSave=true;sfx('collect');burst(e.x,e.y-18,'#ffe19b',20);showMessage('Backkorb-Aufzug geschafft! +75 Punkte',3)}
-  if(e.type==='checkpoint'){needsSave=true;sfx('collect');burst(e.x,e.y,'#ffe19b',23);showMessage('Speicherpunkt erreicht! +75 Punkte',3)}
+  if(e.type==='checkpoint'){needsSave=true;sfx('collect');burst(e.x,e.y,'#ffe19b',23);showMessage(masterRun?'Wegmarke erreicht!':'Speicherpunkt erreicht! +75 Punkte',3)}
   if(e.type==='collect'){needsSave=true;sfx('collect');burst(e.x,e.y);showMessage(NAMES[e.key]+' gesammelt! +100 Punkte',1.8)}
   if(e.type==='heart'){burst(e.x,e.y,'#ff746d',14);showMessage('Zutatenbonus: +1 Herz!',2.7)}if(e.type==='power'){needsSave=true;sfx('collect');burst(e.x,e.y,e.key==='heart'?'#ff746d':'#ffdd8f',18);showMessage(e.key==='heart'?'Herz aufgefüllt!':e.key==='feather'?'Doppelsprung: in der Luft nochmal SPRUNG!':e.key==='shield'?'Schild aktiv: schützt vor einem Treffer!':'Sternmehl: weiter und schneller angreifen!',3.6)}if(e.type==='shieldUsed'){needsSave=true;burst(e.x,e.y,'#9ee9ff',20);showMessage('SCHILD HÄLT! Kein Herz verloren.',2.6)}if(e.type==='hurt'){needsSave=true;burst(e.x,e.y,'#ff746d',24);showMessage('−1 HERZ · '+e.hearts+'/3 · '+(e.reason==='fall'?'Vorsicht am Fluss!':e.reason==='steam'?'Heißer Dampf!':'Kurz geschützt!'),2.6)}if(e.type==='doubleJump'){burst(e.x,e.y,'#b1e6ff',18);sfx('jump')}if(e.type==='jump'||e.type==='pulse'||e.type==='hurt')sfx(e.type);
   if(e.type==='bossHit'){sfx('bossHit');burst(e.x+65,e.y,'#ffb968',22)}
@@ -221,13 +221,17 @@ function sprite(k,x,y,h,opts={}){
  ctx.drawImage(im,-w/2,-h,w,h);ctx.restore();
 }
 function shadow(x,y,w=90,a=.27){ctx.save();ctx.fillStyle='rgba(20,33,19,'+a+')';ctx.beginPath();ctx.ellipse(x,y,w*.55,Math.max(4,w*.11),0,0,Math.PI*2);ctx.fill();ctx.restore()}
+// Late chapters travel through distinct districts without changing any physics.
+function backdropChoice(stage,x,w){const old=({morning:'village',sunny:'farm',river:'mill',castle:'castle',golden:'bakery',final:'bakery',chocolate:'chocolate-market'})[w.theme]||'village';if(stage===13)return ['chocolate-arena',null,0];
+ const districts=stage===10?[[0,'mill'],[.56,'farm'],[.79,'mill']]:stage===11?[[0,'butter-lane'],[.47,'farm'],[.72,'butter-lane']]:stage===12?[[0,'chocolate-market'],[.45,'castle'],[.73,'chocolate-market']]:null;if(!districts)return[old,null,0];
+ const progress=clamp(x/w.length,0,1),fade=420/w.length;let i=0;while(i+1<districts.length&&progress>=districts[i+1][0])i++;if(i>0&&progress<districts[i][0]+fade){const u=clamp((progress-districts[i][0])/fade,0,1);return[districts[i-1][1],districts[i][1],u*u*(3-2*u)];}return[districts[i][1],null,0];
+}
+function paintBackdrop(k,alpha=1){k=ready(k)?k:'village';if(!ready(k))return;
+ const im=art[k];if(game.stage>=10){const height=Math.max(H,W*1.24*im.naturalHeight/im.naturalWidth),width=height*im.naturalWidth/im.naturalHeight,u=clamp(game.camera/Math.max(1,game.world.length-W),0,1);ctx.save();ctx.globalAlpha=alpha;ctx.drawImage(im,-(width-W)*u,-Math.max(0,(height-H)*.30),width,height);ctx.restore();return;}const height=Math.max(H,W*im.naturalHeight/im.naturalWidth),width=height*im.naturalWidth/im.naturalHeight,shift=(game.camera*.12)%(width*2),idx=Math.floor(shift/width),dx=shift%width;
+ ctx.save();ctx.globalAlpha=alpha;for(let j=0;j<3;j++){ctx.save();const x=j*width-dx;if(x+width<=0||x>=W){ctx.restore();continue;}ctx.translate(x,0);if((idx+j)%2===1){ctx.translate(width,0);ctx.scale(-1,1)}ctx.drawImage(im,0,-Math.max(0,(height-H)*.24),width,height);ctx.restore()}ctx.restore();
+}
 function background(){
- const bx=({morning:'village',sunny:'farm',river:'mill',castle:'castle',golden:'bakery',final:'bakery',chocolate:'chocolate-market'})[game.world.theme]||'village',k=ready(bx)?bx:'village';
- ctx.fillStyle='#73b3df';ctx.fillRect(0,0,W,H);if(ready(k)){
- const im=art[k],height=Math.max(H, W*im.naturalHeight/im.naturalWidth),width=height*im.naturalWidth/im.naturalHeight;
- const shift=(game.camera*.12)%(width*2),idx=Math.floor(shift/width),dx=shift%width;
- for(let j=0;j<3;j++){ctx.save();const x=j*width-dx;ctx.translate(x,0);if((idx+j)%2===1){ctx.translate(width,0);ctx.scale(-1,1)}ctx.drawImage(im,0,-Math.max(0,(height-H)*.24),width,height);ctx.restore()}
- }
+ const [a,b,u]=backdropChoice(game.stage,game.player.x,game.world);ctx.fillStyle=game.stage===13?'#96764b':'#73b3df';ctx.fillRect(0,0,W,H);paintBackdrop(a);if(b&&ready(b))paintBackdrop(b,u);
  let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(9,46,74,.12)');g.addColorStop(.40,'rgba(16,54,39,0)');g.addColorStop(1,'rgba(5,32,28,.25)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
  if(game.stage===4){ctx.fillStyle='rgba(255,173,77,.10)';ctx.fillRect(0,0,W,H)}
 }
@@ -275,7 +279,15 @@ function drawConveyor(c,cam){
  ctx.restore();
  if(Math.abs(game.player.x+32-c.x-c.w*.5)<285){ctx.save();ctx.fillStyle='#fff0c8';ctx.strokeStyle='#3d3b27';ctx.lineWidth=4;ctx.textAlign='center';ctx.font='900 15px system-ui';const label=(c.speed<0?'←':'→')+' FÖRDERBAND';ctx.strokeText(label,x+c.w/2,y-18);ctx.fillText(label,x+c.w/2,y-18);ctx.restore();}
 }
+function indoorTerrain(p,cam){
+ const x=p.x-cam;if(x+p.w<0||x>W)return;const h=p.type==='ground'?155:p.h,depth=p.type==='ground'?Math.max(155,H-worldOffset-p.y+250):h,y=p.y;ctx.save();ctx.beginPath();ctx.rect(x,y,p.w,depth);ctx.clip();
+ const g=ctx.createLinearGradient(0,y,0,y+Math.max(54,h));g.addColorStop(0,'#e6c19a');g.addColorStop(.12,'#ba8a55');g.addColorStop(.55,'#735140');g.addColorStop(1,'#42362c');ctx.fillStyle=g;ctx.fillRect(x,y,p.w,depth);
+ if(ready('arena-paving')){const im=art['arena-paving'],tw=240,offset=Math.max(0,Math.floor((-x)/tw));ctx.globalAlpha=.91;for(let i=offset;i*tw<p.w&&x+i*tw<W;i++)ctx.drawImage(im,x+i*tw,y,tw,Math.max(48,h));ctx.globalAlpha=1;}
+ if(p.type==='ground'){ctx.fillStyle='#3f3028';ctx.fillRect(x,y+h-5,p.w,depth-h+5);if(ready('stone-depth'))for(let j=0;j<3;j++)for(let xx=Math.max(x,x+Math.floor((-x)/150)*150);xx<x+p.w&&xx<W;xx+=150)ctx.drawImage(art['stone-depth'],xx,y+h-5+j*100,150,100);}
+ ctx.fillStyle='#f0d7b4';ctx.fillRect(x,y,p.w,4);ctx.fillStyle='#5b3826';ctx.fillRect(x,y+8,p.w,3);ctx.restore();
+}
 function terrain(p,cam){
+ if(game.stage===13){indoorTerrain(p,cam);return;}
  const x=p.x-cam;if(x+p.w<0||x>W)return;
  const h=p.type==='ground'?155:p.type==='platform'?p.h+11:80;
  ctx.save();ctx.beginPath();ctx.rect(x,p.y-11,p.w,h+20);ctx.clip();
@@ -289,7 +301,7 @@ function terrain(p,cam){
  }
 }
 function signs(cam){
- const list=[{x:230,text:'BECKERICH',sub:game.world.final?'OFENFINALE':'ZUTATEN SAMMELN'},{x:game.world.length-670,text:'ZUM OFEN',sub:game.world.final?'ENDGEGNER':'NÄCHSTE WELT'}];
+ const district=game.stage===10?'TEIGMÜHLE':game.stage===11?'BUTTERGASSE':game.stage===12?'KAKAOMARKT':game.stage===13?'SCHOKOHALLE':'BECKERICH';const list=[{x:230,text:district,sub:game.world.final?'OFENFINALE':'ZUTATEN SAMMELN'},{x:game.world.length-670,text:'ZUM OFEN',sub:game.world.final?'ENDGEGNER':'NÄCHSTE WELT'}];
  for(const p of list){let x=p.x-cam;if(x<-100||x>W+100)continue;sprite('sign',x,GROUND-5,110);ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#57320e';ctx.font='900 11px system-ui';ctx.fillText(p.text,x,GROUND-86);ctx.font='bold 8px system-ui';ctx.fillText(p.sub,x,GROUND-69);ctx.restore()}
 }
 function landmarks(cam){
@@ -298,11 +310,12 @@ function landmarks(cam){
    if(c.active){ctx.save();let glow=ctx.createRadialGradient(x,GROUND-88,3,x,GROUND-88,63);glow.addColorStop(0,'#ffe6a3bd');glow.addColorStop(1,'#ffd55b00');ctx.fillStyle=glow;ctx.fillRect(x-68,GROUND-155,136,135);ctx.restore();}
    sprite(ready('checkpoint')?'checkpoint':'sign',x,GROUND+3,110,{alpha:c.active?1:.86});
    ctx.textAlign='center';ctx.font='800 13px system-ui';ctx.lineWidth=3;ctx.strokeStyle='#274537';ctx.fillStyle=c.active?'#ffe9a8':'#e3f2d3';
-   ctx.strokeText(c.active?'✓ GESPEICHERT':'SPEICHERPUNKT',x,GROUND-109);ctx.fillText(c.active?'✓ GESPEICHERT':'SPEICHERPUNKT',x,GROUND-109);
+   const label=masterRun?(c.active?'✓ WEGMARKE':'WEGMARKE'):(c.active?'✓ GESPEICHERT':'SPEICHERPUNKT');ctx.strokeText(label,x,GROUND-109);ctx.fillText(label,x,GROUND-109);
    if(!ready('checkpoint')){ctx.font='900 16px system-ui';ctx.fillStyle='#743e18';ctx.fillText(c.active?'✓':'★',x,GROUND-65);}
  }
 }
 function decoration(cam){
+ if(game.stage===13)return;
  for(const p of game.world.floor){for(let x=p.x+125;x<p.x+p.w-45;x+=205){if(x-cam>W+80||x-cam<-80)continue;sprite('flowers',x-cam,GROUND+1,36+(x%3)*3)}}
  // Flowers and signs are scenery; all wooden crates are now physical objects.
 }
@@ -327,6 +340,7 @@ function draw(){
  for(const i of w.items){if(i.taken||i.x-cam<-90||i.x-cam>W+80)continue;const y=i.y+i.h+Math.sin(game.clock*3+i.id)*5;ctx.save();ctx.shadowColor='#ffe18a';ctx.shadowBlur=15;ctx.globalAlpha=.95;sprite(i.key,i.x+i.w/2-cam,y,63);ctx.restore();ctx.strokeStyle='rgba(255,231,141,.30)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(i.x+i.w/2-cam,y-30,31,39,0,0,Math.PI*2);ctx.stroke()}
  const obj=game.nextObjective;if(obj&&!obj.taken){let xx=obj.x+obj.w/2-cam,yy=obj.y-15;if(xx>35&&xx<W-35&&Math.hypot(obj.x-p.x,obj.y-p.y)<300){ctx.save();ctx.translate(xx,yy+Math.sin(game.clock*5)*3);ctx.fillStyle='#ffe6a1';ctx.strokeStyle='#78511d';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-7,-8);ctx.lineTo(7,-8);ctx.lineTo(0,1);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}}
  for(const e of w.enemies){if(e.x-cam<-100||e.x-cam>W+100)continue;const x=e.x+e.w/2-cam,y=e.y+e.h;shadow(x,GROUND-2,70,e.hopper&&e.flight==='jump'?.15:.27);
+ if(e.hopper&&!e.stun&&e.flight==='warning'){const c=((game.clock+e.phase)%4.2+4.2)%4.2,u=clamp((c-1.15)/.95,0,1);ctx.save();ctx.strokeStyle='#ffdc62';ctx.fillStyle='#ffe2a34d';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(x,GROUND-3,46,9,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(x,GROUND-13);ctx.lineTo(x+e.dir*(24+u*30),GROUND-13);ctx.lineTo(x+e.dir*(16+u*30),GROUND-20);ctx.stroke();ctx.restore();}
  sprite(ready(e.kind)?e.kind:'pastry',x,y-(e.stun?0:Math.abs(Math.sin(game.clock*6+e.id))*4),e.stun?51:76,{flip:e.dir>0,alpha:e.stun?.47:1});
  if(e.hopper&&!e.stun&&e.flight!=='ground'){ctx.save();ctx.strokeStyle=e.flight==='warning'?'#ffdc62':'#ff7b55';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(x,y-38,43,38,0,0,Math.PI*2);ctx.stroke();ctx.fillStyle=e.flight==='warning'?'#ffe87f':'#ffb090';ctx.strokeStyle='#4b2f22';ctx.lineWidth=4;ctx.textAlign='center';ctx.font='900 16px system-ui';const label=e.flight==='warning'?'! SPRUNG!':'AUSWEICHEN';ctx.strokeText(label,x,y-80);ctx.fillText(label,x,y-80);ctx.restore();}
  }
@@ -340,6 +354,8 @@ function draw(){
  ctx.textAlign='center';ctx.font='900 15px system-ui';ctx.lineWidth=4;ctx.strokeStyle='#463125';ctx.fillStyle=burst?'#ffb090':warn?'#ffe60a':'#d7fada';let label=burst?'DAMPF!':warn?'! WARTE!':'✓ SICHER';ctx.strokeText(label,x,GROUND-v.h-14);ctx.fillText(label,x,GROUND-v.h-14);ctx.restore();}
 
  for(const d of w.drones){if(d.x-cam<-100||d.x-cam>W+100)continue;const x=d.x+d.w/2-cam,y=d.y+d.h;
+ // Project ONLY the actual dangerous horizontal sweep footprint; yellow is preparation, red active.
+ if(!d.stun&&(d.flight==='warning'||d.danger)){let left=Infinity,right=-Infinity;for(let j=0;j<=18;j++){const v=dronePose(d,3.1+1.1*j/18-d.phase);if(v.danger){left=Math.min(left,v.x);right=Math.max(right,v.x+v.w)}}if(Number.isFinite(left)){left-=6;right+=6;ctx.save();ctx.strokeStyle=d.danger?'#ff8b6a':'#ffe06b';ctx.fillStyle=d.danger?'#ff8b6a3d':'#ffe06b26';ctx.lineWidth=3;ctx.setLineDash([6,5]);ctx.fillRect(left-cam,GROUND-13,right-left,13);ctx.strokeRect(left-cam,GROUND-13,right-left,13);ctx.setLineDash([]);ctx.beginPath();ctx.moveTo((left+right)/2-cam,GROUND-44);ctx.lineTo((left+right)/2-cam,GROUND-18);ctx.lineTo((left+right)/2-cam-7,GROUND-25);ctx.stroke();ctx.textAlign='center';ctx.font='800 13px system-ui';ctx.lineWidth=4;const label=d.danger?'STURZFLUG!':'↓ STURZFLUG';ctx.strokeStyle='#33271a';ctx.strokeText(label,(left+right)/2-cam,GROUND-49);ctx.fillStyle=d.danger?'#ffb19a':'#ffe66e';ctx.fillText(label,(left+right)/2-cam,GROUND-49);ctx.restore()}}
   ctx.save();ctx.strokeStyle=d.stun?'#97e4ff':d.danger?'#ff6659':d.flight==='warning'?'#ffdd5b':'#b9e8a4';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(x,y-26,39,34,0,0,Math.PI*2);ctx.stroke();ctx.restore();
   sprite('oven',x,y,64,{alpha:d.stun?.45:1});
   if(d.flight==='warning'||d.danger||d.stun){ctx.save();ctx.font='900 15px system-ui';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#403326';ctx.fillStyle=d.stun?'#9ee9ff':d.danger?'#ff997f':'#ffe05b';const label=d.stun?'BETÄUBT':d.danger?'AUSWEICHEN!':'! STURZFLUG';ctx.strokeText(label,x,y-70);ctx.fillText(label,x,y-70);ctx.restore();}}
@@ -354,8 +370,8 @@ function draw(){
  if(b&&!b.done&&x>-150&&x<W+150){
  shadow(x,GROUND-2,170,.35);
  if(b.open&&b.active){ctx.save();ctx.shadowColor='#ffc460';ctx.shadowBlur=30;ctx.globalAlpha=.5;ctx.fillStyle='#ffe692';ctx.beginPath();ctx.ellipse(x,b.y+80,84,95,0,0,Math.PI*2);ctx.fill();ctx.restore()}
- sprite('oven',x,GROUND+Math.sin(game.clock*3)*3,199,{filter:b.stun?'brightness(1.33)':b.ultimate?'sepia(.48) saturate(1.35) brightness(.86)':undefined,flip:true});if(b.ultimate){sprite('chocolate',x+57,GROUND-101,53);}
- if(b.active){ctx.fillStyle=b.open?'#ffe09a':'#d6e5e5';ctx.textAlign='center';ctx.font='900 14px system-ui';ctx.strokeStyle='#4a271c';ctx.lineWidth=3;let label=b.phase==='warning'?'! '+({roll:'ROLLE',air:'FLUGGEBÄCK',steam:'DAMPF',double:'DOPPELROLLE'})[b.attackKind]:b.phase==='attack'?({roll:'SPRINGEN!',air:'AM BODEN!',steam:'AUSWEICHEN!',double:'SPRINGEN!'})[b.attackKind]:b.open?'OFFEN! MEHL!':'GESCHLOSSEN';ctx.strokeText(label,x,b.y-20);ctx.fillText(label,x,b.y-20)}
+ const bk=b.ultimate&&ready(b.open?'choco-boss-open':'choco-boss-closed')?(b.open?'choco-boss-open':'choco-boss-closed'):'oven';sprite(bk,x,GROUND+Math.sin(game.clock*3)*3,199,{filter:b.stun?'brightness(1.22)':undefined,flip:bk==='oven'});
+ if(b.active){ctx.fillStyle=b.open?'#ffe09a':'#d6e5e5';ctx.textAlign='center';ctx.font='900 14px system-ui';ctx.strokeStyle='#4a271c';ctx.lineWidth=3;let label=b.phase==='warning'?'! '+({roll:'ROLLE',air:'FLUGGEBÄCK',steam:'DAMPF',double:'DOPPELROLLE'})[b.attackKind]:b.phase==='attack'?({roll:'SPRINGEN!',air:'AM BODEN!',steam:'AUSWEICHEN!',double:'SPRINGEN!'})[b.attackKind]:b.open?'OFFEN! MEHL!':'GESCHLOSSEN';const ly=b.ultimate?GROUND-211:b.y-20;ctx.strokeText(label,x,ly);ctx.fillText(label,x,ly)}
  }
  if(!w.final&&!game.ready){const gx=w.gate-65-cam;if(gx>=-20&&gx<W+20){ctx.save();ctx.strokeStyle='#fff3a788';ctx.lineWidth=4;ctx.setLineDash([8,10]);ctx.beginPath();ctx.moveTo(gx,GROUND-112);ctx.lineTo(gx,GROUND);ctx.stroke();ctx.restore()}}
  const portalX=w.gate-cam;if(portalX>-130&&portalX<W+130){ctx.save();if(w.final?b?.done:game.ready){ctx.shadowColor='#ffd15b';ctx.shadowBlur=32;}sprite('portal',portalX,GROUND+1,145,{alpha:(w.final?b?.done:game.ready)?1:.57});ctx.restore()}
