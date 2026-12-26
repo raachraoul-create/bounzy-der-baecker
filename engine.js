@@ -18,7 +18,7 @@ function buildLevel(n){
  const d=LEVELS[n], floor=[];let s=0;
  for(const [a,b] of d.gaps){floor.push({x:s,y:GROUND,w:a-s,h:H-GROUND+90,type:'ground'});s=b}
  floor.push({x:s,y:GROUND,w:d.length-s,h:H-GROUND+90,type:'ground'});
- const platforms=[],routes=[],items=[],powerups=[],enemies=[],drones=[],tokens=[];
+ const platforms=[],routes=[],items=[],powerups=[],enemies=[],drones=[],tokens=[],ferries=[];
  function makeRoute(start,count=3,lower=0){
   const route=routes.length;
   for(let i=0;i<count;i++){
@@ -96,13 +96,19 @@ function buildLevel(n){
   const target=[d.length*.18,d.length*.48,d.length*.78];
   for(let id=0;id<3;id++){const eligible=candidates.filter(x=>!tokens.some(t=>Math.abs(t.x-x.x)<175));eligible.sort((a,b)=>Math.abs(a.x-target[id])-Math.abs(b.x-target[id]));const v=eligible[0];if(v)tokens.push({id,x:v.x,y:v.y,w:36,h:42,taken:false});}
  }
+ // The optional bakery ferries travel between real banks. Their top is a one-way
+ // moving collision surface, distinct from the original platforms and item IDs.
+ if(!isFinal(n))for(const id of (n<2?[0]:n<4?[0,1]:[0,1,3])){
+   const [a,b]=d.gaps[id],left=a-102,right=b-14,period=8.2-n*.35;
+   ferries.push({id,x:left,y:GROUND-30,w:118,h:30,type:'ferry',oneway:true,left,right,period,phase:id*.19,used:false,ridingFrom:null});
+ }
  const checkpoints=isFinal(n)?[]:floor.slice(1).map((f,i)=>{
    let x=f.x+Math.min(230,Math.max(92,f.w*.28));
    while(platforms.some(q=>q.type==='crate'&&Math.abs(q.x-x)<110)&&x<f.x+f.w-210)x+=85;
    return {id:i,x:Math.round(x),y:GROUND-96,w:70,h:96,active:false};
  });
  const boss=isFinal(n)?{x:1990,y:GROUND-154,w:174,h:154,hp:d.boss,max:d.boss,clock:0,phase:'closed',phaseClock:0,open:false,stun:0,active:false,done:false,round:0}:null;
- return {...d,floor,platforms,routes,items,powerups,enemies,drones,tokens,checkpoints,boss,gate:d.length-100,final:isFinal(n)};
+ return {...d,floor,platforms,routes,items,powerups,enemies,drones,tokens,ferries,checkpoints,boss,gate:d.length-100,final:isFinal(n)};
 }
 class Game {
  constructor(stage=0,score=0){this.stage=clamp(Number(stage)||0,0,LEVELS.length-1);this.score=Number(score)||0;this.completed=false;this.startLevel(this.stage)}
@@ -110,7 +116,7 @@ class Game {
   this.stage=stage;this.stageStartScore=this.score;this.world=buildLevel(stage);
   this.player={x:105,y:GROUND-PLAYER.h,w:PLAYER.w,h:PLAYER.h,vx:0,vy:0,ground:true,coyote:.12,extraJump:false,facing:1,inv:0,hearts:3,checkpoint:105,powers:{feather:false,shield:false,star:false}};
   this.gathered={};this.tokenBonus=false;this.world.target.forEach(([k])=>this.gathered[k]=0);
-  this.camera=0;this.cameraY=0;this.clock=0;this.mode='play';this.pulses=[];this.hazards=[];this.events=[];this.cool=0;this.prevJump=false;this.prevAct=false;this.jumpBuffer=0;this.lastCheckpoint=-1;this.checkpointSave=null;this.lastMessage='';this.gateTip=false;this.completed=false;
+  this.camera=0;this.cameraY=0;this.clock=0;this.mode='play';this.pulses=[];this.hazards=[];this.events=[];this.cool=0;this.prevJump=false;this.prevAct=false;this.jumpBuffer=0;this.lastCheckpoint=-1;this.checkpointSave=null;this.lastMessage='';this.gateTip=false;this.ferryHint=false;this.completed=false;
  }
  get total(){return this.world.target.reduce((s,[,v])=>s+v,0)}
  get amount(){return Object.values(this.gathered).reduce((a,b)=>a+b,0)}
@@ -122,7 +128,7 @@ class Game {
  }
  snapshot(){
    const w=this.world,p=this.player;
-   return {stage:this.stage,score:this.score,stageStartScore:this.stageStartScore,checkpoint:this.lastCheckpoint,items:w.items.filter(i=>i.taken).map(i=>i.id),tokens:w.tokens.filter(t=>t.taken).map(t=>t.id),tokenBonus:this.tokenBonus,powersTaken:w.powerups.map((i,n)=>i.taken?n:-1).filter(i=>i>=0),powers:{...p.powers},hearts:p.hearts};
+   return {stage:this.stage,score:this.score,stageStartScore:this.stageStartScore,checkpoint:this.lastCheckpoint,items:w.items.filter(i=>i.taken).map(i=>i.id),tokens:w.tokens.filter(t=>t.taken).map(t=>t.id),ferries:w.ferries.filter(f=>f.used).map(f=>f.id),tokenBonus:this.tokenBonus,powersTaken:w.powerups.map((i,n)=>i.taken?n:-1).filter(i=>i>=0),powers:{...p.powers},hearts:p.hearts};
  }
  restore(saved,refill=false){
    if(!saved||saved.stage!==this.stage||this.world.final)return false;
@@ -135,7 +141,7 @@ class Game {
    w.target.forEach(([k])=>this.gathered[k]=0);
    w.items.forEach(i=>{i.taken=taken.has(i.id);if(i.taken)this.gathered[i.key]++});
    const tokenIds=new Set(Array.isArray(saved.tokens)?saved.tokens.filter(Number.isInteger):[]);
-   w.tokens.forEach(t=>{t.taken=tokenIds.has(t.id)});
+   w.tokens.forEach(t=>{t.taken=tokenIds.has(t.id)});const used=new Set(Array.isArray(saved.ferries)?saved.ferries.filter(Number.isInteger):[]);w.ferries.forEach(f=>f.used=used.has(f.id));
    this.tokenBonus=!!saved.tokenBonus&&this.tokenCount===this.tokenTotal;
    w.powerups.forEach((v,i)=>{v.taken=powersTaken.has(i)});
    w.checkpoints.forEach((v,i)=>v.active=i<=this.lastCheckpoint);
@@ -166,7 +172,24 @@ class Game {
  }
  step(input,dt=1/60){
   if(this.mode!=='play')return;
-  dt=Math.min(.035,Math.max(0,dt));this.clock+=dt;const p=this.player,w=this.world,oldX=p.x,oldY=p.y;
+  dt=Math.min(.035,Math.max(0,dt));this.clock+=dt;const p=this.player,w=this.world;
+  // Move ferries before collision; a supported player's local deck position is
+  // carried exactly by the deck delta, without changing jump/ground checkpoint.
+  for(const f of w.ferries){
+   const previous=f.x,aboard=p.ground&&Math.abs(p.y+p.h-f.y)<2&&p.x+p.w-5>previous&&p.x+5<previous+f.w;
+   const t=(this.clock/f.period+f.phase)%1,edge=.13,travel=.37;
+   const u=t<edge?0:t<edge+travel?(t-edge)/travel:t<edge+travel+edge?1:1-(t-edge-travel-edge)/travel;
+   const eased=u*u*(3-2*u);f.x=f.left+(f.right-f.left)*eased;
+   if(aboard){
+    p.x+=f.x-previous;
+    if(f.ridingFrom===null)f.ridingFrom=previous<f.left+18?'left':previous>f.right-18?'right':'mid';
+    if(!f.used&&((f.ridingFrom==='left'&&f.x>=f.right-3)||(f.ridingFrom==='right'&&f.x<=f.left+3))){
+     f.used=true;this.score+=75;this.emit('ferryRide',{id:f.id,x:f.x+f.w/2,y:f.y});this.checkpointSave=this.snapshot();
+    }
+   }else f.ridingFrom=null;
+   if(!this.ferryHint&&Math.abs(p.x+32-f.left)<175){this.ferryHint=true;this.msg('Backkorb-Fähre: Spring auf den Korb und fahre mit!');}
+  }
+  const oldX=p.x,oldY=p.y;
   p.inv=Math.max(0,p.inv-dt);this.cool=Math.max(0,this.cool-dt);
   const move=(input.right?1:0)-(input.left?1:0);if(move)p.facing=move;
   const target=move*(312+Math.min(this.stage,4)*2),accel=p.ground?17:9;
@@ -184,7 +207,7 @@ class Game {
   this.prevAct=!!input.act;
   // Axis-separated collision against all solid floating stone platforms and crates.
   // Bridge tops are intentionally one-way, but all rock blocks have solid sides/undersides.
-  const blockers=[...w.floor,...w.platforms],solids=blockers.filter(q=>!q.oneway);
+  const blockers=[...w.floor,...w.platforms,...w.ferries],solids=blockers.filter(q=>!q.oneway);
   p.x=clamp(p.x+p.vx*dt,12,w.length-p.w-12);
   for(const q of solids){
    if(oldY+p.h>q.y+5&&oldY<q.y+q.h-4&&hit(p,q)){
