@@ -150,7 +150,7 @@ function buildLevel(n){
   e.left=clamp(e.x-105,q[0],q[1]-100);e.right=Math.min(q[1],e.left+230);e.x=clamp(e.x,e.left,e.right);
  }
  const boss=isFinal(n)?{x:1990,y:GROUND-154,w:174,h:154,hp:d.boss,max:d.boss,clock:0,phase:'closed',phaseClock:0,open:false,stun:0,active:false,done:false,round:0,attackKind:'roll',warningX:0,openHits:0,openCap:2,master:n===9}:null;
- return expandWorld({...d,floor,platforms,routes,items,powerups,enemies,drones,tokens,ferries,checkpoints,boss,vents:[],gate:d.length-100,final:isFinal(n)},n);
+ return expandWorld({...d,floor,platforms,routes,items,powerups,enemies,drones,tokens,ferries,checkpoints,boss,vents:[],lifts:[],conveyors:[],gate:d.length-100,final:isFinal(n)},n);
 }
 
 // Every pre-existing item, route, checkpoint and pickup retains its position and ID.
@@ -173,7 +173,18 @@ function expandWorld(w,n){
    route.push(plat);w.platforms.push(plat);
   }
   w.routes.push(route);
-  const top=route.at(-1),positions=[{x:top.x+top.w/2-25,y:top.y-60,route:ri,tier:tiers-1},{x:b+span-125,y:GROUND-58,route:null,tier:null}];
+  const top=route.at(-1);
+  // A true physical bakery elevator replaces only an unoccupied intermediate
+  // rung. Existing ingredient IDs and fixed top platform all stay unchanged.
+  if(n>=3&&(n>=6||j%2===1)){
+   const k=tiers-2,l=route[k],low=tiers===2?GROUND-55:route[k-1].y,high=top.y;
+   Object.assign(l,{id:ri,type:'lift',x:l.x+22,w:l.w-44,h:30,oneway:true,low,high,period:6.5-Math.min(n*.10,.75),phase:j*.13,used:false,ridingFrom:null});
+   l.y=liftPose(l,0);w.lifts.push(l);
+  }
+  // Opposed/mechanical conveyor lanes stay safely inland, with ample runway
+  // before gaps; only ground contact is pushed, so jumps counter the belt.
+  if(n>=4&&(n>=7||j%2===0))w.conveyors.push({x:b+span-340,y:GROUND,w:165,h:14,speed:(n+(n>=7?j:Math.floor(j/2)))%2===0?-(92+n*3):(92+n*3)});
+  const positions=[{x:top.x+top.w/2-25,y:top.y-60,route:ri,tier:tiers-1},{x:b+span-125,y:GROUND-58,route:null,tier:null}];
   for(let k=0;k<positions.length;k++){
    const key=keys[(j*2+k)%keys.length],id=w.items.length;
    w.items.push({id,key,...positions[k],w:50,h:60,taken:false});counts.set(key,counts.get(key)+1);
@@ -204,6 +215,11 @@ function expandWorld(w,n){
  w.length=end;w.gate=end-100;w.target=w.target.map(([key])=>[key,counts.get(key)]);w.expansion=sections;w.initialLength=initialLength;
  return w;
 }
+function liftPose(l,t){
+ const q=((t/l.period+l.phase)%1+1)%1,edge=.14,travel=.36;
+ const u=q<edge?0:q<edge+travel?(q-edge)/travel:q<edge+travel+edge?1:1-(q-edge-travel-edge)/travel;
+ return l.low+(l.high-l.low)*(u*u*(3-2*u));
+}
 function hopperPose(e,t){
  const c=((t+e.phase)%4.2+4.2)%4.2;
  if(c>=1.15&&c<2.1)return {phase:'warning',height:0,speedFactor:0};
@@ -221,7 +237,7 @@ class Game {
   this.stage=stage;this.stageStartScore=this.score;this.world=buildLevel(stage);
   this.player={x:105,y:GROUND-PLAYER.h,w:PLAYER.w,h:PLAYER.h,vx:0,vy:0,ground:true,coyote:.12,extraJump:false,facing:1,inv:0,hearts:3,checkpoint:105,powers:{feather:false,shield:false,star:false}};
   this.gathered={};this.tokenBonus=false;this.world.target.forEach(([k])=>this.gathered[k]=0);
-  this.camera=0;this.cameraY=0;this.clock=0;this.mode='play';this.pulses=[];this.hazards=[];this.events=[];this.cool=0;this.prevJump=false;this.prevAct=false;this.jumpBuffer=0;this.lastCheckpoint=-1;this.checkpointSave=null;this.lastMessage='';this.gateTip=false;this.ferryHint=false;this.completed=false;
+  this.camera=0;this.cameraY=0;this.clock=0;this.mode='play';this.pulses=[];this.hazards=[];this.events=[];this.cool=0;this.prevJump=false;this.prevAct=false;this.jumpBuffer=0;this.lastCheckpoint=-1;this.checkpointSave=null;this.lastMessage='';this.gateTip=false;this.ferryHint=false;this.liftHint=false;this.beltHint=false;this.completed=false;
  }
  get total(){return this.world.target.reduce((s,[,v])=>s+v,0)}
  get amount(){return Object.values(this.gathered).reduce((a,b)=>a+b,0)}
@@ -233,7 +249,7 @@ class Game {
  }
  snapshot(){
    const w=this.world,p=this.player;
-   return {stage:this.stage,score:this.score,stageStartScore:this.stageStartScore,checkpoint:this.lastCheckpoint,items:w.items.filter(i=>i.taken).map(i=>i.id),tokens:w.tokens.filter(t=>t.taken).map(t=>t.id),ferries:w.ferries.filter(f=>f.used).map(f=>f.id),tokenBonus:this.tokenBonus,powersTaken:w.powerups.map((i,n)=>i.taken?n:-1).filter(i=>i>=0),powers:{...p.powers},hearts:p.hearts};
+   return {stage:this.stage,score:this.score,stageStartScore:this.stageStartScore,checkpoint:this.lastCheckpoint,items:w.items.filter(i=>i.taken).map(i=>i.id),tokens:w.tokens.filter(t=>t.taken).map(t=>t.id),ferries:w.ferries.filter(f=>f.used).map(f=>f.id),lifts:w.lifts.filter(l=>l.used).map(l=>l.id),tokenBonus:this.tokenBonus,powersTaken:w.powerups.map((i,n)=>i.taken?n:-1).filter(i=>i>=0),powers:{...p.powers},hearts:p.hearts};
  }
  restore(saved,refill=false){
    if(!saved||saved.stage!==this.stage||this.world.final)return false;
@@ -246,7 +262,7 @@ class Game {
    w.target.forEach(([k])=>this.gathered[k]=0);
    w.items.forEach(i=>{i.taken=taken.has(i.id);if(i.taken)this.gathered[i.key]++});
    const tokenIds=new Set(Array.isArray(saved.tokens)?saved.tokens.filter(Number.isInteger):[]);
-   w.tokens.forEach(t=>{t.taken=tokenIds.has(t.id)});const used=new Set(Array.isArray(saved.ferries)?saved.ferries.filter(Number.isInteger):[]);w.ferries.forEach(f=>f.used=used.has(f.id));
+   w.tokens.forEach(t=>{t.taken=tokenIds.has(t.id)});const used=new Set(Array.isArray(saved.ferries)?saved.ferries.filter(Number.isInteger):[]);w.ferries.forEach(f=>f.used=used.has(f.id));const liftsUsed=new Set(Array.isArray(saved.lifts)?saved.lifts.filter(Number.isInteger):[]);w.lifts.forEach(l=>l.used=liftsUsed.has(l.id));
    this.tokenBonus=!!saved.tokenBonus&&this.tokenCount===this.tokenTotal;
    w.powerups.forEach((v,i)=>{v.taken=powersTaken.has(i)});
    w.checkpoints.forEach((v,i)=>v.active=i<=this.lastCheckpoint);
@@ -294,6 +310,22 @@ class Game {
    }else f.ridingFrom=null;
    if(!this.ferryHint&&Math.abs(p.x+32-f.left)<175){this.ferryHint=true;this.msg('Backkorb-Fähre: Spring auf den Korb und fahre mit!');}
   }
+  // A supported player rides a moving deck by its exact vertical delta.
+  // Narrow decks leave more than a half-player gap to the adjacent stone rungs.
+  for(const l of w.lifts){
+   const previous=l.y,center=p.x+p.w/2,aboard=p.ground&&Math.abs(p.y+p.h-previous)<2&&center>=l.x&&center<=l.x+l.w;
+   l.y=liftPose(l,this.clock);
+   if(aboard){
+    p.y+=l.y-previous;
+    if(l.ridingFrom===null)l.ridingFrom=previous>l.low-10?'low':previous<l.high+10?'high':'mid';
+    if(!l.used&&l.y>=l.low-3)l.ridingFrom='low';
+    if(!l.used&&l.ridingFrom==='low'&&l.y<=l.high+3){l.used=true;this.score+=75;this.emit('liftRide',{id:l.id,x:l.x+l.w/2,y:l.y});this.checkpointSave=this.snapshot();}
+   }else l.ridingFrom=null;
+   if(!this.liftHint&&Math.abs(center-l.x-l.w/2)<185){this.liftHint=true;this.msg('Backkorb-Aufzug: Auf die untere Plattform springen, mitfahren und oben abspringen!');}
+  }
+  const groundedOnFloor=p.ground&&Math.abs(p.y+p.h-GROUND)<2;
+  const belt=groundedOnFloor?w.conveyors.find(c=>p.x+p.w/2>=c.x&&p.x+p.w/2<=c.x+c.w):null;
+  if(belt&&!this.beltHint){this.beltHint=true;this.msg('Förderband: Es zieht dich mit. Springen stoppt den Schub!');}
   const oldX=p.x,oldY=p.y;
   p.inv=Math.max(0,p.inv-dt);p.hitFlash=Math.max(0,(p.hitFlash||0)-dt);this.cool=Math.max(0,this.cool-dt);
   const move=(input.right?1:0)-(input.left?1:0);if(move)p.facing=move;
@@ -313,11 +345,11 @@ class Game {
   // Axis-separated collision against all solid floating stone platforms and crates.
   // Bridge tops are intentionally one-way, but all rock blocks have solid sides/undersides.
   const blockers=[...w.floor,...w.platforms,...w.ferries],solids=blockers.filter(q=>!q.oneway);
-  p.x=clamp(p.x+p.vx*dt,12,w.length-p.w-12);
+  const moveV=p.vx+(p.ground?belt?.speed||0:0);p.x=clamp(p.x+moveV*dt,12,w.length-p.w-12);
   for(const q of solids){
    if(oldY+p.h>q.y+5&&oldY<q.y+q.h-4&&hit(p,q)){
-    if(p.vx>0&&oldX+p.w<=q.x+5){p.x=q.x-p.w;p.vx=0}
-    else if(p.vx<0&&oldX>=q.x+q.w-5){p.x=q.x+q.w;p.vx=0}
+    if(moveV>0&&oldX+p.w<=q.x+5){p.x=q.x-p.w;p.vx=0}
+    else if(moveV<0&&oldX>=q.x+q.w-5){p.x=q.x+q.w;p.vx=0}
    }
   }
   p.vy+=1530*dt;p.y+=p.vy*dt;p.ground=false;
@@ -418,5 +450,5 @@ class Game {
  restart(){this.score=this.stageStartScore;this.startLevel(this.stage)}
  next(){if((this.mode==='clear'||this.mode==='recipe'&&this.completed)&&this.stage<LEVELS.length-1){this.startLevel(this.stage+1);return true}return false}
 }
-return {Game,LEVELS,NAMES,W,H,GROUND,SAVE,PLAYER,buildLevel,hit,isFinal,dronePose,migrateSave,hopperPose,ventPose,BOSS_LABELS,bossAttack,bossCap};
+return {Game,LEVELS,NAMES,W,H,GROUND,SAVE,PLAYER,buildLevel,hit,isFinal,dronePose,migrateSave,hopperPose,ventPose,BOSS_LABELS,bossAttack,bossCap,liftPose};
 });
