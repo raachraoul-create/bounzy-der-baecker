@@ -1,6 +1,6 @@
 'use strict';
 (()=>{
-const {Game,LEVELS,NAMES,GROUND,SAVE,isFinal,migrateSave,BOSS_LABELS}=window.BounzyEngine;const FB=window.BounzyFeedback;
+const {Game,LEVELS,NAMES,GROUND,SAVE,isFinal,migrateSave,BOSS_LABELS}=window.BounzyEngine;const FB=window.BounzyFeedback,MR=window.BounzyMaster;
 const $=id=>document.getElementById(id);
 const canvas=$('canvas'),ctx=canvas.getContext('2d',{alpha:false});let W=1280,H=720,worldOffset=0,portrait=false;
 let redrawDirty=true;const art={};const names=['chef-idle','chef-run','chef-jump','chef-run1','chef-run2','chef-run3','chef-air1','chef-air2','chef-win','milk','egg','butter','flour','oven','pastry','ground','crate','sign','flowers','bridge','portal','sugar','salt','yeast','heart','feather','shield','star','stone-depth','brioche','swirl','checkpoint','dough-roll','ferry','village','farm','mill','castle','bakery','chocolate-market','chocolate'];
@@ -8,7 +8,7 @@ const backgrounds=new Set(['village','farm','mill','castle','bakery','chocolate-
 for(const k of names){const im=new Image;im.onload=()=>{redrawDirty=true};im.onerror=()=>{redrawDirty=true};im.src='assets/'+k+(backgrounds.has(k)?'.webp':'.png');art[k]=im}
 const ready=k=>art[k]&&art[k].complete&&art[k].naturalWidth>0;
 const state={left:false,right:false,jump:false,act:false},contacts=new Map(),keysDown=new Set();
-let game=new Game(),paused=true,mode='menu',last=performance.now(),accumulator=0,frame=0,lastHUD='',particles=[],messageUntil=0,lastSaved='',audio=null,muted=false,helpReturn='menu';
+let game=new Game(),paused=true,mode='menu',last=performance.now(),accumulator=0,frame=0,lastHUD='',particles=[],messageUntil=0,lastSaved='',audio=null,muted=false,helpReturn='menu',masterRun=null;
 function readSave(){try{return migrateSave(JSON.parse(localStorage.getItem(SAVE)||'null'));}catch(e){return null}}
 const BOOK='bounzy.book.v1';
 const bookTips=[
@@ -33,17 +33,19 @@ function readBook(){
  return {version:3,highest,unlocked,highest2,unlocked2,highest3,unlocked3,stamps,bestScore};
 }
 function writeBook(highest=game.stage,earned=null,stamp=null){
+ if(masterRun)return;
  try{const b=readBook();b.highest=Math.max(b.highest,Math.min(5,highest));b.highest2=Math.max(b.highest2,Math.max(0,Math.min(3,highest-6)));b.unlocked=b.unlocked||earned==='croissant';b.unlocked2=b.unlocked2||earned==='brioche';b.highest3=Math.max(b.highest3,Math.max(0,Math.min(3,highest-10)));b.unlocked3=b.unlocked3||earned==='chocolate';if(earned)b.bestScore=Math.max(b.bestScore||0,game.score);
  if(stamp&&Number.isInteger(stamp.stage)&&stamp.stage>=0&&stamp.stage<LEVELS.length&&!isFinal(stamp.stage))b.stamps[stamp.stage]=Math.max(Number(b.stamps[stamp.stage])||0,stamp.count);
  localStorage.setItem(BOOK,JSON.stringify(b));}catch(e){}
 }
 function writeSave(stage=game.stage,complete=false){
+ if(masterRun)return;
  try{const earned=complete?game.world.recipe:null,same=stage===game.stage&&!complete, mid=same&&!game.world.final?game.snapshot():null;
  const nextStage=earned==='croissant'?6:earned==='brioche'?10:stage;
  const data=JSON.stringify({version:7,stage:nextStage,score:same&&game.world.final?game.stageStartScore:game.score,complete:earned==='chocolate',croissant:readBook().unlocked||earned==='croissant'||stage>=6,brioche:readBook().unlocked2||earned==='brioche'||stage>=10,mid});
  if(data!==lastSaved){localStorage.setItem(SAVE,data);lastSaved=data;}if(stage>game.stage||complete)writeBook(nextStage,earned,game.world.final?null:{stage:game.stage,count:game.tokenCount});}catch(e){}
 }
-function clearSave(){try{const book=readBook();localStorage.setItem(BOOK,JSON.stringify(book));localStorage.removeItem(SAVE);lastSaved=''}catch(e){}}
+function clearSave(){if(masterRun)return;try{const book=readBook();localStorage.setItem(BOOK,JSON.stringify(book));localStorage.removeItem(SAVE);lastSaved=''}catch(e){}}
 function unlockAudio(){try{if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume().catch(()=>{})}catch(e){}}
 function sfx(kind){if(muted||!audio||audio.state!=='running')return;try{
  const now=audio.currentTime,osc=audio.createOscillator(),gain=audio.createGain();let f=kind==='collect'?710:kind==='jump'?260:kind==='hurt'?120:kind==='pulse'?330:kind==='bossHit'?430:kind==='win'?880:200;
@@ -55,13 +57,27 @@ function openCard(html){redrawDirty=true;$('card').innerHTML=html;$('card').scro
 function closeCard(){redrawDirty=true;$('dialog').hidden=true;clearInput()}
 const badge=(icon,label)=>'<span class="badge"><img src="assets/'+icon+'.png" alt="">'+label+'</span>';
 function menu(){
- mode='menu';paused=true;const save=readSave(),passport=readBook();
- openCard('<div class="eyebrow">EIN KLEINES ABENTEUER IN LUXEMBURG</div><h1>Bounzy der Bäcker</h1><p>Drei echte Backabenteuer! <span class="version">2.0</span></p><div class="levels">'+badge('milk','1 Milch')+badge('egg','2 Eier')+badge('butter','3 Butter')+badge('flour','4 Mehl')+badge('yeast','5 Backzauber')+badge('pastry','6 Croissants')+badge('flour','7–9 Brioche')+badge('swirl','10 Brioche-Finale')+badge('chocolate','11–14 Schokobrötchen')+'</div><p>Vierzehn Level, drei Rezepte! Ein sanfter Einstieg, dann lange, schwierige Backwelten mit hohen Wegen, Aufzügen, Förderbändern, Sprunggebäck, Dampf-Fallen und drei Ofenwächtern. Hol dir jetzt auch das echte Schokobrötchen-Rezept!</p><button class="start" data-command="start">'+(save&&!save.complete?'Weiterspielen · Level '+(save.stage+1):'Abenteuer starten')+'</button> '+(save?'<button class="secondary" data-command="new">Neues Spiel</button>':'')+(passport.unlocked?' <button class="secondary" data-command="recipe">Croissant-Rezept</button>':'')+(passport.unlocked2?' <button class="secondary" data-command="recipe2">Brioche-Rezept</button>':'')+(passport.unlocked3?' <button class="secondary" data-command="recipe3">Schokobrötchen-Rezept</button>':'')+' <button class="secondary passport-button" data-command="book">📖 Backpass</button>'+' <button class="secondary" data-command="help">Steuerung</button> <button class="secondary feedback-entry" data-command="feedback">💬 Feedback geben</button> <button class="secondary" id="installApp">App installieren</button><p class="mini">Pfeile oder A/D = laufen · Leertaste = springen · X = Mehl-Angriff. Drücke ? für Hilfe.</p>');
+ masterRun=null;mode='menu';paused=true;const save=readSave(),passport=readBook();redrawDirty=true;
+ openCard('<div class="eyebrow">EIN KLEINES ABENTEUER IN LUXEMBURG</div><h1>Bounzy der Bäcker</h1><p>Drei echte Backabenteuer! <span class="version">2.1</span></p><div class="levels">'+badge('milk','1 Milch')+badge('egg','2 Eier')+badge('butter','3 Butter')+badge('flour','4 Mehl')+badge('yeast','5 Backzauber')+badge('pastry','6 Croissants')+badge('flour','7–9 Brioche')+badge('swirl','10 Brioche-Finale')+badge('chocolate','11–14 Schokobrötchen')+'</div><p>Vierzehn Level, drei Rezepte! Ein sanfter Einstieg, dann lange, schwierige Backwelten mit hohen Wegen, Aufzügen, Förderbändern, Sprunggebäck, Dampf-Fallen und drei Ofenwächtern. Hol dir das echte Schokobrötchen-Rezept. Neu: Miss dich im Meisterlauf mit deiner eigenen Bestzeit!</p><button class="start" data-command="start">'+(save&&!save.complete?'Weiterspielen · Level '+(save.stage+1):'Abenteuer starten')+'</button> '+(save?'<button class="secondary" data-command="new">Neues Spiel</button>':'')+(passport.unlocked?' <button class="secondary" data-command="recipe">Croissant-Rezept</button>':'')+(passport.unlocked2?' <button class="secondary" data-command="recipe2">Brioche-Rezept</button>':'')+(passport.unlocked3?' <button class="secondary" data-command="recipe3">Schokobrötchen-Rezept</button>':'')+' <button class="secondary master-entry" data-command="masterMenu">🏅 Meisterlauf</button> <button class="secondary passport-button" data-command="book">📖 Backpass</button>'+' <button class="secondary" data-command="help">Steuerung</button> <button class="secondary feedback-entry" data-command="feedback">💬 Feedback geben</button> <button class="secondary" id="installApp">App installieren</button><p class="mini">Pfeile oder A/D = laufen · Leertaste = springen · X = Mehl-Angriff. Drücke ? für Hilfe.</p>');
 }
 function start(fresh=false){
- const save=fresh?null:readSave();try{localStorage.setItem(BOOK,JSON.stringify(readBook()))}catch(e){}if(fresh)clearSave();
+ masterRun=null;const save=fresh?null:readSave();try{localStorage.setItem(BOOK,JSON.stringify(readBook()))}catch(e){}if(fresh)clearSave();
  game=new Game(save&&!save.complete?save.stage:0,save&&!save.complete?save.score:0);if(save?.mid&&game.restore(save.mid)){game.checkpointSave=game.snapshot()}particles=[];lastHUD='';intro();
 }
+function masterMenu(){
+ masterRun=null;mode='masterMenu';paused=true;const b=readBook(),records=MR.read(localStorage);const won=Object.keys(records).length;
+ const cards=LEVELS.map((l,i)=>{const a=MR.available(b,i),rec=records[i],label=rec?MR.names[rec.medal]+' · Bestzeit '+MR.format(rec.fastest):a?'Noch kein Ergebnis':'Erst im Abenteuer schaffen';return '<button class="master-world '+(a?'':'locked')+(rec?' medal-'+rec.medal:'')+'" data-command="masterBegin" data-stage="'+i+'" '+(a?'':'disabled')+'><span class="master-badge">'+(rec?(rec.medal===3?'🥇':rec.medal===2?'🥈':'🥉'):a?'⏱':'🔒')+'</span><span><b>Level '+(i+1)+' · '+l.name+'</b><small>'+label+'</small></span></button>';}).join('');
+ openCard('<div class="master-panel"><div class="eyebrow">PERSÖNLICHE HERAUSFORDERUNG</div><h2>🏅 Meisterlauf</h2><p>Spiele bereits geschaffte Welten erneut. Die Zeit läuft nur beim Spielen. Bei 0 Herzen beginnst du den Lauf von vorn. Dein Abenteuer und alle Rezepte bleiben unverändert.</p><div class="master-rules"><span>🥉 Bronze: Ziel erreichen</span><span>🥈 Silber: Richtzeit, 2 Herzen'+(true?' + 2 Goldähren (bei Zutatenwelten)':'')+'</span><span>🥇 Gold: Best-Richtzeit, kein Herzverlust + alle Goldähren (bei Zutatenwelten)</span></div><p class="master-small">'+won+' / 14 Welten mit Medaille · Nur deine lokalen Bestzeiten und Medaillen, kein Online-Ranking.</p><div class="master-grid">'+cards+'</div><button class="secondary" data-command="menu">Hauptmenü</button></div>');
+}
+function masterBegin(stage){
+ if(!MR.available(readBook(),stage))return;game=new Game(stage,0);masterRun=MR.create(stage,game.world);particles=[];lastHUD='';mode='intro';paused=true;
+ openCard('<div class="eyebrow">🏅 MEISTERLAUF · GETRENNT VOM ABENTEUER</div><h2>Level '+(stage+1)+' · '+game.world.name+'</h2><p><b>Gold-Richtzeit: '+MR.format(masterRun.limits.gold)+' · Silber: '+MR.format(masterRun.limits.silver)+'</b></p><p>'+(game.world.final?'Besiege den Wächter und laufe zum goldenen Ofen. Gold ohne Herzverlust; Silber mit mindestens zwei Herzen.':'Sammle alle Zutaten. Gold: alle drei Goldähren ohne Herzverlust; Silber: zwei Goldähren, zwei Herzen.')+'</p><p>Du hast drei Herzen. Bei Niederlage startet der Lauf neu. Eine Pause hält die Uhr an; es gibt keine Fortsetzung nach Schließen der Seite.</p><button class="start" data-command="play">Meisterlauf starten</button> <button class="secondary" data-command="masterMenu">Zurück</button>');
+}
+function masterFinish(){
+ if(!masterRun||masterRun.finished)return;const result=MR.medal(masterRun,game);if(!result)return;masterRun.finished=true;const r=MR.save(localStorage,result),medal=result.medal===3?'🥇':result.medal===2?'🥈':'🥉';mode='masterResult';paused=true;
+ openCard('<div class="eyebrow">MEISTERLAUF · ERGEBNIS</div><h2>'+medal+' '+MR.names[result.medal]+' erreicht!</h2><div class="master-result"><strong>'+MR.format(result.seconds)+'</strong><span>Aktive Spielzeit</span><span>♥ '+result.hearts+'/3 Herzen · '+result.damage+' Herzverlust'+(result.damage===1?'':'e')+(masterRun.final?'':' · ✦ '+result.tokens+'/3 Goldähren')+'</span></div><p>'+(r.saved?'Dein persönlicher Rekord: '+MR.names[r.best.medal]+' · Schnellste Zeit '+MR.format(r.best.fastest)+'.':'Der Browser konnte den Rekord nicht speichern. Dein Ergebnis ist trotzdem sichtbar.')+'</p><p>Deine Kampagne und Rezepte wurden nicht verändert.</p><button class="start" data-command="masterAgain">Nochmal versuchen</button> <button class="secondary" data-command="masterMenu">Zur Welt-Auswahl</button> <button class="secondary" data-command="menu">Hauptmenü</button>');
+}
+function masterLost(){mode='masterLost';paused=true;openCard('<div class="eyebrow">MEISTERLAUF · VERSUCH BEENDET</div><h2>Alle Herzen verloren</h2><p>Du beginnst diesen Meisterlauf wieder von ganz vorn. Dein Abenteuer, deine Rezepte und bisherige Medaillen sind unverändert.</p><button class="start" data-command="masterAgain">Neu versuchen</button> <button class="secondary" data-command="masterMenu">Zur Welt-Auswahl</button>');}
 let bookReturn='menu';
 function showBook(from=mode){
  bookReturn=from;mode='book';paused=true;const b=readBook(),save=readSave(),active=save?.complete?13:save?.stage??0;
@@ -79,7 +95,7 @@ function intro(){mode='intro';paused=true;const l=game.world;
  const controls='<div class="guide-grid"><div><strong>◀ ▶</strong><p><b>Laufen</b><br>Pfeiltasten / A D</p></div><div><strong>▲</strong><p><b>Springen</b><br>Touch / Leertaste</p></div><div><strong>✦</strong><p><b>Angriff</b><br>Halten: Mehlwolken / X</p></div><div><img src="assets/feather.png" alt=""><p><b>Doppelsprung</b><br>Feder holen, zweimal springen</p></div></div>';
  openCard('<div class="eyebrow">'+l.area+'</div><h2>'+('Level '+(game.stage+1)+' · '+l.name)+'</h2><div class="levels">'+(l.final?badge('pastry','Endgegner · '+l.boss.max+' Treffer') :l.target.map(([k,n])=>badge(k,n+' '+NAMES[k])).join(''))+'</div>'+(l.expansion?'<p class="challenge">HERAUSFORDERUNG · '+l.expansion+' verlängerte Streckenabschnitte · '+game.total+' Zutaten</p>':'')+'<p>'+(l.final?'Alle Zutatenwelten geschafft! Hol dir Fähigkeiten und nutze die Podeste. Gelbe Bodenrolle: springen. Blaues Fluggebäck: am Boden bleiben. Gelbe Dampfmarkierung: rausgehen. Nur im goldenen Konterfenster Mehl-Angriff! Nach höchstens zwei Treffern schließt sich der Wächter. Bei Niederlage bleiben die Zutatenwelten gespeichert.':'Sammle die Zutaten, auch auf den hohen Steinplattformen. Leuchtende Wegmarken speichern den Fortschritt. Optional: 3 Goldähren ergeben ein Herz oder Bonuspunkte. Der Pfeil führt zu fehlenden Zutaten. Spring auf die Backkorb-Fähre und fahr mit: von Ufer zu Ufer gibt es einmalig 75 Punkte. Flugofen und Sprunggebäck warnen gelb. Weiche den roten Angriffen aus oder nutze Mehl-Angriff. Dampf-Fallen: Bei Gelb warten, bei Grün weiter. Backkorb-Aufzüge tragen dich wirklich nach oben; Förderbänder schieben am Boden, beim Springen nicht.')+'</p>'+(game.stage===0||l.final?controls:'')+'<button data-command="play" class="start">Los geht’s!</button> <button data-command="help" class="secondary">Steuerung</button>')}
 function play(){mode='play';paused=false;closeCard();showMessage(game.world.final?'Finale: Warnung lesen und im goldenen Fenster angreifen!':game.stage===0?'Sammle fünf Milchflaschen – auch hoch oben!':'Sammle die Zutaten und finde den goldenen Ofen!',3);unlockAudio()}
-function pause(){if(mode!=='play')return;writeSave();mode='pause';paused=true;openCard('<div class="eyebrow">KLEINE BACKPAUSE</div><h2>Pause</h2><p>'+(game.world.final?'Finale · Zutaten gesichert':('Level '+(game.stage+1)+' · '+game.world.name+' · '+game.amount+' / '+game.total+' Zutaten'))+'</p><button data-command="resume" class="start">Weiterspielen</button> <button data-command="help" class="secondary">Steuerung</button> <button data-command="restart" class="secondary">Level neu beginnen</button> <button data-command="book" class="secondary passport-button">📖 Backpass</button> <button data-command="feedback" class="secondary feedback-entry">💬 Feedback geben</button> <button data-command="mute" class="secondary">'+(muted?'Ton an':'Ton aus')+'</button>')}
+function pause(){if(mode!=='play')return;if(masterRun){mode='pause';paused=true;openCard('<div class="eyebrow">MEISTERLAUF · PAUSE</div><h2>Pause · '+MR.format(game.clock)+'</h2><p>Die Uhr steht still. Dein Abenteuer-Spielstand bleibt unverändert.</p><button data-command="resume" class="start">Weiterspielen</button> <button data-command="help" class="secondary">Steuerung</button> <button data-command="masterAgain" class="secondary">Lauf neu beginnen</button> <button data-command="masterMenu" class="secondary">Lauf verlassen</button>');return;}writeSave();mode='pause';paused=true;openCard('<div class="eyebrow">KLEINE BACKPAUSE</div><h2>Pause</h2><p>'+(game.world.final?'Finale · Zutaten gesichert':('Level '+(game.stage+1)+' · '+game.world.name+' · '+game.amount+' / '+game.total+' Zutaten'))+'</p><button data-command="resume" class="start">Weiterspielen</button> <button data-command="help" class="secondary">Steuerung</button> <button data-command="restart" class="secondary">Level neu beginnen</button> <button data-command="book" class="secondary passport-button">📖 Backpass</button> <button data-command="feedback" class="secondary feedback-entry">💬 Feedback geben</button> <button data-command="mute" class="secondary">'+(muted?'Ton an':'Ton aus')+'</button>')}
 let feedbackReturn='menu';
 const feedbackValue=()=>({category:$('feedbackCategory').value,message:$('feedbackMessage').value});
 const feedbackStatus=(message,error=false)=>{const el=$('feedbackStatus');if(el){el.textContent=message;el.classList.toggle('error',error);}};
@@ -132,9 +148,9 @@ function continueBrioche(){
  game=new Game(6,readBook().bestScore||game.score);writeSave();particles=[];intro();
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-command]');if(!b)return;unlockAudio();switch(b.dataset.command){
-case 'start':start(false);break;case 'new':start(true);break;case 'play':play();break;case 'resume':play();break;case 'help':help();break;case 'helpBack':if(helpReturn==='play')play();else if(helpReturn==='intro')intro();else if(helpReturn==='pause'){mode='play';pause()}else if(helpReturn==='lost')lost();else menu();break;
+case 'masterMenu':masterMenu();break;case 'masterBegin':masterBegin(Number(b.dataset.stage));break;case 'masterAgain':if(masterRun)masterBegin(masterRun.stage);break;case 'start':start(false);break;case 'new':start(true);break;case 'play':play();break;case 'resume':play();break;case 'help':help();break;case 'helpBack':if(helpReturn==='play')play();else if(helpReturn==='intro'){if(masterRun)masterBegin(masterRun.stage);else intro();}else if(helpReturn==='pause'){mode='play';pause()}else if(helpReturn==='lost')lost();else menu();break;
 case 'feedback':showFeedback();break;case 'feedbackBack':feedbackBack();break;case 'feedbackSave':feedbackSave();break;case 'feedbackCopy':feedbackCopy();break;case 'feedbackShare':feedbackShare();break;case 'feedbackDelete':feedbackDelete();break;case 'book':showBook();break;case 'bookBack':bookBack();break;case 'retry':game.retryCheckpoint();writeSave();particles=[];intro();break;
-case 'restart':game.restart();writeSave();particles=[];intro();break;case 'next':if(game.next()){particles=[];intro()}break;case 'menu':menu();break;
+case 'restart':if(masterRun){masterBegin(masterRun.stage);break;}game.restart();writeSave();particles=[];intro();break;case 'next':if(game.next()){particles=[];intro()}break;case 'menu':menu();break;
 case 'mute':muted=!muted;b.textContent=muted?'Ton an':'Ton aus';break;case 'recipe':if(readBook().unlocked)recipe();break;case 'recipe2':if(readBook().unlocked2)recipe2();break;case 'continueBrioche':continueBrioche();break;case 'recipe3':if(readBook().unlocked3)recipe3();break;case 'continueChocolate':continueChocolate();break;
 case 'print':window.print();break;}});
 $('help').addEventListener('click',()=>{if(mode!=='help')help()});$('pause').addEventListener('click',()=>{if(mode==='play')pause();else if(mode==='pause')play()});
@@ -164,6 +180,7 @@ function burst(x,y,c='#fbd17b',n=15){for(let i=0;i<n;i++){let ang=Math.random()*
 function process(){
  let needsSave=false;
  for(const e of game.events.splice(0)){
+  if(masterRun&&e.type==='hurt')masterRun.damage++;
   if(e.type==='message')showMessage(e.text,3.8);
   if(e.type==='token'){needsSave=true;sfx('collect');burst(e.x,e.y,'#ffdb68',15);showMessage('Goldähre '+e.count+'/'+e.total+'! +50 Punkte',2.2)}
   if(e.type==='tokenBonus'){needsSave=true;burst(e.x,e.y,'#ffe79d',25);showMessage(e.heart?'3 Goldähren! +1 Herz':'3 Goldähren! +125 Bonuspunkte',3.3)}
@@ -175,7 +192,7 @@ function process(){
   if(e.type==='bossWin'){sfx('win');burst(game.world.boss.x+75,GROUND-125,'#ffd77b',34)}
   if(e.type==='stun')burst(e.x+30,e.y+30,'#f9e3b2',9);
   if(e.type==='shield')burst(e.x,e.y,'#a4d5e0',6);
-  if(e.type==='lost'){if(!game.world.final){game.checkpointSave=game.snapshot();writeSave()}lost()}if(e.type==='clear')clear();if(e.type==='recipe'){writeSave(game.stage,true);if(e.recipe==='chocolate')recipe3();else if(e.recipe==='brioche')recipe2();else recipe()}
+  if(e.type==='lost'){if(masterRun)masterLost();else{if(!game.world.final){game.checkpointSave=game.snapshot();writeSave()}lost()}}if(e.type==='clear'){if(masterRun)masterFinish();else clear()}if(e.type==='recipe'){if(masterRun)masterFinish();else{writeSave(game.stage,true);if(e.recipe==='chocolate')recipe3();else if(e.recipe==='brioche')recipe2();else recipe()}}
  }
  if(needsSave&&game.mode==='play')writeSave();
 }
@@ -187,10 +204,10 @@ function updateHUD(){
   objective.hidden=mode!=='play'||!!(b?.active&&!b?.done);
   if(!objective.hidden){const label=target?NAMES[target.key]:(game.world.final?'Ofenwächter':'Goldener Ofen');const text=(Math.abs(dx)<88?vertical?'↑':'◆':dx<0?'←':'→')+' '+label+(vertical?' · oben':'');if(objective.textContent!==text)objective.textContent=text;}}
  
- const key=[game.stage,p.hearts,game.amount,game.tokenCount,game.score,game.mode,b?.hp,b?.phase,p.powers.feather,p.powers.shield,p.powers.star].join('/');
+ const key=[!!masterRun,masterRun?Math.floor(game.clock):0,game.stage,p.hearts,game.amount,game.tokenCount,game.score,game.mode,b?.hp,b?.phase,p.powers.feather,p.powers.shield,p.powers.star].join('/');
  if(lastHUD!==key){
   lastHUD=key;$('stageNum').textContent=(game.stage+1)+'/'+LEVELS.length;$('stageName').textContent=game.world.name;$('hearts').textContent='♥ '.repeat(p.hearts)+'♡ '.repeat(3-p.hearts);$('count').textContent=game.world.final?'✓':game.amount+' / '+game.total;
-  const next=game.world.target.find(([k,n])=>game.gathered[k]<n)?.[0]??game.world.target[0]?.[0]??'flour';$('ingredientName').textContent=game.world.final?'Zutaten gesichert':game.world.target.length>1?'Backzutaten':NAMES[next];$('ingredientIcon').src='assets/'+next+'.png';$('points').textContent=String(game.score).padStart(6,'0');$('tokenHud').hidden=game.world.final;$('tokenHud').textContent='✦ '+game.tokenCount+'/'+game.tokenTotal;
+  const next=game.world.target.find(([k,n])=>game.gathered[k]<n)?.[0]??game.world.target[0]?.[0]??'flour';$('ingredientName').textContent=game.world.final?'Zutaten gesichert':game.world.target.length>1?'Backzutaten':NAMES[next];$('ingredientIcon').src='assets/'+next+'.png';$('scoreLabel').textContent=masterRun?'MEISTERZEIT':'PUNKTE';$('points').textContent=masterRun?MR.format(game.clock):String(game.score).padStart(6,'0');$('tokenHud').hidden=game.world.final;$('tokenHud').textContent='✦ '+game.tokenCount+'/'+game.tokenTotal;
   $('pFeather').classList.toggle('active',p.powers.feather);$('pShield').classList.toggle('active',p.powers.shield);$('pStar').classList.toggle('active',p.powers.star);
  }
  $('bossbar').hidden=!b||!b.active||b.done;$('game').classList.toggle('boss-active',!$('bossbar').hidden);
