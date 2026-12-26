@@ -395,7 +395,7 @@ class Game {
    const q=e.hopper?hopperPose(e,this.clock):null;if(q){e.y=e.baseY-q.height;e.flight=q.phase;
     if(!e.warned&&Math.abs(p.x-e.x)<290){e.warned=true;this.msg('Sprunggebäck: GELB = Anlauf, dann springt es! Mehlangriff stoppt es.');}}
    e.x+=e.dir*e.speed*dt*(q?.speedFactor??1);if(e.x<e.left||e.x>e.right){e.x=clamp(e.x,e.left,e.right);e.dir*=-1}
-   if(hit(p,e)){if(p.vy>0&&oldY+p.h<=e.y+24){e.stun=4;p.vy=-420;this.score+=40;this.emit('stun',{x:e.x,y:e.y})}else this.hurt('pastry')}}
+   if(hit(p,e)){if(p.vy>0&&oldY+p.h<=e.y+24){e.stun=4;p.vy=-420;this.score+=40;this.emit('stun',{x:e.x,y:e.y,source:'stomp'})}else this.hurt('pastry')}}
   for(const v of w.vents){v.flight=ventPose(v,this.clock);v.danger=v.flight==='burst';if(!v.noticed&&Math.abs(p.x-v.x)<280){v.noticed=true;this.msg('Dampf-Ofen: Bei GELB warten, erst bei GRÜN weiter!');}}
   for(const d of w.drones){d.stun=Math.max(0,d.stun-dt);const pose=dronePose(d,this.clock);Object.assign(d,{x:pose.x,y:pose.y,flight:pose.phase,danger:pose.danger});
    if(!d.noticed&&Math.abs(p.x-d.baseX)<310){d.noticed=true;this.msg('Flugofen: Bei GELB warten, bei ROT ausweichen oder Mehl-Angriff!');}
@@ -428,8 +428,8 @@ class Game {
   }
   if(this.mode!=='play')return;
   for(const pulse of this.pulses){pulse.age+=dt;pulse.x+=pulse.vx*dt;const box={x:pulse.x-pulse.r,y:pulse.y-pulse.r,w:pulse.r*2,h:pulse.r*2};
-   for(const e of w.enemies)if(!e.stun&&hit(box,e)){e.stun=3;pulse.age=pulse.life;this.score+=30;this.emit('stun',{x:e.x,y:e.y});break}
-   for(const d of w.drones){if(!d.stun&&hit(box,d)){d.stun=3;d.danger=false;pulse.age=pulse.life;this.score+=30;this.emit('stun',{x:d.x,y:d.y});break}}
+   for(const e of w.enemies)if(!e.stun&&hit(box,e)){e.stun=3;pulse.age=pulse.life;this.score+=30;this.emit('stun',{x:e.x,y:e.y,source:'pulse'});break}
+   for(const d of w.drones){if(!d.stun&&hit(box,d)){d.stun=3;d.danger=false;pulse.age=pulse.life;this.score+=30;this.emit('stun',{x:d.x,y:d.y,source:'pulse'});break}}
    if(b&&b.active&&!b.done&&hit(box,b)){
     pulse.age=pulse.life;if(b.open&&!b.stun){b.stun=.40;b.hp--;b.openHits++;b.open=b.openHits<b.openCap;this.score+=150;this.emit('bossHit',{x:b.x,y:b.y+65});if(b.hp<=0){b.done=true;b.phase='won';this.msg('Geschafft! Lauf zur goldenen Backofen-Tür.');this.emit('bossWin')}}else this.emit('shield',{x:b.x,y:b.y+65});
    }
