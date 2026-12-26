@@ -7,13 +7,31 @@ const LEVELS=[
  {name:'Butter am Fluss',area:'BÄCKERWELT · MÜHLE',target:[['butter',6]],length:4750,gaps:[[1360,1510],[2470,2630],[3670,3820]],theme:'river'},
  {name:'Mehl auf der Burg',area:'BÄCKERWELT · BURG',target:[['flour',7]],length:5150,gaps:[[1360,1520],[2320,2480],[3360,3530],[4320,4480]],theme:'castle'},
  {name:'Der Croissant-Zauber',area:'BÄCKERWELT · BACKSTUBE',target:[['sugar',3],['yeast',2],['salt',2]],length:5600,gaps:[[1310,1480],[2270,2440],[3310,3480],[4300,4475],[4800,4950]],theme:'golden'},
- {name:'Das große Ofenfinale',area:'FINALE · MEISTERBACKSTUBE',target:[],length:2620,gaps:[],theme:'final',boss:7},
+ {name:'Das große Ofenfinale',area:'FINALE · MEISTERBACKSTUBE',target:[],length:2620,gaps:[],theme:'final',boss:7,recipe:'croissant'},
+ {name:'Brioche – Teigreise',area:'BRIOCHE · MÜHLENWEG',target:[['flour',4],['milk',3],['yeast',2]],length:5700,gaps:[[1390,1540],[2500,2670],[3700,3880],[4670,4820]],theme:'river',chapter:2},
+ {name:'Brioche – Butter und Eier',area:'BRIOCHE · HÖHENWEG',target:[['egg',5],['butter',4]],length:6100,gaps:[[1330,1500],[2370,2545],[3400,3580],[4400,4580],[5230,5390]],theme:'castle',chapter:2},
+ {name:'Brioche – Goldene Kruste',area:'BRIOCHE · MORGENMARKT',target:[['sugar',4],['salt',2],['egg',3]],length:6450,gaps:[[1340,1490],[2450,2620],[3520,3700],[4600,4780],[5500,5680]],theme:'sunny',chapter:2},
+ {name:'Meisterprüfung Brioche',area:'BRIOCHE · FINALE',target:[],length:2820,gaps:[],theme:'final',boss:9,recipe:'brioche',chapter:2},
 ];
 const NAMES={milk:'Milch',egg:'Eier',butter:'Butter',flour:'Mehl',sugar:'Zucker',yeast:'Hefe',salt:'Salz',heart:'Herz',feather:'Doppelsprung',shield:'Schutzschild',star:'Sternmehl'};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const hit=(a,b)=>a.x+a.w>b.x&&a.x<b.x+b.w&&a.y+a.h>b.y&&a.y<b.y+b.h;
 const safeOverlap=(x,w,p)=>x+w>p.x-22&&x<p.x+p.w+22;
-const isFinal=n=>n===LEVELS.length-1;
+const isFinal=n=>!!LEVELS[n]?.boss;
+// Legacy complete means the first recipe was earned; continue at the next chapter.
+function migrateSave(s){if(!s||![1,2,3,4,5,6].includes(s.version)||!Number.isInteger(s.stage)||s.stage<0||s.stage>=LEVELS.length)return null;
+ if(s.version<6&&s.complete&&s.stage===5)return {...s,version:6,stage:6,complete:false,mid:null,croissant:true};
+ return {...s,version:6,croissant:!!s.croissant||s.stage>=6};
+}
+// A predictable, non-homing flight. Above the walking lane, clearly warns before a
+// fixed downward sweep, then retreats; only the marked sweep can hurt Bounzy.
+function dronePose(d,t){const cycle=((t+d.phase)%5+5)%5;let u=0,phase='hover';
+ if(cycle>=2.1&&cycle<3.1)phase='warning';
+ else if(cycle>=3.1&&cycle<4.2){phase='sweep';u=Math.sin(Math.PI*(cycle-3.1)/1.1);}
+ else if(cycle>=4.2)phase='recover';
+ const x=d.baseX+Math.sin((cycle/5)*Math.PI*2)*42,y=d.baseY+Math.sin(cycle*2.7)*8+u*196;
+ return {x,y,w:d.w,h:d.h,phase,danger:phase==='sweep'&&u>.55};
+}
 function buildLevel(n){
  const d=LEVELS[n], floor=[];let s=0;
  for(const [a,b] of d.gaps){floor.push({x:s,y:GROUND,w:a-s,h:H-GROUND+90,type:'ground'});s=b}
@@ -32,6 +50,7 @@ function buildLevel(n){
  if(!isFinal(n)){
   makeRoute(540,3,0);
   if(n>=2){const f=floor.find((p,i)=>i>0&&p.w>=760);if(f)makeRoute(f.x+140,n>=3?3:2,18)}
+  if(n>=6){const f=floor.find((p,i)=>i===2&&p.w>=650);if(f)makeRoute(f.x+140,3,12)}
   if(n>=3)for(const [a,b] of d.gaps.slice(2,4))platforms.push({x:(a+b)/2-51,y:GROUND+3,w:102,h:38,type:'bridge',oneway:true});
   // A real physical crate to step or jump on, placed before the first stair (not an illusion).
   crate(459);
@@ -75,7 +94,9 @@ function buildLevel(n){
    let left=Math.max(f.x+35,x-105),right=Math.min(f.x+f.w-80,x+125);
    enemies.push({kind:n===0?'pastry':(n<=2?'brioche':'swirl'),id:i,x,y:GROUND-58,w:70,h:58,left,right,dir:i%2?1:-1,speed:45+11*n,stun:0});
   }
-  if(n>=3){const f=floor[0];drones.push({x:1210,y:295,w:70,h:66,phase:2.7,stun:0})}
+  if(n>=3){drones.push({baseX:1210,baseY:242,x:1210,y:242,w:58,h:52,phase:0,stun:0,flight:'hover',danger:false,noticed:false});
+  if(n>=7){const f=floor.find((p,i)=>i===2&&p.w>=600);if(f)drones.push({baseX:f.x+f.w*.67,baseY:238,x:f.x+f.w*.67,y:238,w:58,h:52,phase:1.5,stun:0,flight:'hover',danger:false,noticed:false});}}
+ 
  }else{
   // Final, separate arena. No ingredient pickups, no redoing the five worlds.
   power('feather',185);power('shield',405);power('star',610);power('heart',920);
@@ -107,6 +128,23 @@ function buildLevel(n){
    while(platforms.some(q=>q.type==='crate'&&Math.abs(q.x-x)<110)&&x<f.x+f.w-210)x+=85;
    return {id:i,x:Math.round(x),y:GROUND-96,w:70,h:96,active:false};
  });
+ // A restored checkpoint must never be within an enemy's patrol. Recalculate
+ // each patrol on free solid ground, with a quiet safe radius around the flag.
+ for(let i=enemies.length-1;i>=0;i--){
+  const e=enemies[i],f=floor.find(f=>e.x>=f.x&&e.x+e.w<=f.x+f.w);if(!f){enemies.splice(i,1);continue;}
+  let ranges=[[f.x+35,f.x+f.w-e.w-35]];
+  for(const c of checkpoints.filter(c=>c.x>=f.x&&c.x<f.x+f.w)){
+   const a=c.x-155-e.w,b=c.x+PLAYER.w+155;
+   ranges=ranges.flatMap(([l,r])=>r<a||l>b?[[l,r]]:[[l,Math.min(r,a)],[Math.max(l,b),r]].filter(([x,y])=>y-x>=100));
+  }
+  for(const o of platforms.filter(o=>o.type==='crate'&&o.x>=f.x&&o.x<f.x+f.w)){
+   const a=o.x-e.w-12,b=o.x+o.w+12;
+   ranges=ranges.flatMap(([l,r])=>r<a||l>b?[[l,r]]:[[l,Math.min(r,a)],[Math.max(l,b),r]].filter(([x,y])=>y-x>=100));
+  }
+  ranges.sort((a,b)=>Math.max(a[0]-e.x,e.x-a[1],0)-Math.max(b[0]-e.x,e.x-b[1],0));
+  const q=ranges.find(([l,r])=>r-l>=100);if(!q){enemies.splice(i,1);continue;}
+  e.left=clamp(e.x-105,q[0],q[1]-100);e.right=Math.min(q[1],e.left+230);e.x=clamp(e.x,e.left,e.right);
+ }
  const boss=isFinal(n)?{x:1990,y:GROUND-154,w:174,h:154,hp:d.boss,max:d.boss,clock:0,phase:'closed',phaseClock:0,open:false,stun:0,active:false,done:false,round:0}:null;
  return {...d,floor,platforms,routes,items,powerups,enemies,drones,tokens,ferries,checkpoints,boss,gate:d.length-100,final:isFinal(n)};
 }
@@ -164,9 +202,9 @@ class Game {
  msg(t){this.lastMessage=t;this.emit('message',{text:t})}
  hurt(reason){
   const p=this.player;if(p.inv>0||this.mode!=='play')return false;
-  if(p.powers.shield){p.powers.shield=false;p.inv=1.15;this.emit('shieldUsed');this.msg('Schutzschild hat dich geschützt!');}
-  else {p.hearts--;p.inv=1.8;this.emit('hurt',{reason});if(p.hearts<=0){p.hearts=0;this.mode='lost';this.emit('lost');return true}}
-  if(reason==='fall'){p.x=p.checkpoint;p.y=GROUND-p.h-2;p.vx=p.vy=0;this.msg('Vorsicht am Fluss!')}
+  if(p.powers.shield){p.powers.shield=false;p.inv=1.15;p.hitFlash=.4;this.emit('shieldUsed',{x:p.x+p.w/2,y:p.y+45});}
+  else {p.hearts=Math.max(0,p.hearts-1);p.inv=1.25;p.hitFlash=.45;this.emit('hurt',{reason,hearts:p.hearts,x:p.x+p.w/2,y:p.y+45});if(p.hearts<=0){p.hearts=0;this.mode='lost';this.emit('lost');return true}}
+  if(reason==='fall'){p.x=p.checkpoint;p.y=GROUND-p.h-2;p.vx=p.vy=0;p.ground=true}
   else{p.vx=-p.facing*90;p.vy=-250;}
   return true;
  }
@@ -190,7 +228,7 @@ class Game {
    if(!this.ferryHint&&Math.abs(p.x+32-f.left)<175){this.ferryHint=true;this.msg('Backkorb-Fähre: Spring auf den Korb und fahre mit!');}
   }
   const oldX=p.x,oldY=p.y;
-  p.inv=Math.max(0,p.inv-dt);this.cool=Math.max(0,this.cool-dt);
+  p.inv=Math.max(0,p.inv-dt);p.hitFlash=Math.max(0,(p.hitFlash||0)-dt);this.cool=Math.max(0,this.cool-dt);
   const move=(input.right?1:0)-(input.left?1:0);if(move)p.facing=move;
   const target=move*(312+Math.min(this.stage,4)*2),accel=p.ground?17:9;
   p.vx+=(target-p.vx)*Math.min(1,accel*dt);
@@ -251,7 +289,10 @@ class Game {
   }
   for(const e of w.enemies){e.stun=Math.max(0,e.stun-dt);if(e.stun)continue;e.x+=e.dir*e.speed*dt;if(e.x<e.left||e.x>e.right){e.x=clamp(e.x,e.left,e.right);e.dir*=-1}
    if(hit(p,e)){if(p.vy>0&&oldY+p.h<=e.y+24){e.stun=4;p.vy=-420;this.score+=40;this.emit('stun',{x:e.x,y:e.y})}else this.hurt('pastry')}}
-  for(const d of w.drones){d.stun=Math.max(0,d.stun-dt);const y=d.y+Math.sin(this.clock*2+d.phase)*32;if(!d.stun&&hit(p,{x:d.x,y,w:d.w,h:d.h}))this.hurt('oven')}
+  for(const d of w.drones){d.stun=Math.max(0,d.stun-dt);const pose=dronePose(d,this.clock);Object.assign(d,{x:pose.x,y:pose.y,flight:pose.phase,danger:pose.danger});
+   if(!d.noticed&&Math.abs(p.x-d.baseX)<310){d.noticed=true;this.msg('Flugofen: Bei GELB warten, bei ROT ausweichen oder Mehl-Angriff!');}
+  }
+  if(this.mode!=='play')return;
   const b=w.boss;
   if(!w.final&&!this.ready&&p.x+p.w>w.gate-65){p.x=w.gate-65-p.w;p.vx=0;if(!this.gateTip){this.msg('Es fehlen noch Zutaten. Schau zurück!');this.gateTip=true}}
   if(b&&p.x>b.x-570&&!b.done){
@@ -267,24 +308,28 @@ class Game {
     if(!b.stun&&p.inv<=0)this.hurt('boss');
    }
   }
+  if(this.mode!=='play')return;
   for(const pulse of this.pulses){pulse.age+=dt;pulse.x+=pulse.vx*dt;const box={x:pulse.x-pulse.r,y:pulse.y-pulse.r,w:pulse.r*2,h:pulse.r*2};
    for(const e of w.enemies)if(!e.stun&&hit(box,e)){e.stun=3;pulse.age=pulse.life;this.score+=30;this.emit('stun',{x:e.x,y:e.y});break}
-   for(const d of w.drones){const yy=d.y+Math.sin(this.clock*2+d.phase)*32;if(!d.stun&&hit(box,{x:d.x,y:yy,w:d.w,h:d.h})){d.stun=3;pulse.age=pulse.life;this.score+=30;this.emit('stun',{x:d.x,y:yy});break}}
+   for(const d of w.drones){if(!d.stun&&hit(box,d)){d.stun=3;d.danger=false;pulse.age=pulse.life;this.score+=30;this.emit('stun',{x:d.x,y:d.y});break}}
    if(b&&b.active&&!b.done&&hit(box,b)){
     pulse.age=pulse.life;if(b.open&&!b.stun){b.stun=.40;b.hp--;this.score+=150;this.emit('bossHit',{x:b.x,y:b.y+65});if(b.hp<=0){b.done=true;b.phase='won';this.msg('Geschafft! Lauf zur goldenen Backofen-Tür.');this.emit('bossWin')}}else this.emit('shield',{x:b.x,y:b.y+65});
    }
   }
   this.pulses=this.pulses.filter(q=>q.age<q.life);
+  for(const d of w.drones)if(!d.stun&&d.danger&&hit({x:p.x+9,y:p.y+12,w:p.w-18,h:p.h-22},d))this.hurt('oven');
+  if(this.mode!=='play')return;
   for(const q of this.hazards){q.age+=dt;if(q.age<0)continue;q.x+=q.vx*dt;if(hit(p,{x:q.x-q.r,y:q.y-q.r,w:q.r*2,h:q.r*2})){q.age=10;this.hurt('rolling dough')}}
   this.hazards=this.hazards.filter(q=>q.age<5&&b&&!b.done);
+  if(this.mode!=='play')return;
   if(p.x+p.w>w.gate-5&&(!w.final?this.ready:b.done)){
-   this.score+=500;this.mode=w.final?'recipe':'clear';this.completed=this.mode==='recipe';this.emit(this.mode);
+   this.score+=500;this.mode=w.final?'recipe':'clear';this.completed=this.mode==='recipe';this.emit(this.mode,{recipe:w.recipe||null});
   }
   const viewW=this.viewW||W;this.camera+=(clamp(p.x-viewW*.32,0,w.length-viewW)-this.camera)*Math.min(1,5.8*dt);
   let desiredY=this.portrait?0:clamp(p.y-165,-245,0);this.cameraY+=(desiredY-this.cameraY)*Math.min(1,5*dt);
  }
  restart(){this.score=this.stageStartScore;this.startLevel(this.stage)}
- next(){if(this.mode==='clear'&&this.stage<LEVELS.length-1){this.startLevel(this.stage+1);return true}return false}
+ next(){if((this.mode==='clear'||this.mode==='recipe'&&this.completed)&&this.stage<LEVELS.length-1){this.startLevel(this.stage+1);return true}return false}
 }
-return {Game,LEVELS,NAMES,W,H,GROUND,SAVE,PLAYER,buildLevel,hit,isFinal};
+return {Game,LEVELS,NAMES,W,H,GROUND,SAVE,PLAYER,buildLevel,hit,isFinal,dronePose,migrateSave};
 });

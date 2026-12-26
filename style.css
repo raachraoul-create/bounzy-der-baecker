@@ -57,3 +57,5 @@ canvas{width:100%;height:100%}
  .feedback-panel .feedback-draft label{margin:4px 0 2px}.feedback-panel .feedback-draft select{min-height:34px;padding:4px 7px}.feedback-panel .feedback-draft textarea{min-height:60px;height:60px;padding:5px 7px}.feedback-panel .feedback-draft .feedback-copy{height:52px;min-height:52px}
  .feedback-panel .feedback-small{margin:2px 0}.feedback-panel #feedbackBackBtn{margin:4px 0;align-self:start}
 }
+
+#protection{position:absolute;z-index:5;left:50%;top:clamp(110px,22%,162px);transform:translateX(-50%);white-space:nowrap;pointer-events:none;background:#473c25ee;color:#fff4ab;border:1px solid #ffdc7f;padding:5px 12px;border-radius:20px;font:bold 12px system-ui;box-shadow:0 2px 9px #0005}#protection[hidden]{display:none}@media(max-height:500px){#protection{top:100px}}
