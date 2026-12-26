@@ -59,3 +59,5 @@ canvas{width:100%;height:100%}
 }
 
 #protection{position:absolute;z-index:5;left:50%;top:clamp(110px,22%,162px);transform:translateX(-50%);white-space:nowrap;pointer-events:none;background:#473c25ee;color:#fff4ab;border:1px solid #ffdc7f;padding:5px 12px;border-radius:20px;font:bold 12px system-ui;box-shadow:0 2px 9px #0005}#protection[hidden]{display:none}@media(max-height:500px){#protection{top:100px}}
+
+.challenge{border:1px solid #f4cb70a0;background:#75511940;border-radius:12px;padding:9px 14px;color:#ffdea0;font-weight:800;letter-spacing:.025em;font-size:clamp(12px,1.8vw,15px)}

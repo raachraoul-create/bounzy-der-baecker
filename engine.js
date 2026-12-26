@@ -146,8 +146,67 @@ function buildLevel(n){
   e.left=clamp(e.x-105,q[0],q[1]-100);e.right=Math.min(q[1],e.left+230);e.x=clamp(e.x,e.left,e.right);
  }
  const boss=isFinal(n)?{x:1990,y:GROUND-154,w:174,h:154,hp:d.boss,max:d.boss,clock:0,phase:'closed',phaseClock:0,open:false,stun:0,active:false,done:false,round:0}:null;
- return {...d,floor,platforms,routes,items,powerups,enemies,drones,tokens,ferries,checkpoints,boss,gate:d.length-100,final:isFinal(n)};
+ return expandWorld({...d,floor,platforms,routes,items,powerups,enemies,drones,tokens,ferries,checkpoints,boss,vents:[],gate:d.length-100,final:isFinal(n)},n);
 }
+
+// Every pre-existing item, route, checkpoint and pickup retains its position and ID.
+// Expanded sections begin strictly after the former finish, even for mid-level saves.
+const EXTRA_SECTIONS=[0,2,2,3,3,0,3,4,4,0];
+function expandWorld(w,n){
+ const sections=EXTRA_SECTIONS[n]||0;if(!sections)return w;
+ const initialLength=w.length,keys=w.target.map(v=>v[0]),counts=new Map(w.target);w.target=w.target.map(a=>[...a]);let end=initialLength;
+ for(let j=0;j<sections;j++){
+  const gap=140+Math.min(n*4+j*5,42),a=end,b=a+gap,span=920+Math.min(n*12+j*32,160);
+  w.gaps=[...w.gaps,[a,b]];
+  const bank={x:b,y:GROUND,w:span,h:H-GROUND+90,type:'ground'};
+  w.floor.push(bank);end=b+span;
+  // A checkpoint is placed on a spacious landing, then a raised two-stage route.
+  const ci=w.checkpoints.length;
+  w.checkpoints.push({id:ci,x:b+95,y:GROUND-96,w:70,h:96,active:false});
+  const ri=w.routes.length,tiers=n>=6&&j%2===1?3:2,route=[];
+  for(let i=0;i<tiers;i++){
+   const plat={x:b+225+i*168,y:GROUND-(i+1)*121,w:i===0?155:145,h:54,type:'platform',route:ri,tier:i};
+   route.push(plat);w.platforms.push(plat);
+  }
+  w.routes.push(route);
+  const top=route.at(-1),positions=[{x:top.x+top.w/2-25,y:top.y-60,route:ri,tier:tiers-1},{x:b+span-125,y:GROUND-58,route:null,tier:null}];
+  for(let k=0;k<positions.length;k++){
+   const key=keys[(j*2+k)%keys.length],id=w.items.length;
+   w.items.push({id,key,...positions[k],w:50,h:60,taken:false});counts.set(key,counts.get(key)+1);
+  }
+  // The landing and starting steps are safe; progressively faster pastry opponents
+  // occupy the open far end of each bank. Jumpers have a visible anticipation phase.
+  const left=Math.max(b+590,top.x+top.w+35),right=b+span-150,base=GROUND-58,hopper=n>=2||j>0;
+  w.enemies.push({kind:n<4?'brioche':'swirl',id:1000+ci,x:left+18,y:base,baseY:base,w:68,h:58,left,right,dir:1,speed:82+Math.min(58,n*6+j*5),stun:0,hopper,phase:(j*.65+n*.23)%4.2,flight:'ground',warned:false});
+  // Later chapters add a second lower-lane opponent. The upper staircase is
+  // a deliberate alternative route, so the two opponents never trap the landing.
+  if(n>=3){const left2=b+365,right2=b+500;
+   w.enemies.push({kind:'brioche',id:2000+ci,x:left2+15,y:base,w:62,h:58,left:left2,right:right2,dir:j%2?1:-1,speed:70+n*5,stun:0});
+  }
+  if(n>=3&&j%2===0){
+   // Hovering over the far half of the route, never over the arrival checkpoint.
+   const x=b+span-290;w.drones.push({baseX:x,baseY:230,x,y:230,w:58,h:52,phase:1.55+j*.75,stun:0,flight:'hover',danger:false,noticed:false});
+  }
+  if(n>=4&&j%2===1){
+   // Small bakery steam vent. The entire red column is the damage box; the
+   // yellow warning gives a full second to stop, jump, or let it cool.
+   const x=b+span-235;w.vents.push({x,y:GROUND-146,w:62,h:146,phase:(j*.91+n*.3)%4.5,flight:'cool',danger:false,noticed:false});
+  }
+  if(j===0||j===2)w.powerups.push({key:'heart',x:b+190,y:GROUND-54,w:48,h:52,taken:false});
+  if(n>=6&&j===1)w.powerups.push({key:'shield',x:b+182,y:GROUND-58,w:48,h:52,taken:false});
+  // Ferry only on alternating expansion gaps, leaving other gaps to jump.
+  if(j%2===0){const id=w.gaps.length-1;w.ferries.push({id,x:a-102,y:GROUND-30,w:118,h:30,type:'ferry',oneway:true,left:a-102,right:b-14,period:7.3-Math.min(n*.15,1.2),phase:j*.13,used:false,ridingFrom:null});}
+ }
+ w.length=end;w.gate=end-100;w.target=w.target.map(([key])=>[key,counts.get(key)]);w.expansion=sections;w.initialLength=initialLength;
+ return w;
+}
+function hopperPose(e,t){
+ const c=((t+e.phase)%4.2+4.2)%4.2;
+ if(c>=1.15&&c<2.1)return {phase:'warning',height:0,speedFactor:0};
+ if(c>=2.1&&c<3.25)return {phase:'jump',height:Math.sin(Math.PI*(c-2.1)/1.15)*152,speedFactor:1.16};
+ return {phase:'ground',height:0,speedFactor:1};
+}
+function ventPose(v,t){const c=((t+v.phase)%4.5+4.5)%4.5;return c>=2.2&&c<3.2?'warning':c>=3.2&&c<3.92?'burst':'cool';}
 class Game {
  constructor(stage=0,score=0){this.stage=clamp(Number(stage)||0,0,LEVELS.length-1);this.score=Number(score)||0;this.completed=false;this.startLevel(this.stage)}
  startLevel(stage){
@@ -287,8 +346,12 @@ class Game {
    if(item.key==='heart')p.hearts=Math.min(3,p.hearts+1);else{p.powers[item.key]=true;if(item.key==='feather')p.extraJump=true;}
    if(!w.final)this.checkpointSave=this.snapshot();this.emit('power',{key:item.key,x:item.x+item.w/2,y:item.y});
   }
-  for(const e of w.enemies){e.stun=Math.max(0,e.stun-dt);if(e.stun)continue;e.x+=e.dir*e.speed*dt;if(e.x<e.left||e.x>e.right){e.x=clamp(e.x,e.left,e.right);e.dir*=-1}
+  for(const e of w.enemies){e.stun=Math.max(0,e.stun-dt);if(e.stun){if(e.hopper){e.y=e.baseY;e.flight='stun';}continue;}
+   const q=e.hopper?hopperPose(e,this.clock):null;if(q){e.y=e.baseY-q.height;e.flight=q.phase;
+    if(!e.warned&&Math.abs(p.x-e.x)<290){e.warned=true;this.msg('Sprunggebäck: GELB = Anlauf, dann springt es! Mehlangriff stoppt es.');}}
+   e.x+=e.dir*e.speed*dt*(q?.speedFactor??1);if(e.x<e.left||e.x>e.right){e.x=clamp(e.x,e.left,e.right);e.dir*=-1}
    if(hit(p,e)){if(p.vy>0&&oldY+p.h<=e.y+24){e.stun=4;p.vy=-420;this.score+=40;this.emit('stun',{x:e.x,y:e.y})}else this.hurt('pastry')}}
+  for(const v of w.vents){v.flight=ventPose(v,this.clock);v.danger=v.flight==='burst';if(!v.noticed&&Math.abs(p.x-v.x)<280){v.noticed=true;this.msg('Dampf-Ofen: Bei GELB warten, erst bei GRÜN weiter!');}}
   for(const d of w.drones){d.stun=Math.max(0,d.stun-dt);const pose=dronePose(d,this.clock);Object.assign(d,{x:pose.x,y:pose.y,flight:pose.phase,danger:pose.danger});
    if(!d.noticed&&Math.abs(p.x-d.baseX)<310){d.noticed=true;this.msg('Flugofen: Bei GELB warten, bei ROT ausweichen oder Mehl-Angriff!');}
   }
@@ -318,6 +381,7 @@ class Game {
   }
   this.pulses=this.pulses.filter(q=>q.age<q.life);
   for(const d of w.drones)if(!d.stun&&d.danger&&hit({x:p.x+9,y:p.y+12,w:p.w-18,h:p.h-22},d))this.hurt('oven');
+  for(const v of w.vents)if(v.danger&&hit({x:p.x+9,y:p.y+12,w:p.w-18,h:p.h-22},v))this.hurt('steam');
   if(this.mode!=='play')return;
   for(const q of this.hazards){q.age+=dt;if(q.age<0)continue;q.x+=q.vx*dt;if(hit(p,{x:q.x-q.r,y:q.y-q.r,w:q.r*2,h:q.r*2})){q.age=10;this.hurt('rolling dough')}}
   this.hazards=this.hazards.filter(q=>q.age<5&&b&&!b.done);
@@ -331,5 +395,5 @@ class Game {
  restart(){this.score=this.stageStartScore;this.startLevel(this.stage)}
  next(){if((this.mode==='clear'||this.mode==='recipe'&&this.completed)&&this.stage<LEVELS.length-1){this.startLevel(this.stage+1);return true}return false}
 }
-return {Game,LEVELS,NAMES,W,H,GROUND,SAVE,PLAYER,buildLevel,hit,isFinal,dronePose,migrateSave};
+return {Game,LEVELS,NAMES,W,H,GROUND,SAVE,PLAYER,buildLevel,hit,isFinal,dronePose,migrateSave,hopperPose,ventPose};
 });
