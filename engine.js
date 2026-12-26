@@ -214,6 +214,13 @@ function expandWorld(w,n){
   }
   if(j===0||j===2)w.powerups.push({key:'heart',x:b+190,y:GROUND-54,w:48,h:52,taken:false});
   if(n>=6&&j===1)w.powerups.push({key:'shield',x:b+182,y:GROUND-58,w:48,h:52,taken:false});
+  // The windy mill courtyard gets three carefully bounded high-air regions.
+  // All have solid lower ground, a usable lift, no gap/checkpoint overlap;
+  // wind changes horizontal movement only while airborne.
+  if(n===10&&j%2===0){
+   if(!w.winds)w.winds=[];
+   w.winds.push({id:ci,x:b+395,y:GROUND-365,w:245,h:245,speed:j%4===0?105:-105,phase:j*.73,flight:'calm',active:false,noticed:false});
+  }
   // In the late chocolate worlds a brass flour-lock divides the lower lane.
   // Three-tier routes also permit bypassing it from above. Never placed on
   // a checkpoint, ingredient, conveyor, vent or moving deck.
@@ -238,6 +245,7 @@ function hopperPose(e,t){
  if(c>=2.1&&c<3.25)return {phase:'jump',height:Math.sin(Math.PI*(c-2.1)/1.15)*152,speedFactor:1.16};
  return {phase:'ground',height:0,speedFactor:1};
 }
+function windPose(v,t){const c=((t+v.phase)%5.2+5.2)%5.2;return c>=1.15&&c<2.2?'warning':c>=2.2&&c<3.8?'gust':'calm';}
 function ventPose(v,t){const c=((t+v.phase)%4.5+4.5)%4.5;return c>=2.2&&c<3.2?'warning':c>=3.2&&c<3.92?'burst':'cool';}
 const BOSS_LABELS={roll:'TEIGROLLE · SPRINGEN',air:'FLUGGEBÄCK · AM BODEN BLEIBEN',steam:'DAMPF · AUS DER MARKIERUNG',double:'DOPPELROLLE · ZWEIMAL AUFPASSEN'};
 function bossAttack(b){const seq=b.ultimate?['steam','double','air','roll','steam','double']:b.master?['roll','air','steam','double']:b.hp<=3?['roll','air','steam']:['roll','air','roll'];return seq[b.round%seq.length];}
@@ -342,6 +350,10 @@ class Game {
   const groundedOnFloor=p.ground&&Math.abs(p.y+p.h-GROUND)<2;
   const belt=groundedOnFloor?w.conveyors.find(c=>p.x+p.w/2>=c.x&&p.x+p.w/2<=c.x+c.w):null;
   if(belt&&!this.beltHint){this.beltHint=true;this.msg('Förderband: Es zieht dich mit. Springen stoppt den Schub!');}
+  for(const v of w.winds||[]){
+   v.flight=windPose(v,this.clock);v.active=v.flight==='gust';
+   if(!v.noticed&&Math.abs(p.x+p.w/2-(v.x+v.w/2))<260){v.noticed=true;this.msg('Mühlenwind: GELB = Wind kommt. Pfeile zeigen die Richtung. Am Boden oder auf dem Aufzug bist du sicher!');}
+  }
   const oldX=p.x,oldY=p.y;
   p.inv=Math.max(0,p.inv-dt);p.hitFlash=Math.max(0,(p.hitFlash||0)-dt);this.cool=Math.max(0,this.cool-dt);
   const move=(input.right?1:0)-(input.left?1:0);if(move)p.facing=move;
@@ -365,7 +377,10 @@ class Game {
    else if(!q.noticed&&Math.abs(p.x+p.w/2-(q.x+q.w/2))<220){q.noticed=true;this.msg('Mehlsperre: ANGRIFF oder X auf das goldene Schloss. Oder nimm den hohen Weg!');}
   }
   const blockers=[...w.floor,...w.platforms,...w.ferries,...(w.shutters||[]).filter(q=>q.h>2)],solids=blockers.filter(q=>!q.oneway);
-  const moveV=p.vx+(p.ground?belt?.speed||0:0);p.x=clamp(p.x+moveV*dt,12,w.length-p.w-12);
+  // Gust cannot move a standing character, carry a rider or hurt them;
+  // only the visible upper air rectangle changes horizontal velocity.
+  const wind=!p.ground?(w.winds||[]).find(v=>v.active&&hit(p,v)):null;
+  const moveV=p.vx+(p.ground?belt?.speed||0:wind?.speed||0);p.x=clamp(p.x+moveV*dt,12,w.length-p.w-12);
   for(const q of solids){
    if(oldY+p.h>q.y+5&&oldY<q.y+q.h-4&&hit(p,q)){
     if(moveV>0&&oldX+p.w<=q.x+5){p.x=q.x-p.w;p.vx=0}
@@ -476,5 +491,5 @@ class Game {
  restart(){this.score=this.stageStartScore;this.startLevel(this.stage)}
  next(){if((this.mode==='clear'||this.mode==='recipe'&&this.completed)&&this.stage<LEVELS.length-1){this.startLevel(this.stage+1);return true}return false}
 }
-return {Game,LEVELS,NAMES,W,H,GROUND,SAVE,PLAYER,buildLevel,hit,isFinal,dronePose,migrateSave,hopperPose,ventPose,BOSS_LABELS,bossAttack,bossCap,liftPose};
+return {Game,LEVELS,NAMES,W,H,GROUND,SAVE,PLAYER,buildLevel,hit,isFinal,dronePose,migrateSave,hopperPose,ventPose,BOSS_LABELS,bossAttack,bossCap,liftPose,windPose};
 });
