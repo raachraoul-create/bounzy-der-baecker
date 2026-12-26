@@ -214,6 +214,16 @@ function expandWorld(w,n){
   }
   if(j===0||j===2)w.powerups.push({key:'heart',x:b+190,y:GROUND-54,w:48,h:52,taken:false});
   if(n>=6&&j===1)w.powerups.push({key:'shield',x:b+182,y:GROUND-58,w:48,h:52,taken:false});
+  // Optional high-skill sequence. Extra one-way wafer steps only, with the
+  // old ingredient route untouched and wide solid terrain below the challenge.
+  if([7,8,11,12].includes(n)&&(j===2||n===12&&j===4)){
+   if(!w.crumbs){w.crumbs=[];w.crumbRoutes=[];}
+   const difficulty=n===7?0:n===8?1:n===11?2:3,hold=[1.20,1.08,.96,.84][difficulty],limit=[10,9,8,7][difficulty],narrow=difficulty*4;
+   const q=[{x:b+600,y:GROUND-310,w:108-narrow},{x:b+775,y:GROUND-365,w:90-narrow},{x:b+930,y:GROUND-405,w:82-narrow}]
+    .map((v,k)=>({...v,h:25,type:'crumb',oneway:true,routeId:ci,part:k,hold,state:'solid',until:0}));
+   const last=q[2],reward={x:last.x+(last.w-54)/2,y:last.y-62,w:54,h:62};
+   w.crumbs.push(...q);w.crumbRoutes.push({id:ci,limit,next:0,deadline:0,done:false,noticed:false,steps:q,reward});
+  }
   // The windy mill courtyard gets three carefully bounded high-air regions.
   // All have solid lower ground, a usable lift, no gap/checkpoint overlap;
   // wind changes horizontal movement only while airborne.
@@ -269,7 +279,7 @@ class Game {
  }
  snapshot(){
    const w=this.world,p=this.player;
-   return {stage:this.stage,score:this.score,stageStartScore:this.stageStartScore,checkpoint:this.lastCheckpoint,items:w.items.filter(i=>i.taken).map(i=>i.id),tokens:w.tokens.filter(t=>t.taken).map(t=>t.id),ferries:w.ferries.filter(f=>f.used).map(f=>f.id),lifts:w.lifts.filter(l=>l.used).map(l=>l.id),tokenBonus:this.tokenBonus,...(w.shutters?{openedShutters:w.shutters.filter(q=>q.opened).map(q=>q.id)}:{}),powersTaken:w.powerups.map((i,n)=>i.taken?n:-1).filter(i=>i>=0),powers:{...p.powers},hearts:p.hearts};
+   return {stage:this.stage,score:this.score,stageStartScore:this.stageStartScore,checkpoint:this.lastCheckpoint,items:w.items.filter(i=>i.taken).map(i=>i.id),tokens:w.tokens.filter(t=>t.taken).map(t=>t.id),ferries:w.ferries.filter(f=>f.used).map(f=>f.id),lifts:w.lifts.filter(l=>l.used).map(l=>l.id),tokenBonus:this.tokenBonus,...(w.shutters?{openedShutters:w.shutters.filter(q=>q.opened).map(q=>q.id)}:{}),...(w.crumbRoutes?{completedCrumbRoutes:w.crumbRoutes.filter(q=>q.done).map(q=>q.id)}:{}),powersTaken:w.powerups.map((i,n)=>i.taken?n:-1).filter(i=>i>=0),powers:{...p.powers},hearts:p.hearts};
  }
  restore(saved,refill=false){
    if(!saved||saved.stage!==this.stage||this.world.final)return false;
@@ -287,6 +297,8 @@ class Game {
    // side; restoring a lock behind a reached checkpoint does not grant points.
    const opens=new Set(Array.isArray(saved.openedShutters)?saved.openedShutters.filter(Number.isInteger):[]);
    for(const q of w.shutters||[]){q.opened=opens.has(q.id);q.h=q.opened?0:q.height;q.y=GROUND-q.h;}
+   const crumbsDone=new Set(Array.isArray(saved.completedCrumbRoutes)?saved.completedCrumbRoutes.filter(Number.isInteger):[]);
+   for(const r of w.crumbRoutes||[]){r.done=crumbsDone.has(r.id);r.next=0;r.deadline=0;r.steps.forEach(q=>{q.state='solid';q.until=0;});}
    this.tokenBonus=!!saved.tokenBonus&&this.tokenCount===this.tokenTotal;
    w.powerups.forEach((v,i)=>{v.taken=powersTaken.has(i)});
    w.checkpoints.forEach((v,i)=>v.active=i<=this.lastCheckpoint);
@@ -372,11 +384,19 @@ class Game {
   this.prevAct=!!input.act;
   // Axis-separated collision against all solid floating stone platforms and crates.
   // Bridge tops are intentionally one-way, but all rock blocks have solid sides/undersides.
+  for(const r of w.crumbRoutes||[]){
+   if(!r.done&&r.next>0&&this.clock>r.deadline){r.next=0;r.deadline=0;this.emit('crumbReset',{id:r.id});}
+   if(!r.noticed&&Math.abs(p.x+p.w/2-r.steps[0].x)<280){r.noticed=true;this.msg('Knusperpfad: Waffel 1 → 2 → 3 in '+r.limit+' Sekunden. Bonus ist freiwillig!');}
+  }
+  for(const q of w.crumbs||[]){
+   if(q.state==='cracking'&&this.clock>=q.until){q.state='down';q.until=this.clock+2.6;this.emit('crumbBreak',{x:q.x+q.w/2,y:q.y,id:q.routeId,part:q.part});}
+   else if(q.state==='down'&&this.clock>=q.until){q.state='solid';q.until=0;}
+  }
   for(const q of w.shutters||[]){
    if(q.opened){q.h=Math.max(0,q.h-420*dt);q.y=GROUND-q.h;}
    else if(!q.noticed&&Math.abs(p.x+p.w/2-(q.x+q.w/2))<220){q.noticed=true;this.msg('Mehlsperre: ANGRIFF oder X auf das goldene Schloss. Oder nimm den hohen Weg!');}
   }
-  const blockers=[...w.floor,...w.platforms,...w.ferries,...(w.shutters||[]).filter(q=>q.h>2)],solids=blockers.filter(q=>!q.oneway);
+  const blockers=[...w.floor,...w.platforms,...w.ferries,...(w.shutters||[]).filter(q=>q.h>2),...(w.crumbs||[]).filter(q=>q.state!=='down')],solids=blockers.filter(q=>!q.oneway);
   // Gust cannot move a standing character, carry a rider or hurt them;
   // only the visible upper air rectangle changes horizontal velocity.
   const wind=!p.ground?(w.winds||[]).find(v=>v.active&&hit(p,v)):null;
@@ -392,7 +412,17 @@ class Game {
   const candidates=blockers.filter(q=>p.x+p.w-5>q.x&&p.x+5<q.x+q.w);
   if(p.vy>=0){
    const q=candidates.filter(q=>oldY+p.h<=q.y+7&&p.y+p.h>=q.y).sort((a,b)=>a.y-b.y)[0];
-   if(q){p.y=q.y-p.h;p.vy=0;p.ground=true;if(q.type==='ground'&&p.x>q.x+40&&p.x+p.w<q.x+q.w-55&&(!w.final||p.x<w.boss.x-250))p.checkpoint=p.x;}
+   if(q){p.y=q.y-p.h;p.vy=0;p.ground=true;
+    if(q.type==='crumb'&&q.state==='solid'){
+     q.state='cracking';q.until=this.clock+q.hold;this.emit('crumbCrack',{x:q.x+q.w/2,y:q.y,part:q.part,id:q.routeId});
+     const route=(w.crumbRoutes||[]).find(r=>r.id===q.routeId);
+     if(route&&!route.done){
+      if(q.part===0){route.next=1;route.deadline=this.clock+route.limit;this.emit('crumbStep',{id:route.id,step:1});}
+      else if(q.part===route.next&&this.clock<=route.deadline){route.next++;this.emit('crumbStep',{id:route.id,step:route.next});}
+      else this.emit('crumbOrder',{id:route.id,step:route.next+1});
+     }
+    }
+    if(q.type==='ground'&&p.x>q.x+40&&p.x+p.w<q.x+q.w-55&&(!w.final||p.x<w.boss.x-250))p.checkpoint=p.x;}
   }else{
    const q=candidates.filter(q=>!q.oneway&&oldY>=q.y+q.h-6&&p.y<q.y+q.h).sort((a,b)=>(b.y+b.h)-(a.y+a.h))[0];
    if(q){p.y=q.y+q.h;p.vy=22;}
@@ -404,6 +434,9 @@ class Game {
    this.score+=75;this.checkpointSave=this.snapshot();
    this.emit('checkpoint',{x:c.x+c.w/2,y:c.y});
  }
+  for(const r of w.crumbRoutes||[])if(!r.done&&r.next===3&&this.clock<=r.deadline){
+   r.done=true;r.next=0;r.deadline=0;this.score+=200;this.emit('crumbReward',{id:r.id,x:r.reward.x+r.reward.w/2,y:r.reward.y+r.reward.h/2});this.checkpointSave=this.snapshot();
+  }
  for(const item of w.items)if(!item.taken&&hit({...item,y:item.y-8,h:item.h+17},p)){
    item.taken=true;this.gathered[item.key]++;this.score+=100;this.emit('collect',{key:item.key,x:item.x+item.w/2,y:item.y});this.checkpointSave=this.snapshot();if(this.ready)this.msg('Alle Zutaten gesammelt! Zum goldenen Ofen!');
   }
