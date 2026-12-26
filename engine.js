@@ -18,7 +18,7 @@ function buildLevel(n){
  const d=LEVELS[n], floor=[];let s=0;
  for(const [a,b] of d.gaps){floor.push({x:s,y:GROUND,w:a-s,h:H-GROUND+90,type:'ground'});s=b}
  floor.push({x:s,y:GROUND,w:d.length-s,h:H-GROUND+90,type:'ground'});
- const platforms=[],routes=[],items=[],powerups=[],enemies=[],drones=[];
+ const platforms=[],routes=[],items=[],powerups=[],enemies=[],drones=[],tokens=[];
  function makeRoute(start,count=3,lower=0){
   const route=routes.length;
   for(let i=0;i<count;i++){
@@ -73,7 +73,7 @@ function buildLevel(n){
    const clear=x2=>x2>f.x+70&&x2<f.x+f.w-85&&!platforms.some(p=>safeOverlap(x2,90,p))&&!items.some(p=>Math.abs(p.x-x2)<130)&&!powerups.some(p=>Math.abs(p.x-x2)<110);
    const cs=[x,x+110,x-110,x+230,x-210];x=cs.find(clear);if(x===undefined)continue;
    let left=Math.max(f.x+35,x-105),right=Math.min(f.x+f.w-80,x+125);
-   enemies.push({id:i,x,y:GROUND-58,w:70,h:58,left,right,dir:i%2?1:-1,speed:45+11*n,stun:0});
+   enemies.push({kind:n===0?'pastry':(n<=2?'brioche':'swirl'),id:i,x,y:GROUND-58,w:70,h:58,left,right,dir:i%2?1:-1,speed:45+11*n,stun:0});
   }
   if(n>=3){const f=floor[0];drones.push({x:1210,y:295,w:70,h:66,phase:2.7,stun:0})}
  }else{
@@ -83,31 +83,46 @@ function buildLevel(n){
   platforms.push({x:1060,y:GROUND-120,w:165,h:54,type:'platform',route:1,tier:0});
   power('heart',1180,GROUND-68);
  }
+ if(!isFinal(n)){
+  const candidates=[];
+  for(const p of platforms.filter(p=>p.type==='platform')){const x=p.x+p.w/2-18,y=p.y-50;if(!items.some(i=>Math.abs(i.x-x)<80&&Math.abs(i.y-y)<80))candidates.push({x,y});}
+  for(const f of floor){
+   for(const frac of [.29,.54,.73]){const x=Math.round(f.x+f.w*frac)-18,y=GROUND-45;
+    if(x-f.x<100||f.x+f.w-x<120||platforms.some(p=>p.y>GROUND-120&&safeOverlap(x,40,p))||items.some(i=>Math.abs(i.x-x)<90&&Math.abs(i.y-y)<100)||powerups.some(i=>Math.abs(i.x-x)<70&&Math.abs(i.y-y)<100))continue;
+    candidates.push({x,y});
+   }
+  }
+  candidates.sort((a,b)=>a.x-b.x);
+  const target=[d.length*.18,d.length*.48,d.length*.78];
+  for(let id=0;id<3;id++){const eligible=candidates.filter(x=>!tokens.some(t=>Math.abs(t.x-x.x)<175));eligible.sort((a,b)=>Math.abs(a.x-target[id])-Math.abs(b.x-target[id]));const v=eligible[0];if(v)tokens.push({id,x:v.x,y:v.y,w:36,h:42,taken:false});}
+ }
  const checkpoints=isFinal(n)?[]:floor.slice(1).map((f,i)=>{
    let x=f.x+Math.min(230,Math.max(92,f.w*.28));
    while(platforms.some(q=>q.type==='crate'&&Math.abs(q.x-x)<110)&&x<f.x+f.w-210)x+=85;
    return {id:i,x:Math.round(x),y:GROUND-96,w:70,h:96,active:false};
  });
  const boss=isFinal(n)?{x:1990,y:GROUND-154,w:174,h:154,hp:d.boss,max:d.boss,clock:0,phase:'closed',phaseClock:0,open:false,stun:0,active:false,done:false,round:0}:null;
- return {...d,floor,platforms,routes,items,powerups,enemies,drones,checkpoints,boss,gate:d.length-100,final:isFinal(n)};
+ return {...d,floor,platforms,routes,items,powerups,enemies,drones,tokens,checkpoints,boss,gate:d.length-100,final:isFinal(n)};
 }
 class Game {
  constructor(stage=0,score=0){this.stage=clamp(Number(stage)||0,0,LEVELS.length-1);this.score=Number(score)||0;this.completed=false;this.startLevel(this.stage)}
  startLevel(stage){
   this.stage=stage;this.stageStartScore=this.score;this.world=buildLevel(stage);
   this.player={x:105,y:GROUND-PLAYER.h,w:PLAYER.w,h:PLAYER.h,vx:0,vy:0,ground:true,coyote:.12,extraJump:false,facing:1,inv:0,hearts:3,checkpoint:105,powers:{feather:false,shield:false,star:false}};
-  this.gathered={};this.world.target.forEach(([k])=>this.gathered[k]=0);
+  this.gathered={};this.tokenBonus=false;this.world.target.forEach(([k])=>this.gathered[k]=0);
   this.camera=0;this.cameraY=0;this.clock=0;this.mode='play';this.pulses=[];this.hazards=[];this.events=[];this.cool=0;this.prevJump=false;this.prevAct=false;this.jumpBuffer=0;this.lastCheckpoint=-1;this.checkpointSave=null;this.lastMessage='';this.gateTip=false;this.completed=false;
  }
  get total(){return this.world.target.reduce((s,[,v])=>s+v,0)}
  get amount(){return Object.values(this.gathered).reduce((a,b)=>a+b,0)}
+ get tokenCount(){return this.world.tokens.filter(t=>t.taken).length}
+ get tokenTotal(){return this.world.tokens.length}
  get nextObjective(){
   if(this.world.final)return null;
   const p=this.player;return this.world.items.filter(i=>!i.taken).sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0]||null;
  }
  snapshot(){
    const w=this.world,p=this.player;
-   return {stage:this.stage,score:this.score,stageStartScore:this.stageStartScore,checkpoint:this.lastCheckpoint,items:w.items.filter(i=>i.taken).map(i=>i.id),powersTaken:w.powerups.map((i,n)=>i.taken?n:-1).filter(i=>i>=0),powers:{...p.powers},hearts:p.hearts};
+   return {stage:this.stage,score:this.score,stageStartScore:this.stageStartScore,checkpoint:this.lastCheckpoint,items:w.items.filter(i=>i.taken).map(i=>i.id),tokens:w.tokens.filter(t=>t.taken).map(t=>t.id),tokenBonus:this.tokenBonus,powersTaken:w.powerups.map((i,n)=>i.taken?n:-1).filter(i=>i>=0),powers:{...p.powers},hearts:p.hearts};
  }
  restore(saved,refill=false){
    if(!saved||saved.stage!==this.stage||this.world.final)return false;
@@ -117,7 +132,11 @@ class Game {
    this.lastCheckpoint=ci>=0&&ci<w.checkpoints.length?ci:-1;
    const chosen=w.checkpoints[this.lastCheckpoint];
    const taken=new Set(saved.items.filter(Number.isInteger)),powersTaken=new Set(saved.powersTaken.filter(Number.isInteger));
+   w.target.forEach(([k])=>this.gathered[k]=0);
    w.items.forEach(i=>{i.taken=taken.has(i.id);if(i.taken)this.gathered[i.key]++});
+   const tokenIds=new Set(Array.isArray(saved.tokens)?saved.tokens.filter(Number.isInteger):[]);
+   w.tokens.forEach(t=>{t.taken=tokenIds.has(t.id)});
+   this.tokenBonus=!!saved.tokenBonus&&this.tokenCount===this.tokenTotal;
    w.powerups.forEach((v,i)=>{v.taken=powersTaken.has(i)});
    w.checkpoints.forEach((v,i)=>v.active=i<=this.lastCheckpoint);
    p.checkpoint=chosen?chosen.x:105;p.x=p.checkpoint;p.y=GROUND-p.h;p.vx=p.vy=0;p.ground=true;p.inv=1.6;
@@ -193,7 +212,15 @@ class Game {
  for(const item of w.items)if(!item.taken&&hit({...item,y:item.y-8,h:item.h+17},p)){
    item.taken=true;this.gathered[item.key]++;this.score+=100;this.emit('collect',{key:item.key,x:item.x+item.w/2,y:item.y});this.checkpointSave=this.snapshot();if(this.ready)this.msg('Alle Zutaten gesammelt! Zum goldenen Ofen!');
   }
-  for(const item of w.powerups)if(!item.taken&&hit(item,p)){
+  for(const t of w.tokens)if(!t.taken&&hit({...t,y:t.y-5,h:t.h+10},p)){
+   t.taken=true;this.score+=50;this.emit('token',{x:t.x+t.w/2,y:t.y,count:this.tokenCount,total:this.tokenTotal});
+   if(!this.tokenBonus&&this.tokenCount===this.tokenTotal){this.tokenBonus=true;
+    if(p.hearts<3){p.hearts++;this.emit('tokenBonus',{heart:true,x:t.x+t.w/2,y:t.y})}
+    else{this.score+=125;this.emit('tokenBonus',{heart:false,x:t.x+t.w/2,y:t.y})}
+   }
+   this.checkpointSave=this.snapshot();
+ }
+ for(const item of w.powerups)if(!item.taken&&hit(item,p)){
    if(item.key==='heart'&&p.hearts>=3)continue;
    item.taken=true;this.score+=50;
    if(item.key==='heart')p.hearts=Math.min(3,p.hearts+1);else{p.powers[item.key]=true;if(item.key==='feather')p.extraJump=true;}
