@@ -102,6 +102,10 @@ function buildLevel(n){
   power('feather',185);power('shield',405);power('star',610);power('heart',920);
   platforms.push({x:760,y:GROUND-128,w:180,h:54,type:'platform',route:0,tier:0});
   platforms.push({x:1060,y:GROUND-120,w:165,h:54,type:'platform',route:1,tier:0});
+  // Tactical ledges in the approach: one-way tops preserve a ground escape lane.
+  // They let a player jump over ground dough, but are exposed to airborne dough.
+  platforms.push({x:1370,y:GROUND-62,w:118,h:30,type:'platform',oneway:true,route:2,tier:0});
+  platforms.push({x:1630,y:GROUND-110,w:145,h:30,type:'platform',oneway:true,route:3,tier:0});
   power('heart',1180,GROUND-68);
  }
  if(!isFinal(n)){
@@ -145,7 +149,7 @@ function buildLevel(n){
   const q=ranges.find(([l,r])=>r-l>=100);if(!q){enemies.splice(i,1);continue;}
   e.left=clamp(e.x-105,q[0],q[1]-100);e.right=Math.min(q[1],e.left+230);e.x=clamp(e.x,e.left,e.right);
  }
- const boss=isFinal(n)?{x:1990,y:GROUND-154,w:174,h:154,hp:d.boss,max:d.boss,clock:0,phase:'closed',phaseClock:0,open:false,stun:0,active:false,done:false,round:0}:null;
+ const boss=isFinal(n)?{x:1990,y:GROUND-154,w:174,h:154,hp:d.boss,max:d.boss,clock:0,phase:'closed',phaseClock:0,open:false,stun:0,active:false,done:false,round:0,attackKind:'roll',warningX:0,openHits:0,openCap:2,master:n===9}:null;
  return expandWorld({...d,floor,platforms,routes,items,powerups,enemies,drones,tokens,ferries,checkpoints,boss,vents:[],gate:d.length-100,final:isFinal(n)},n);
 }
 
@@ -207,6 +211,10 @@ function hopperPose(e,t){
  return {phase:'ground',height:0,speedFactor:1};
 }
 function ventPose(v,t){const c=((t+v.phase)%4.5+4.5)%4.5;return c>=2.2&&c<3.2?'warning':c>=3.2&&c<3.92?'burst':'cool';}
+const BOSS_LABELS={roll:'TEIGROLLE · SPRINGEN',air:'FLUGGEBÄCK · AM BODEN BLEIBEN',steam:'DAMPF · AUS DER MARKIERUNG',double:'DOPPELROLLE · ZWEIMAL AUFPASSEN'};
+function bossAttack(b){const seq=b.master?['roll','air','steam','double']:b.hp<=3?['roll','air','steam']:['roll','air','roll'];return seq[b.round%seq.length];}
+function bossWarning(b,p){b.phase='warning';b.phaseClock=0;b.attackKind=bossAttack(b);b.warningX=clamp(Math.round((p.x+p.w/2-52)/20)*20,b.x-650,b.x-116);b.open=false;}
+function bossCap(b){return b.master&&b.hp<=3?1:2;}
 class Game {
  constructor(stage=0,score=0){this.stage=clamp(Number(stage)||0,0,LEVELS.length-1);this.score=Number(score)||0;this.completed=false;this.startLevel(this.stage)}
  startLevel(stage){
@@ -358,14 +366,24 @@ class Game {
   if(this.mode!=='play')return;
   const b=w.boss;
   if(!w.final&&!this.ready&&p.x+p.w>w.gate-65){p.x=w.gate-65-p.w;p.vx=0;if(!this.gateTip){this.msg('Es fehlen noch Zutaten. Schau zurück!');this.gateTip=true}}
-  if(b&&p.x>b.x-570&&!b.done){
-   if(!b.active){b.active=true;b.phase='warning';b.phaseClock=0;this.msg('Finale! Warte auf die goldene Öffnung, dann MEHL-ANGRIFF!');this.emit('boss')}
-   b.clock+=dt;b.phaseClock+=dt;b.stun=Math.max(0,b.stun-dt);const fast=b.hp<=3;let span=b.phase==='warning'?.8:b.phase==='attack'?.48:b.phase==='open'?(fast?1.18:1.55):.55;
+  if(b&&(b.active||p.x>b.x-650)&&!b.done){
+   if(!b.active){b.active=true;bossWarning(b,p);this.msg('Finale: Warnung lesen, ausweichen und im goldenen Fenster mit Mehl angreifen!');this.emit('boss')}
+   b.clock+=dt;b.phaseClock+=dt;b.stun=Math.max(0,b.stun-dt);const fast=b.hp<=3;
+   const span=b.phase==='warning'?(b.master?1.12:1.28):b.phase==='attack'?(b.attackKind==='steam'?.82:b.attackKind==='double'?.92:.65):b.phase==='open'?(fast?1.42:1.72):.64;
    if(b.phaseClock>=span){b.phaseClock=0;
-    if(b.phase==='warning'){b.phase='attack';b.round++;this.hazards.push({x:b.x-12,y:GROUND-30,vx:-(fast?250:195),age:0,r:23});this.emit('bossShot');if(fast&&b.round%2===0)this.hazards.push({x:b.x+64,y:GROUND-30,vx:-165,age:-.32,r:20})}
-    else if(b.phase==='attack')b.phase='open';else if(b.phase==='open')b.phase='closed';else b.phase='warning';
+    if(b.phase==='warning'){
+     b.phase='attack';b.round++;const speed=fast?265:b.master?235:205;
+     if(b.attackKind==='steam')this.hazards.push({kind:'steam',x:b.warningX,y:GROUND-154,w:104,h:154,age:0,life:.82});
+     else if(b.attackKind==='air')this.hazards.push({kind:'air',x:b.x-12,y:GROUND-172,vx:-speed,age:0,r:27});
+     else{
+      this.hazards.push({kind:'roll',x:b.x-12,y:GROUND-30,vx:-speed,age:0,r:23});
+      if(b.attackKind==='double')this.hazards.push({kind:'roll',x:b.x+30,y:GROUND-30,vx:-speed,age:-.48,r:23});
+     }
+     this.emit('bossShot',{kind:b.attackKind});
+    } else if(b.phase==='attack'){b.phase='open';b.openHits=0;b.openCap=bossCap(b);}
+    else if(b.phase==='open')b.phase='closed';else bossWarning(b,p);
    }
-   b.open=b.phase==='open';
+   b.open=b.phase==='open'&&b.openHits<b.openCap;
    if(hit(p,b)){
     p.x=oldX>=b.x+b.w-5?b.x+b.w:b.x-p.w;p.vx=0;
     if(!b.stun&&p.inv<=0)this.hurt('boss');
@@ -376,15 +394,20 @@ class Game {
    for(const e of w.enemies)if(!e.stun&&hit(box,e)){e.stun=3;pulse.age=pulse.life;this.score+=30;this.emit('stun',{x:e.x,y:e.y});break}
    for(const d of w.drones){if(!d.stun&&hit(box,d)){d.stun=3;d.danger=false;pulse.age=pulse.life;this.score+=30;this.emit('stun',{x:d.x,y:d.y});break}}
    if(b&&b.active&&!b.done&&hit(box,b)){
-    pulse.age=pulse.life;if(b.open&&!b.stun){b.stun=.40;b.hp--;this.score+=150;this.emit('bossHit',{x:b.x,y:b.y+65});if(b.hp<=0){b.done=true;b.phase='won';this.msg('Geschafft! Lauf zur goldenen Backofen-Tür.');this.emit('bossWin')}}else this.emit('shield',{x:b.x,y:b.y+65});
+    pulse.age=pulse.life;if(b.open&&!b.stun){b.stun=.40;b.hp--;b.openHits++;b.open=b.openHits<b.openCap;this.score+=150;this.emit('bossHit',{x:b.x,y:b.y+65});if(b.hp<=0){b.done=true;b.phase='won';this.msg('Geschafft! Lauf zur goldenen Backofen-Tür.');this.emit('bossWin')}}else this.emit('shield',{x:b.x,y:b.y+65});
    }
   }
   this.pulses=this.pulses.filter(q=>q.age<q.life);
   for(const d of w.drones)if(!d.stun&&d.danger&&hit({x:p.x+9,y:p.y+12,w:p.w-18,h:p.h-22},d))this.hurt('oven');
   for(const v of w.vents)if(v.danger&&hit({x:p.x+9,y:p.y+12,w:p.w-18,h:p.h-22},v))this.hurt('steam');
   if(this.mode!=='play')return;
-  for(const q of this.hazards){q.age+=dt;if(q.age<0)continue;q.x+=q.vx*dt;if(hit(p,{x:q.x-q.r,y:q.y-q.r,w:q.r*2,h:q.r*2})){q.age=10;this.hurt('rolling dough')}}
-  this.hazards=this.hazards.filter(q=>q.age<5&&b&&!b.done);
+  for(const q of this.hazards){
+   q.age+=dt;if(q.age<0)continue;
+   if(q.kind==='steam'){if(q.age<q.life&&hit({x:p.x+9,y:p.y+12,w:p.w-18,h:p.h-22},q))this.hurt('steam');continue;}
+   q.x+=q.vx*dt;
+   if(hit({x:p.x+7,y:p.y+9,w:p.w-14,h:p.h-16},{x:q.x-q.r,y:q.y-q.r,w:q.r*2,h:q.r*2})){q.age=10;this.hurt(q.kind==='air'?'air pastry':'rolling dough')}
+  }
+  this.hazards=this.hazards.filter(q=>q.age<(q.life??5)&&b&&!b.done);
   if(this.mode!=='play')return;
   if(p.x+p.w>w.gate-5&&(!w.final?this.ready:b.done)){
    this.score+=500;this.mode=w.final?'recipe':'clear';this.completed=this.mode==='recipe';this.emit(this.mode,{recipe:w.recipe||null});
@@ -395,5 +418,5 @@ class Game {
  restart(){this.score=this.stageStartScore;this.startLevel(this.stage)}
  next(){if((this.mode==='clear'||this.mode==='recipe'&&this.completed)&&this.stage<LEVELS.length-1){this.startLevel(this.stage+1);return true}return false}
 }
-return {Game,LEVELS,NAMES,W,H,GROUND,SAVE,PLAYER,buildLevel,hit,isFinal,dronePose,migrateSave,hopperPose,ventPose};
+return {Game,LEVELS,NAMES,W,H,GROUND,SAVE,PLAYER,buildLevel,hit,isFinal,dronePose,migrateSave,hopperPose,ventPose,BOSS_LABELS,bossAttack,bossCap};
 });
