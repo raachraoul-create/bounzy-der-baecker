@@ -255,6 +255,21 @@ function hopperPose(e,t){
  if(c>=2.1&&c<3.25)return {phase:'jump',height:Math.sin(Math.PI*(c-2.1)/1.15)*152,speedFactor:1.16};
  return {phase:'ground',height:0,speedFactor:1};
 }
+// The baking-tray guards replace a few ordinary lower-lane opponents in the
+// advanced campaign, not its geometry or required ingredients. Front shots
+// bounce while the tray is raised; rear shots and a descending stomp can win.
+function trayPose(e,t){const cycle=((t+e.guardPhase)%4.8+4.8)%4.8;
+ if(cycle<2.35)return {phase:'closed',protected:true,speedFactor:.78};
+ if(cycle<3.10)return {phase:'warning',protected:true,speedFactor:0};
+ if(cycle<4.45)return {phase:'open',protected:false,speedFactor:.23};
+ return {phase:'closing',protected:true,speedFactor:.5};
+}
+function addTrayGuards(w,n){if(![7,8,10,11,12].includes(n))return;
+ const ordinary=w.enemies.filter(e=>e.id>=2000&&e.id<3000&&!e.hopper);
+ // Two in the Brioche late worlds, three in the more advanced chocolate branch.
+ for(const [j,e] of ordinary.entries())if(j%2===0){e.trayGuard=true;e.guardPhase=(j*1.17+n*.31)%4.8;e.guardState='closed';e.guardNotice=false;}
+}
+function removeTrayGuards(w){for(const e of w.enemies){delete e.trayGuard;delete e.guardPhase;delete e.guardState;delete e.guardNotice;}}
 function windPose(v,t){const c=((t+v.phase)%5.2+5.2)%5.2;return c>=1.15&&c<2.2?'warning':c>=2.2&&c<3.8?'gust':'calm';}
 function ventPose(v,t){const c=((t+v.phase)%4.5+4.5)%4.5;return c>=2.2&&c<3.2?'warning':c>=3.2&&c<3.92?'burst':'cool';}
 const BOSS_LABELS={roll:'TEIGROLLE · SPRINGEN',air:'FLUGGEBÄCK · AM BODEN BLEIBEN',steam:'DAMPF · AUS DER MARKIERUNG',double:'DOPPELROLLE · ZWEIMAL AUFPASSEN'};
@@ -264,7 +279,7 @@ function bossCap(b){return b.ultimate&&b.hp<=5||b.master&&b.hp<=3?1:2;}
 class Game {
  constructor(stage=0,score=0){this.stage=clamp(Number(stage)||0,0,LEVELS.length-1);this.score=Number(score)||0;this.completed=false;this.startLevel(this.stage)}
  startLevel(stage){
-  this.stage=stage;this.stageStartScore=this.score;this.world=buildLevel(stage);
+  this.stage=stage;this.stageStartScore=this.score;this.world=buildLevel(stage);addTrayGuards(this.world,stage);
   this.player={x:105,y:GROUND-PLAYER.h,w:PLAYER.w,h:PLAYER.h,vx:0,vy:0,ground:true,coyote:.12,extraJump:false,facing:1,inv:0,hearts:3,checkpoint:105,powers:{feather:false,shield:false,star:false}};
   this.gathered={};this.tokenBonus=false;this.world.target.forEach(([k])=>this.gathered[k]=0);
   this.camera=0;this.cameraY=0;this.clock=0;this.mode='play';this.pulses=[];this.hazards=[];this.events=[];this.cool=0;this.prevJump=false;this.prevAct=false;this.jumpBuffer=0;this.lastCheckpoint=-1;this.checkpointSave=null;this.lastMessage='';this.gateTip=false;this.ferryHint=false;this.liftHint=false;this.beltHint=false;this.completed=false;
@@ -457,10 +472,12 @@ class Game {
   for(const e of w.enemies){e.stun=Math.max(0,e.stun-dt);if(e.stun){if(e.hopper){e.y=e.baseY;e.flight='stun';}continue;}
    const q=e.hopper?hopperPose(e,this.clock):null;if(q){e.y=e.baseY-q.height;e.flight=q.phase;
     if(!e.warned&&Math.abs(p.x-e.x)<290){e.warned=true;this.msg('Sprunggebäck: GELB = Anlauf, dann springt es! Mehlangriff stoppt es.');}}
+   const guard=e.trayGuard?trayPose(e,this.clock):null;
+   if(guard){e.guardState=guard.phase;if(!e.guardNotice&&Math.abs(p.x-e.x)<290){e.guardNotice=true;this.msg('Blech-Brioche: GELB = gleich offen, GRÜN = Mehlangriff! Von hinten oder von oben geht immer.');}}
    let right=e.right;
    for(const lock of w.shutters||[])if(lock.h>12&&e.left<lock.x&&e.right+e.w>lock.x)right=Math.min(right,lock.x-e.w-2);
-   e.x+=e.dir*e.speed*dt*(q?.speedFactor??1);if(e.x<e.left||e.x>right){e.x=clamp(e.x,e.left,right);e.dir*=-1}
-   if(hit(p,e)){if(p.vy>0&&oldY+p.h<=e.y+24){e.stun=4;p.vy=-420;this.score+=40;this.emit('stun',{x:e.x,y:e.y,source:'stomp'})}else this.hurt('pastry')}}
+   e.x+=e.dir*e.speed*dt*(guard?.speedFactor??q?.speedFactor??1);if(e.x<e.left||e.x>right){e.x=clamp(e.x,e.left,right);e.dir*=-1}
+   if(hit(p,e)){if(p.vy>0&&oldY+p.h<=e.y+24){e.stun=4;p.vy=-420;this.score+=40;this.emit('stun',{x:e.x,y:e.y,source:'stomp',guard:!!e.trayGuard})}else this.hurt('pastry')}}
   for(const v of w.vents){v.flight=ventPose(v,this.clock);v.danger=v.flight==='burst';if(!v.noticed&&Math.abs(p.x-v.x)<280){v.noticed=true;this.msg('Dampf-Ofen: Bei GELB warten, erst bei GRÜN weiter!');}}
   for(const d of w.drones){d.stun=Math.max(0,d.stun-dt);const pose=dronePose(d,this.clock);Object.assign(d,{x:pose.x,y:pose.y,flight:pose.phase,danger:pose.danger});
    if(!d.noticed&&Math.abs(p.x-d.baseX)<310){d.noticed=true;this.msg('Flugofen: Bei GELB warten, bei ROT ausweichen oder Mehl-Angriff!');}
@@ -497,7 +514,13 @@ class Game {
    // visibly retracts downward, never moving upward into a player.
    const lock=(w.shutters||[]).find(q=>!q.opened&&hit(box,q));
    if(lock){lock.opened=true;pulse.age=pulse.life;this.score+=75;this.emit('shutterOpen',{id:lock.id,x:lock.x+lock.w/2,y:lock.y+40});this.checkpointSave=this.snapshot();continue;}
-   for(const e of w.enemies)if(!e.stun&&hit(box,e)){e.stun=3;pulse.age=pulse.life;this.score+=30;this.emit('stun',{x:e.x,y:e.y,source:'pulse'});break}
+   for(const e of w.enemies)if(!e.stun&&hit(box,e)){
+    pulse.age=pulse.life;
+    const guarded=e.trayGuard&&trayPose(e,this.clock).protected&&Math.sign(pulse.vx)!==e.dir;
+    if(guarded){this.emit('trayBlock',{x:e.x+e.w/2,y:e.y+30});}
+    else{e.stun=3;this.score+=30;this.emit('stun',{x:e.x,y:e.y,source:'pulse',guard:!!e.trayGuard});}
+    break;
+   }
    for(const d of w.drones){if(!d.stun&&hit(box,d)){d.stun=3;d.danger=false;pulse.age=pulse.life;this.score+=30;this.emit('stun',{x:d.x,y:d.y,source:'pulse'});break}}
    if(b&&b.active&&!b.done&&hit(box,b)){
     pulse.age=pulse.life;if(b.open&&!b.stun){b.stun=.40;b.hp--;b.openHits++;b.open=b.openHits<b.openCap;this.score+=150;this.emit('bossHit',{x:b.x,y:b.y+65});if(b.hp<=0){b.done=true;b.phase='won';this.msg('Geschafft! Lauf zur goldenen Backofen-Tür.');this.emit('bossWin')}}else this.emit('shield',{x:b.x,y:b.y+65});
@@ -524,5 +547,5 @@ class Game {
  restart(){this.score=this.stageStartScore;this.startLevel(this.stage)}
  next(){if((this.mode==='clear'||this.mode==='recipe'&&this.completed)&&this.stage<LEVELS.length-1){this.startLevel(this.stage+1);return true}return false}
 }
-return {Game,LEVELS,NAMES,W,H,GROUND,SAVE,PLAYER,buildLevel,hit,isFinal,dronePose,migrateSave,hopperPose,ventPose,BOSS_LABELS,bossAttack,bossCap,liftPose,windPose};
+return {Game,LEVELS,NAMES,W,H,GROUND,SAVE,PLAYER,buildLevel,hit,isFinal,dronePose,migrateSave,hopperPose,ventPose,BOSS_LABELS,bossAttack,bossCap,liftPose,windPose,trayPose,addTrayGuards,removeTrayGuards};
 });
