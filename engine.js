@@ -214,6 +214,13 @@ function expandWorld(w,n){
   }
   if(j===0||j===2)w.powerups.push({key:'heart',x:b+190,y:GROUND-54,w:48,h:52,taken:false});
   if(n>=6&&j===1)w.powerups.push({key:'shield',x:b+182,y:GROUND-58,w:48,h:52,taken:false});
+  // In the late chocolate worlds a brass flour-lock divides the lower lane.
+  // Three-tier routes also permit bypassing it from above. Never placed on
+  // a checkpoint, ingredient, conveyor, vent or moving deck.
+  if(n>=10&&n<=12&&j%2===1){
+   if(!w.shutters)w.shutters=[];
+   w.shutters.push({id:ci,x:b+548,y:GROUND-136,w:42,h:136,type:'shutter',height:136,opened:false,noticed:false});
+  }
   // Ferry only on alternating expansion gaps, leaving other gaps to jump.
   if(j%2===0){const id=w.gaps.length-1;w.ferries.push({id,x:a-102,y:GROUND-30,w:118,h:30,type:'ferry',oneway:true,left:a-102,right:b-14,period:7.3-Math.min(n*.15,1.2),phase:j*.13,used:false,ridingFrom:null});}
  }
@@ -254,7 +261,7 @@ class Game {
  }
  snapshot(){
    const w=this.world,p=this.player;
-   return {stage:this.stage,score:this.score,stageStartScore:this.stageStartScore,checkpoint:this.lastCheckpoint,items:w.items.filter(i=>i.taken).map(i=>i.id),tokens:w.tokens.filter(t=>t.taken).map(t=>t.id),ferries:w.ferries.filter(f=>f.used).map(f=>f.id),lifts:w.lifts.filter(l=>l.used).map(l=>l.id),tokenBonus:this.tokenBonus,powersTaken:w.powerups.map((i,n)=>i.taken?n:-1).filter(i=>i>=0),powers:{...p.powers},hearts:p.hearts};
+   return {stage:this.stage,score:this.score,stageStartScore:this.stageStartScore,checkpoint:this.lastCheckpoint,items:w.items.filter(i=>i.taken).map(i=>i.id),tokens:w.tokens.filter(t=>t.taken).map(t=>t.id),ferries:w.ferries.filter(f=>f.used).map(f=>f.id),lifts:w.lifts.filter(l=>l.used).map(l=>l.id),tokenBonus:this.tokenBonus,...(w.shutters?{openedShutters:w.shutters.filter(q=>q.opened).map(q=>q.id)}:{}),powersTaken:w.powerups.map((i,n)=>i.taken?n:-1).filter(i=>i>=0),powers:{...p.powers},hearts:p.hearts};
  }
  restore(saved,refill=false){
    if(!saved||saved.stage!==this.stage||this.world.final)return false;
@@ -268,6 +275,10 @@ class Game {
    w.items.forEach(i=>{i.taken=taken.has(i.id);if(i.taken)this.gathered[i.key]++});
    const tokenIds=new Set(Array.isArray(saved.tokens)?saved.tokens.filter(Number.isInteger):[]);
    w.tokens.forEach(t=>{t.taken=tokenIds.has(t.id)});const used=new Set(Array.isArray(saved.ferries)?saved.ferries.filter(Number.isInteger):[]);w.ferries.forEach(f=>f.used=used.has(f.id));const liftsUsed=new Set(Array.isArray(saved.lifts)?saved.lifts.filter(Number.isInteger):[]);w.lifts.forEach(l=>l.used=liftsUsed.has(l.id));
+   // Older saves have no lock flags. Keep the route retraceable from either
+   // side; restoring a lock behind a reached checkpoint does not grant points.
+   const opens=new Set(Array.isArray(saved.openedShutters)?saved.openedShutters.filter(Number.isInteger):[]);
+   for(const q of w.shutters||[]){q.opened=opens.has(q.id);q.h=q.opened?0:q.height;q.y=GROUND-q.h;}
    this.tokenBonus=!!saved.tokenBonus&&this.tokenCount===this.tokenTotal;
    w.powerups.forEach((v,i)=>{v.taken=powersTaken.has(i)});
    w.checkpoints.forEach((v,i)=>v.active=i<=this.lastCheckpoint);
@@ -349,7 +360,11 @@ class Game {
   this.prevAct=!!input.act;
   // Axis-separated collision against all solid floating stone platforms and crates.
   // Bridge tops are intentionally one-way, but all rock blocks have solid sides/undersides.
-  const blockers=[...w.floor,...w.platforms,...w.ferries],solids=blockers.filter(q=>!q.oneway);
+  for(const q of w.shutters||[]){
+   if(q.opened){q.h=Math.max(0,q.h-420*dt);q.y=GROUND-q.h;}
+   else if(!q.noticed&&Math.abs(p.x+p.w/2-(q.x+q.w/2))<220){q.noticed=true;this.msg('Mehlsperre: ANGRIFF oder X auf das goldene Schloss. Oder nimm den hohen Weg!');}
+  }
+  const blockers=[...w.floor,...w.platforms,...w.ferries,...(w.shutters||[]).filter(q=>q.h>2)],solids=blockers.filter(q=>!q.oneway);
   const moveV=p.vx+(p.ground?belt?.speed||0:0);p.x=clamp(p.x+moveV*dt,12,w.length-p.w-12);
   for(const q of solids){
    if(oldY+p.h>q.y+5&&oldY<q.y+q.h-4&&hit(p,q)){
@@ -394,7 +409,9 @@ class Game {
   for(const e of w.enemies){e.stun=Math.max(0,e.stun-dt);if(e.stun){if(e.hopper){e.y=e.baseY;e.flight='stun';}continue;}
    const q=e.hopper?hopperPose(e,this.clock):null;if(q){e.y=e.baseY-q.height;e.flight=q.phase;
     if(!e.warned&&Math.abs(p.x-e.x)<290){e.warned=true;this.msg('Sprunggebäck: GELB = Anlauf, dann springt es! Mehlangriff stoppt es.');}}
-   e.x+=e.dir*e.speed*dt*(q?.speedFactor??1);if(e.x<e.left||e.x>e.right){e.x=clamp(e.x,e.left,e.right);e.dir*=-1}
+   let right=e.right;
+   for(const lock of w.shutters||[])if(lock.h>12&&e.left<lock.x&&e.right+e.w>lock.x)right=Math.min(right,lock.x-e.w-2);
+   e.x+=e.dir*e.speed*dt*(q?.speedFactor??1);if(e.x<e.left||e.x>right){e.x=clamp(e.x,e.left,right);e.dir*=-1}
    if(hit(p,e)){if(p.vy>0&&oldY+p.h<=e.y+24){e.stun=4;p.vy=-420;this.score+=40;this.emit('stun',{x:e.x,y:e.y,source:'stomp'})}else this.hurt('pastry')}}
   for(const v of w.vents){v.flight=ventPose(v,this.clock);v.danger=v.flight==='burst';if(!v.noticed&&Math.abs(p.x-v.x)<280){v.noticed=true;this.msg('Dampf-Ofen: Bei GELB warten, erst bei GRÜN weiter!');}}
   for(const d of w.drones){d.stun=Math.max(0,d.stun-dt);const pose=dronePose(d,this.clock);Object.assign(d,{x:pose.x,y:pose.y,flight:pose.phase,danger:pose.danger});
@@ -428,6 +445,10 @@ class Game {
   }
   if(this.mode!=='play')return;
   for(const pulse of this.pulses){pulse.age+=dt;pulse.x+=pulse.vx*dt;const box={x:pulse.x-pulse.r,y:pulse.y-pulse.r,w:pulse.r*2,h:pulse.r*2};
+   // A valid flour pulse opens the latch exactly once. The barrier then
+   // visibly retracts downward, never moving upward into a player.
+   const lock=(w.shutters||[]).find(q=>!q.opened&&hit(box,q));
+   if(lock){lock.opened=true;pulse.age=pulse.life;this.score+=75;this.emit('shutterOpen',{id:lock.id,x:lock.x+lock.w/2,y:lock.y+40});this.checkpointSave=this.snapshot();continue;}
    for(const e of w.enemies)if(!e.stun&&hit(box,e)){e.stun=3;pulse.age=pulse.life;this.score+=30;this.emit('stun',{x:e.x,y:e.y,source:'pulse'});break}
    for(const d of w.drones){if(!d.stun&&hit(box,d)){d.stun=3;d.danger=false;pulse.age=pulse.life;this.score+=30;this.emit('stun',{x:d.x,y:d.y,source:'pulse'});break}}
    if(b&&b.active&&!b.done&&hit(box,b)){
