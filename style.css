@@ -87,3 +87,53 @@ canvas{width:100%;height:100%}
 @media(max-height:500px) and (orientation:landscape){.progress-metrics{grid-template-columns:repeat(5,minmax(0,1fr));}.progress-metric{padding:5px 3px}.progress-metric>span:last-of-type{min-height:2.5em}.progress-chapters{grid-template-columns:repeat(3,minmax(0,1fr))}.progress-chapter{gap:4px;padding:5px}.progress-chapter img{width:2.4em;height:2.4em}.progress-chapter small{font-size:.72em}}
 
 .progress-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}.progress-top .secondary{padding:.35em .65em;margin:0;font-size:.80em;white-space:nowrap}.progress-top .eyebrow{font-size:.68em}
+/* Backwerkstatt – responsive, independent interactive baking game */
+.card:has(.workshop-panel){width:min(96%,1050px);max-height:100%;padding:14px 18px;background:linear-gradient(145deg,#2b2017ef,#173e37f5);border:2px solid #e8bd72;text-align:left;}
+.dialog:has(.workshop-panel){padding:8px;backdrop-filter:blur(7px)}
+.workshop-panel{--ws-gold:#ffdf91;--ws-cream:#fff2d6;--ws-panel:#253d32;color:var(--ws-cream)}
+.ws-titlebar{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}
+.ws-titlebar .eyebrow{letter-spacing:.13em;color:#d9bd80}.ws-titlebar h2{color:#ffdc95;margin:3px 0;font-size:clamp(20px,3vw,34px)}
+.ws-top-actions{display:flex;align-items:center;gap:5px;flex-shrink:0}.ws-top-actions .secondary{padding:7px 9px;margin:0;}
+.ws-layout{display:grid;grid-template-columns: minmax(0,1.05fr) minmax(0,1fr);gap:12px;align-items:start}
+.ws-visual,.ws-cover{position:relative;overflow:hidden;background:url('assets/workshop-backery.webp') center center/cover no-repeat;border:1px solid #c5a06b;border-radius:12px;isolation:isolate;box-shadow:inset 0 0 17px #35170855}
+.ws-cover{height:clamp(90px,18vh,230px);background-position:center 55%;border-bottom:3px solid #c5a06b}
+.ws-visual{aspect-ratio:4/3;min-height:180px;background-position:50% 64%;display:flex;align-items:center;justify-content:center}
+.ws-chef{position:absolute;height:55%;width:auto;left:2%;bottom:18%;filter:drop-shadow(3px 2px 3px #20150866);z-index:2}
+.ws-prop{position:absolute;width:60%;max-height:51%;object-fit:contain;right:9%;bottom:14%;filter:drop-shadow(0 6px 6px #21140477);z-index:3}
+.ws-scene-caption{position:absolute;z-index:5;bottom:0;left:0;right:0;padding:6px 8px;background:linear-gradient(0deg,#362213e8,#39271991);font-weight:900;color:#fff4d8;text-align:center;font-size:.85em}
+.ws-in-bowl{position:absolute;display:flex;flex-flow:row wrap;justify-content:center;align-content:center;gap:3px;width:42%;right:18%;bottom:37%;height:26%;z-index:4;pointer-events:none}
+.ws-in-bowl img{width:24%;height:48%;object-fit:contain;filter:drop-shadow(0 2px 1px #633f24aa)}
+.ws-drop{position:absolute;right:31%;bottom:54%;height:22%;width:17%;object-fit:contain;z-index:5;animation:ws-drop .37s ease-in both;pointer-events:none}
+@keyframes ws-drop{0%{transform:translateY(-65px) rotate(-17deg);opacity:0}20%{opacity:1}90%{opacity:1}to{transform:translateY(40px) rotate(7deg);opacity:0}}
+.ws-raw-rolls{position:absolute;right:5%;bottom:17%;width:69%;display:flex;justify-content:center;align-items:end;gap:0;z-index:3;filter:drop-shadow(1px 5px 4px #39221099)}
+.ws-raw-rolls img{width:33%;height:auto;object-fit:contain;max-height:105px}.ws-raw-rolls img:nth-child(2){transform:translateY(-8%)}
+.ws-moved{position:absolute;inset:0;animation:ws-press .32s ease-out both}
+@keyframes ws-press{0%{transform:scale(.97) translateY(3px)}60%{transform:scale(1.025) translateY(-2px)}100%{transform:none}}
+.ws-oven-prop{position:absolute;inset:0;z-index:3}.ws-oven-glow{position:absolute;inset:16% 0 0;background:radial-gradient(ellipse at 70% 68%,#ffb56f99 0,transparent 58%);z-index:1;pointer-events:none;opacity:.12}
+.ws-task{min-width:0;background:linear-gradient(145deg,#253a2f,#29352f);border:1px solid #c5a06b7d;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:5px}
+.ws-task h3{margin:0;color:#ffdf91;font-size:clamp(17px,2.4vw,25px);line-height:1.15}.ws-task p{font-size:.92em;line-height:1.3;margin:3px 0 5px}
+.ws-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.ws-choice,.ws-recipe{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;min-width:0;min-height:55px;padding:5px 3px;border:1px solid #bbcf9e80;border-radius:9px;color:#fff3d4;background:linear-gradient(140deg,#36574b,#20372e);text-align:center;line-height:1.1;transition:background .15s,transform .15s}
+.ws-choice img{width:34px;height:29px;object-fit:contain;filter:drop-shadow(0 2px 2px #1d261e99)}.ws-choice b{font-size:.78em;overflow-wrap:anywhere;line-height:1.06}.ws-choice small{font-size:.65em;color:#dce7bc;line-height:1.08;overflow-wrap:anywhere}
+.ws-choice.ws-taken{background:#386344;border-color:#94dc8d;opacity:.85}.ws-check{position:absolute;right:4px;top:3px;font-size:.85em;font-weight:900;color:#d2ffba}
+.ws-choice:active:not(:disabled),.ws-recipe:active:not(:disabled){background:#6f8955;transform:scale(.98)}
+.ws-amount{font-size:.78em;color:#fce6b8;text-align:right}.ws-amount b{font-size:1.12em;color:#b5ed9e}
+.ws-timing{background:#17291f85;border:1px solid #c4b78977;border-radius:9px;padding:10px 8px;display:flex;flex-direction:column;gap:6px;text-align:center}
+.ws-zone-label{font-size:.8em;font-weight:850;color:#e3f7ca}
+.ws-track{position:relative;height:22px;border:2px solid #ffe3a1;border-radius:8px;background:linear-gradient(90deg,#8c4933,#604833,#573729);box-shadow:inset 0 2px 4px #0007;margin:5px 7px;isolation:isolate}
+.ws-target{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,#4fb572,#4fb572 7px,#70c989 7px,#70c989 14px);border-left:2px dashed #e8f9cf;border-right:2px dashed #e8f9cf}
+.ws-target.ws-gold{background:repeating-linear-gradient(45deg,#e1b551,#e1b551 7px,#f9d775 7px,#f9d775 14px)}
+#wsMarker{position:absolute;left:0;top:-6px;bottom:-6px;width:7px;border-radius:4px;background:#fff9dd;border:1px solid #673919;box-shadow:0 2px 4px #160e0b;transform:translateX(-50%);z-index:3}
+#wsMarker.ws-on{background:#fffaea;box-shadow:0 0 7px #c5ffab,0 1px 4px #160e0b}
+.ws-clock-row{display:flex;justify-content:space-between;gap:3px;font-weight:900;font-size:.86em;text-align:left}.ws-clock-row #wsNow.ws-on{color:#a7feca}.ws-timing .ws-action{min-height:40px;margin:3px 0 6px;font-size:1.05em;touch-action:manipulation}.ws-timing .ws-action:disabled{opacity:.55}
+.ws-timing-tip{font-size:.7em;color:#d9dbc1}
+.ws-feedback{min-height:1.4em;font-size:.78em;font-weight:800;line-height:1.2;color:#fff0c8;padding:2px 0}.ws-feedback.good{color:#b4f7bd}.ws-feedback.bad{color:#ffd39e}
+.ws-errors,.ws-note{font-size:.72em!important;color:#cabf9c!important;line-height:1.2!important}
+.ws-note{margin:6px 0 0!important;text-align:center}
+.ws-medal{font-size:2.6em;line-height:1.1;text-align:center}
+.ws-recipes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ws-recipe{padding:7px 6px;min-height:95px;gap:3px}.ws-recipe img{width:min(100%,160px);height:72px;object-fit:contain}.ws-recipe b{font-size:.93em}.ws-recipe small{font-size:.72em;color:#e0e0c6}.ws-recipe.locked{opacity:.63;cursor:default}
+@media(orientation:portrait){.dialog:has(.workshop-panel){padding:max(7px,env(safe-area-inset-top)) 7px max(7px,env(safe-area-inset-bottom))}.card:has(.workshop-panel){width:100%;padding:10px;max-height:100%}.ws-titlebar .eyebrow{font-size:10px}.ws-titlebar h2{font-size:23px}.ws-top-actions .secondary{font-size:12px;min-height:42px;padding:7px 9px}.ws-layout{grid-template-columns:1fr;gap:7px}.ws-visual{height:clamp(150px,27dvh,260px);aspect-ratio:auto;background-position:center 63%;min-height:0}.ws-chef{height:58%;bottom:15%;left:5%}.ws-task{padding:8px}.ws-task h3{font-size:20px}.ws-task p{font-size:13px;margin:2px 0 3px}.ws-choice{min-height:65px}.ws-choice img{height:31px;width:35px}.ws-choice b{font-size:11.5px;line-height:1.13;hyphens:auto}.ws-choice small{font-size:10px}.ws-amount{font-size:12px}.ws-feedback{font-size:13px}.ws-recipe{min-height:90px;padding:5px}.ws-recipe img{height:55px}.ws-recipe b{font-size:12px}.ws-recipe small{font-size:10px}.ws-timing .ws-action{font-size:18px;min-height:48px}.ws-raw-rolls img{max-height:105px}.ws-cover{height:155px}}
+@media(max-height:500px) and (orientation:landscape){.dialog:has(.workshop-panel){padding:5px}.card:has(.workshop-panel){width:min(98%,1050px);padding:8px 10px}.ws-titlebar{margin-bottom:5px}.ws-titlebar h2{font-size:20px}.ws-titlebar .eyebrow{font-size:9px}.ws-top-actions .secondary{font-size:11px;min-height:32px;padding:5px 8px}.ws-layout{grid-template-columns:minmax(0,.92fr) minmax(0,1.2fr);gap:7px}.ws-visual{aspect-ratio:auto;min-height:0;height:clamp(160px,54vh,225px)}.ws-task{padding:6px;gap:3px}.ws-task h3{font-size:17px}.ws-task p{font-size:11px;line-height:1.23;margin:1px 0 3px}.ws-choice{min-height:44px;padding:2px}.ws-choice img{width:25px;height:22px}.ws-choice b{font-size:10px}.ws-choice small{font-size:8px}.ws-choices{gap:3px}.ws-feedback{font-size:10px}.ws-errors,.ws-note{font-size:9px!important}.ws-timing{padding:6px;gap:3px}.ws-timing .ws-action{font-size:15px;min-height:40px;padding:6px}.ws-track{height:20px}.ws-recipe{min-height:67px;padding:4px}.ws-recipe img{height:45px}.ws-cover{height:92px}.ws-recipes{gap:4px}.ws-recipe small{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.ws-drop,.ws-moved{animation:none}.ws-choice,.ws-recipe{transition:none}}
+
+@media(orientation:portrait){.ws-titlebar .eyebrow{font-size:9px;letter-spacing:.065em}.ws-choice b{overflow-wrap:normal;hyphens:auto}}
