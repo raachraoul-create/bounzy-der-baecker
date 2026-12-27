@@ -137,3 +137,16 @@ canvas{width:100%;height:100%}
 @media(prefers-reduced-motion:reduce){.ws-drop,.ws-moved{animation:none}.ws-choice,.ws-recipe{transition:none}}
 
 @media(orientation:portrait){.ws-titlebar .eyebrow{font-size:9px;letter-spacing:.065em}.ws-choice b{overflow-wrap:normal;hyphens:auto}}
+
+/* Bounzy 3.0 – local bakery delivery route challenge */
+.delivery-panel{text-align:center}.delivery-panel h2{color:#ffdc94}.delivery-panel .eyebrow{letter-spacing:.12em}
+.delivery-grid{display:grid;grid-template-columns:1fr;gap:7px;max-width:660px;margin:10px auto}
+.delivery-route{display:grid;grid-template-columns:56px minmax(0,1fr) 24px;align-items:center;text-align:left;gap:10px;padding:8px 11px;background:linear-gradient(145deg,#30564b,#183b32);border:1px solid #d5b674;border-radius:11px;color:#fff4d3;min-height:63px}
+.delivery-route:active:not(:disabled){background:#526e4a;transform:scale(.99)}.delivery-route.locked{opacity:.55;color:#d9d4c2;cursor:default}
+.delivery-route-icon{height:44px;width:50px;display:grid;place-items:center}.delivery-route-icon img{width:46px;height:44px;object-fit:contain;filter:drop-shadow(0 3px 4px #0e241baa)}
+.delivery-route span:nth-child(2){min-width:0}.delivery-route b{font-size:clamp(14px,2.4vw,19px);display:block}.delivery-route small{display:block;color:#dacfae;font-size:clamp(10px,1.5vw,13px);line-height:1.24;margin-top:3px}.delivery-route strong{text-align:right;font-size:18px;color:#ffdd91}
+.delivery-hero{display:flex;align-items:center;text-align:left;justify-content:center;gap:12px;padding:6px 12px;border:1px solid #d5b67470;border-radius:12px;background:linear-gradient(130deg,#32635360,#51321d6f);margin:8px auto;max-width:680px}
+.delivery-hero img{width:min(28%,115px);height:auto;max-height:120px;object-fit:contain;filter:drop-shadow(0 5px 5px #0c211966)}.delivery-hero b{color:#ffdf91}.delivery-hero p{margin:4px 0;color:#e9dfbf;font-size:.95em}
+.delivery-medal-strip{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:6px auto}.delivery-medal-strip span{font-size:.77em;padding:4px 6px;border:1px solid #d5b67475;background:#1a382bd6;border-radius:7px}
+@media (orientation:portrait){.delivery-route{min-height:70px;gap:7px;grid-template-columns:47px minmax(0,1fr) 21px}.delivery-hero img{width:31%;max-height:115px}.delivery-route small{font-size:12px}.delivery-medal-strip span{font-size:11px}}
+@media (orientation:landscape) and (max-height:500px){.delivery-panel h2{font-size:21px;margin:2px 0}.delivery-panel p{font-size:12px;margin:4px 0}.delivery-grid{gap:4px;margin:5px auto;grid-template-columns:repeat(3,minmax(0,1fr))}.delivery-route{grid-template-columns:35px minmax(0,1fr) 16px;gap:4px;padding:4px;min-height:74px}.delivery-route-icon{width:34px;height:35px}.delivery-route-icon img{width:34px;height:35px}.delivery-route b{font-size:12px}.delivery-route small{font-size:10px}.delivery-route strong{font-size:13px}.delivery-hero{padding:4px 8px;gap:8px}.delivery-hero img{max-height:80px}}
