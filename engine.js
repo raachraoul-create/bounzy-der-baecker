@@ -363,7 +363,36 @@ function addEarlyRoof(w,n){const d=EARLY_ROOFS[n],t=w.tokens.find(q=>q.id===2),r
 function removeEarlyRoof(w){const r=w.earlyRoof;if(!r)return;const t=w.tokens.find(q=>q.id===r.tokenId);if(t){t.x=r.oldToken.x;t.y=r.oldToken.y;}
  w.platforms=w.platforms.filter(q=>!q.earlyRoof);if(w.gliders){w.gliders=w.gliders.filter(q=>!q.earlyRoof);if(r.removedGlider&&!w.gliders.length)delete w.gliders;}delete w.earlyRoof;
 }
+// Mechanical flour-sack pendulums: deliberately telegraphed, physical timed
+// hazards in nine late expansion banks. A former hopper is replaced, rather
+// than stacking it under the pendulum. Old ingredient/checkpoint IDs stay exact.
+// A safe green corridor lasts over 3 seconds even in the final advanced world.
+const PENDULUM_LEVELS={10:[0],11:[2],12:[4],14:[0],15:[2],16:[4],18:[0],19:[2],20:[4]};
+function pendulumPose(q,t){
+ const time=Math.max(0,(Number(t)||0)+q.phase),cycle=Math.floor(time/q.period),local=time-cycle*q.period,side=cycle%2?1:-1,rest=q.rest,warn=q.warning,sweep=q.sweep;
+ let phase='rest',angle=side*q.angle,safeFor=Math.max(0,rest-local),progress=clamp(safeFor/(q.recover+rest),0,1);
+ if(local>=rest&&local<rest+warn){phase='warning';safeFor=0;progress=clamp((rest+warn-local)/warn,0,1);angle+=side*Math.sin((local-rest)/warn*3*Math.PI)*.035;}
+ else if(local>=rest+warn&&local<rest+warn+sweep){phase='swing';safeFor=0;const u=(local-rest-warn)/sweep;angle=side*q.angle*Math.cos(Math.PI*u);progress=1-u;}
+ else if(local>=rest+warn+sweep){phase='recover';angle=-side*q.angle;safeFor=q.period-local+q.rest;progress=clamp(safeFor/(q.recover+rest),0,1);}
+ return {x:q.pivotX+Math.sin(angle)*q.length,y:q.pivotY+Math.cos(angle)*q.length,angle,phase,cycle,local,side,danger:phase==='swing',safeFor,progress};
+}
+function pendulumHits(q,p){const l=p.x+9,r=p.x+p.w-9,t=p.y+13,b=p.y+p.h-10,cx=q.x,cy=q.y+6,x=clamp(cx,l,r),y=clamp(cy,t,b);return q.danger&&(x-cx)*(x-cx)+(y-cy)*(y-cy)<q.radius*q.radius;}
+function addPendulums(w,n){const indices=PENDULUM_LEVELS[n];if(!indices)return;
+ const banks=w.floor.filter(f=>f.x>=w.initialLength);for(const j of indices){const bank=banks[j];if(!bank)continue;const c=w.checkpoints.find(q=>q.x>=bank.x&&q.x<bank.x+bank.w),oldIndex=w.enemies.findIndex(e=>e.id===1000+c?.id);if(!c||oldIndex<0)continue;
+ const oldEnemy=w.enemies[oldIndex],px=bank.x+Math.min(730,bank.w-325),hard=(n-10)/10,angle=.79+hard*.10,len=215,radius=30,span=Math.sin(angle+.035)*len+radius+7,lo=px-span,hi=px+span;
+ // A clear lower walkway: no ingredient, checkpoint, vent, station, gate or edge is moved into the swing arc.
+ if(lo<bank.x+500||hi>bank.x+bank.w-128||w.items.some(k=>k.x<=hi&&k.x+k.w>=lo&&k.y>GROUND-220)||w.vents.some(v=>v.x<hi+22&&v.x+v.w>lo-22)||w.stations?.some(v=>v.x<hi+80&&v.x+v.w>lo-80))continue;
+ const rest=2.40-hard*.45,warning=1.12-hard*.12,sweep=1.40-hard*.22,recover=1.70-hard*.20,q={id:oldEnemy.id,oldIndex,oldEnemy,pivotX:px,pivotY:GROUND-295,length:len,angle,radius,lo,hi,rest,warning,sweep,recover,period:rest+warning+sweep+recover,phase:j*.47+((n%3)*.51),noticed:false,hitCycle:-1};
+ // The existing lower pastry must not patrol into the new waiting bay. Keep its ID and mechanics, but shorten the lane; restoring side modes reverses this.
+ const lower=w.enemies.find(e=>e.id===2000+c.id);if(lower){const guardBefore={x:lower.x,left:lower.left,right:lower.right};const bound=lo-82-lower.w;lower.right=Math.max(lower.left,Math.min(lower.right,bound));lower.x=clamp(lower.x,lower.left,lower.right);q.lowerId=lower.id;q.lowerBefore=guardBefore;}
+ q.pose=pendulumPose(q,0);Object.assign(q,{x:q.pose.x,y:q.pose.y,danger:q.pose.danger});w.enemies.splice(oldIndex,1);(w.pendulums||=[]).push(q);}
+}
+function removePendulums(w){for(const q of [...(w.pendulums||[])].reverse()){const lower=w.enemies.find(e=>e.id===q.lowerId);if(lower&&q.lowerBefore)Object.assign(lower,q.lowerBefore);w.enemies.splice(q.oldIndex,0,q.oldEnemy);}delete w.pendulums;}
+function updatePendulums(g){const p=g.player;for(const q of g.world.pendulums||[]){q.pose=pendulumPose(q,g.clock);Object.assign(q,{x:q.pose.x,y:q.pose.y,danger:q.pose.danger});if(!q.noticed&&Math.abs(p.x+p.w/2-q.pivotX)<440){q.noticed=true;g.msg('Mehlsack-Pendel: GELB = stehen bleiben. ROT = Schwung. GRÜN = sicher unten vorbeilaufen!');}
+ if(q.hitCycle!==q.pose.cycle&&p.inv<=0&&pendulumHits(q,p)){if(g.hurt('pendulum'))q.hitCycle=q.pose.cycle;}}
+}
 function removeCampaignMovement(w){
+ removePendulums(w);
  removeEarlyRoof(w);
  removeCaramelRoutes(w);removePressureLifts(w);
  for(const q of w.springs||[]){
@@ -560,7 +589,7 @@ function renderSfx(kind,rate=44100){
 }
 // Within earshot, issue one new warning, not one sound per simulation frame.
 function createWarningCue(){let world=null,seen=new Set(),last=-Infinity;return {reset(){world=null;seen.clear();last=-Infinity;},sample(g){if(world!==g.world){world=g.world;seen.clear();last=-Infinity;}const p=g.player,center=p.x+p.w/2,near=x=>Math.abs(center-x)<470;const now=new Set();const b=world.boss;if(b?.active&&!b.done&&b.phase==='warning')now.add(b);
- for(const d of world.drones||[])if(!d.stun&&d.flight==='warning'&&near(d.x+d.w/2))now.add(d);for(const e of world.enemies||[])if(!e.stun&&(e.flight==='warning'||e.rollState==='warning')&&near(e.x+e.w/2))now.add(e);for(const v of world.vents||[])if(v.flight==='warning'&&near(v.x+v.w/2))now.add(v);
+ for(const d of world.drones||[])if(!d.stun&&d.flight==='warning'&&near(d.x+d.w/2))now.add(d);for(const e of world.enemies||[])if(!e.stun&&(e.flight==='warning'||e.rollState==='warning')&&near(e.x+e.w/2))now.add(e);for(const v of world.vents||[])if(v.flight==='warning'&&near(v.x+v.w/2))now.add(v);for(const q of world.pendulums||[])if(q.pose?.phase==='warning'&&near(q.pivotX))now.add(q);
  const fresh=[...now].some(e=>!seen.has(e));seen=now;if(fresh&&g.clock-last>=.7){last=g.clock;return true;}return false;}};}
 // Selected late Konditorei routes now require authentic player-controlled lift
 // movement rather than passive waiting. The old deck, ID, support, ingredient,
@@ -631,7 +660,7 @@ function verticalCameraStep(current,p,viewport={},dt=1/60,snap=false){
 class Game {
  constructor(stage=0,score=0){this.stage=clamp(Number(stage)||0,0,LEVELS.length-1);this.score=Number(score)||0;this.completed=false;this.startLevel(this.stage)}
  startLevel(stage){
-  this.stage=stage;this.stageStartScore=this.score;this.world=buildLevel(stage);relocateBlockedCheckpoints(this.world);addTrayGuards(this.world,stage);addCampaignMovement(this.world,stage);addSpringRoutes(this.world,stage);addPrepStations(this.world,stage);addCaramelRoutes(this.world,stage);addPressureLifts(this.world,stage);addEarlyRoof(this.world,stage);addQuetschHarvest(this.world,stage);
+  this.stage=stage;this.stageStartScore=this.score;this.world=buildLevel(stage);relocateBlockedCheckpoints(this.world);addTrayGuards(this.world,stage);addCampaignMovement(this.world,stage);addSpringRoutes(this.world,stage);addPrepStations(this.world,stage);addCaramelRoutes(this.world,stage);addPressureLifts(this.world,stage);addEarlyRoof(this.world,stage);addQuetschHarvest(this.world,stage);addPendulums(this.world,stage);
   this.player={x:105,y:GROUND-PLAYER.h,w:PLAYER.w,h:PLAYER.h,vx:0,vy:0,ground:true,coyote:.12,extraJump:false,facing:1,inv:0,hearts:3,checkpoint:105,powers:{feather:false,shield:false,star:false}};
   this.gathered={};this.tokenBonus=false;this.world.target.forEach(([k])=>this.gathered[k]=0);
   this.camera=0;this.cameraY=0;this.clock=0;this.mode='play';this.pulses=[];this.hazards=[];this.events=[];this.cool=0;this.prevJump=false;this.prevAct=false;this.jumpBuffer=0;this.lastCheckpoint=-1;this.checkpointSave=null;this.lastMessage='';this.gateTip=false;this.ferryHint=false;this.liftHint=false;this.beltHint=false;this.pressureSuppress=false;this.completed=false;
@@ -864,8 +893,10 @@ class Game {
    let right=e.right;
    for(const lock of w.shutters||[])if(lock.h>12&&e.left<lock.x&&e.right+e.w>lock.x)right=Math.min(right,lock.x-e.w-2);
    if(e.roller){stepRoller(e,p,right,dt);if(!e.rollNotice&&Math.abs(p.x-e.x)<390){e.rollNotice=true;this.msg('Teigroller: GELB = Anlauf, ROT = rollen. Spring über die Markierung oder nutze Mehl. GRÜN = sicher vorbei!');}}
-   else{e.x+=e.dir*e.speed*dt*(guard?.speedFactor??q?.speedFactor??1);if(e.x<e.left||e.x>right){e.x=clamp(e.x,e.left,right);e.dir*=-1}}
+   else if(!(guard&&right-e.left<55)){e.x+=e.dir*e.speed*dt*(guard?.speedFactor??q?.speedFactor??1);if(e.x<e.left||e.x>right){e.x=clamp(e.x,e.left,right);e.dir*=-1}}
    if(hit(p,e)){if(p.vy>0&&oldY+p.h<=e.y+24){e.stun=4;p.vy=-420;this.score+=40;this.emit('stun',{x:e.x,y:e.y,source:'stomp',guard:!!e.trayGuard})}else if(!e.roller||e.rollState!=='recover')this.hurt('pastry')}}
+  updatePendulums(this);
+  if(this.mode!=='play')return;
   for(const v of w.vents){v.flight=ventPose(v,this.clock);v.danger=v.flight==='burst';if(!v.noticed&&Math.abs(p.x-v.x)<280){v.noticed=true;this.msg('Dampf-Ofen: Bei GELB warten, erst bei GRÜN weiter!');}}
   for(const d of w.drones){d.stun=Math.max(0,d.stun-dt);const pose=dronePose(d,this.clock);Object.assign(d,{x:pose.x,y:pose.y,flight:pose.phase,danger:pose.danger});
    if(!d.noticed&&Math.abs(p.x-d.baseX)<310){d.noticed=true;this.msg('Flugofen: Bei GELB warten, bei ROT ausweichen oder Mehl-Angriff!');}
@@ -948,5 +979,5 @@ class Game {
  restart(){this.score=this.stageStartScore;this.startLevel(this.stage)}
  next(){if((this.mode==='clear'||this.mode==='recipe'&&this.completed)&&this.stage<LEVELS.length-1){this.startLevel(this.stage+1);return true}return false}
 }
-return {Game,harvestPose,harvestReach,addQuetschHarvest,sortSelected,sortBinX,stationNear,holdStation,createGamepadInput,renderSfx,createWarningCue,verticalCameraWindow,verticalCameraStep,SPRITE_HEIGHT,addEarlyRoof,removeEarlyRoof,createInputLatch,addCaramelRoutes,removeCaramelRoutes,addPressureLifts,removePressureLifts,pressureProgress,LEVELS,NAMES,W,H,GROUND,SAVE,PLAYER,buildLevel,hit,isFinal,dronePose,migrateSave,hopperPose,ventPose,BOSS_LABELS,bossAttack,bossCap,liftPose,windPose,trayPose,addTrayGuards,removeTrayGuards,addCampaignMovement,addSpringRoutes,removeCampaignMovement,addPrepStations,stationPosition,stationRequirements,gliderPose,stepRoller,visibleTileStart,gateBarrierX,relocateBlockedCheckpoints};
+return {Game,pendulumPose,pendulumHits,addPendulums,removePendulums,PENDULUM_LEVELS,harvestPose,harvestReach,addQuetschHarvest,sortSelected,sortBinX,stationNear,holdStation,createGamepadInput,renderSfx,createWarningCue,verticalCameraWindow,verticalCameraStep,SPRITE_HEIGHT,addEarlyRoof,removeEarlyRoof,createInputLatch,addCaramelRoutes,removeCaramelRoutes,addPressureLifts,removePressureLifts,pressureProgress,LEVELS,NAMES,W,H,GROUND,SAVE,PLAYER,buildLevel,hit,isFinal,dronePose,migrateSave,hopperPose,ventPose,BOSS_LABELS,bossAttack,bossCap,liftPose,windPose,trayPose,addTrayGuards,removeTrayGuards,addCampaignMovement,addSpringRoutes,removeCampaignMovement,addPrepStations,stationPosition,stationRequirements,gliderPose,stepRoller,visibleTileStart,gateBarrierX,relocateBlockedCheckpoints};
 });
