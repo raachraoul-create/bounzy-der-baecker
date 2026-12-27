@@ -253,3 +253,61 @@ canvas{width:100%;height:100%}
 .ws-cinnamon-board-static .ws-cinnamon-slot.placed{opacity:1;border:0;background:transparent}
 @media (orientation:portrait){.ws-cinnamon-board{width:min(100%,310px)}}
 @media(max-height:500px) and (orientation:landscape){.ws-cinnamon-board{width:min(100%,270px,75vh)}.ws-cinnamon-slot{font-size:12px}}
+
+/* Bounzy 7.1: original-level trophy cabinet and portable recipe library. */
+.trophy-panel,.recipe-shelf-panel{max-width:100%;text-align:left}
+.trophy-panel h2,.recipe-shelf-panel h2{color:#ffe7a7}
+.trophy-count{background:linear-gradient(120deg,#63432680,#1f463780);border:1px solid #d8af64;border-radius:12px;padding:12px 14px;color:#ffe9ad}
+.trophy-count b{font-size:clamp(23px,5vw,36px);color:#fff3c9;display:inline-block;margin-right:8px}
+.trophy-explanation{border:1px solid #9a8b5a;border-radius:10px;padding:12px;margin:12px 0}
+.trophy-explanation summary{font-weight:800;cursor:pointer;min-height:32px}
+.trophy-explanation p{font-size:14px;line-height:1.55;margin:9px 0}
+.trophy-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.trophy-tab{font-size:13px!important;min-height:40px;margin:0!important;padding:7px 10px!important}
+.trophy-tab.chosen{background:#e8c179;color:#342314;border-color:#ffe8b5;box-shadow:0 0 0 2px #f4d38244}
+.trophy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.trophy-world,.recipe-shelf-card{border:1px solid #a48e62;border-radius:12px;background:linear-gradient(150deg,#244538e8,#243225ef);padding:11px;min-width:0}
+.trophy-world.locked,.recipe-shelf-card.locked{opacity:.74}
+.trophy-world-head{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;min-height:38px}
+.trophy-world-head b{font-size:15px;line-height:1.3;color:#ffe9b7}
+.trophy-world-head strong{color:#f5db8a;white-space:nowrap}
+.trophy-world p{font-size:12px;margin:8px 0}
+.trophy-world button,.recipe-shelf-card button{min-height:44px;width:100%;margin:4px 0 0!important}
+.trophy-icons{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:8px 0}
+.trophy-icon{text-align:center;border-radius:8px;border:1px solid #7d765d;background:#152b23;padding:5px 2px;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.trophy-icon i{font-style:normal;font-size:clamp(18px,4vw,25px);line-height:1.2}
+.trophy-icon small{font-size:clamp(8px,2.1vw,11px);line-height:1.15;overflow-wrap:anywhere;margin-top:3px;color:#e3ddbd}
+.trophy-icon.empty{filter:grayscale(.85);opacity:.55}
+.trophy-icon.won{border-color:#f7d58c;background:linear-gradient(145deg,#8b5d28,#3d3f25);box-shadow:inset 0 0 10px #f3bb5370}
+.trophy-icon.won small{color:#fff1b7}
+.trophy-award{border:2px solid #ffde83;border-radius:12px;padding:12px;background:radial-gradient(ellipse at 50% 10%,#9a682e,#284a3b);color:#fff2b8;text-align:center;margin:0 0 12px;animation:trophy-in .35s ease-out}
+.trophy-award>b{font-size:clamp(17px,4vw,23px)}
+.trophy-award .trophy-icons{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+.trophy-award .trophy-icon{width:80px}
+@keyframes trophy-in{from{transform:translateY(-8px);opacity:0}to{transform:translateY(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.trophy-award{animation:none}}
+.trophy-goal-list{padding-left:22px;text-align:left;font-size:14px;line-height:1.55;margin:10px 0}
+.trophy-map{border:1px solid #d8b576;border-radius:8px;padding:8px;margin:8px 0;color:#ffe9ad;background:#54452b}
+.recipe-shelf-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.recipe-shelf-card{display:flex;flex-direction:column;text-align:center;min-height:175px}
+.recipe-shelf-card img{width:100%;height:100px;object-fit:contain;filter:drop-shadow(0 4px 4px #0e201a85)}
+.recipe-shelf-card.locked img{filter:grayscale(.8)}
+.recipe-shelf-card b{font-size:15px;line-height:1.25;color:#ffe8b1}
+.recipe-shelf-card small{font-size:12px;line-height:1.4;margin:6px 0;flex:1}
+.recipe-download-row{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:12px}
+.recipe-download-row button{min-height:44px}
+.recipe-download-status{color:#cdffb6;font-size:14px}
+@media(max-width:600px){.trophy-grid{grid-template-columns:1fr}.recipe-shelf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.trophy-icon small{font-size:10px}.trophy-icon i{font-size:22px}.recipe-shelf-card img{height:88px}}
+@media(max-height:440px) and (min-width:601px){.trophy-world-head{min-height:24px}.trophy-world,.recipe-shelf-card{padding:8px}.trophy-icon i{font-size:18px}.trophy-icon small{font-size:9px}.recipe-shelf-card img{height:66px}.trophy-tabs{margin:6px 0}.trophy-count{padding:7px 10px}}
+@media print{.recipe-download-row,.recipe-download-status,.trophy-award{display:none!important}}
+.trophy-select{display:none}
+@media(max-width:600px){
+ .trophy-select{display:flex;flex-direction:column;gap:4px;margin:9px 0;color:#ffe9ad;font-size:13px;font-weight:800}
+ .trophy-select select{background:#263b32;color:#fff4d3;border:1px solid #e8c179;border-radius:8px;min-height:44px;font:700 16px system-ui;padding:7px 10px;width:100%}
+ .trophy-tabs{display:none}
+ .trophy-explanation{margin:8px 0;padding:7px 10px}
+ .trophy-explanation summary{min-height:0;font-size:13px}
+ .trophy-count{padding:7px 10px;margin:8px 0}
+ .trophy-panel>p,.recipe-shelf-panel>p{margin:8px 0;font-size:14px}
+ .trophy-panel h2,.recipe-shelf-panel h2{margin:8px 0;font-size:24px}
+}
