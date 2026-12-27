@@ -7,7 +7,7 @@
   "voice_model_card": "https://huggingface.co/rhasspy/piper-voices/blob/main/de/de_DE/thorsten/high/MODEL_CARD",
   "voice_repository": "https://huggingface.co/rhasspy/piper-voices",
   "voice_dataset_license": "CC0, see model card",
-  "note": "Own recipe wording for the thirteen existing Bounzy baking recipe cards; generated speech only, no music, no voice cloning or remote playback; Piper engine and model are not distributed with the game.",
+  "note": "Own recipe wording for the fourteen existing Bounzy baking recipe cards; generated speech only, no music, no voice cloning or remote playback; Piper engine and model are not distributed with the game.",
   "clips": [
     {
       "id": "01-zutaten-teig",
@@ -2077,6 +2077,173 @@
       "duration": 16.152,
       "bytes": 113300,
       "sha256": "c06a12fe3cf8aa6c0122be5a7b5d9698666e42165f23d2d067554fca1d56f1a0",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "01-zutaten",
+      "label": "Zutaten: Ziehteig",
+      "text": "Apfelstrudel. Das Rezept ergibt acht Stücke. Für den Teig: zweihundertfünfzig Gramm helles Weizenmehl, Type fünf fünf null. Einhundertfünfundzwanzig Milliliter lauwarmes Wasser. Fünfundzwanzig Milliliter neutrales Pflanzenöl. Eine Prise Salz. Außerdem etwas Mehl für das Tuch und Öl für die Ruhezeit.",
+      "file": "strudel-01-zutaten.mp3",
+      "recipe": "strudel",
+      "previous_sha256": "328cfec2b1bbc1b8fe531fe7d95d6cd07cc864653ec8fdb834eb6bd6bd11f075",
+      "duration": 19.8,
+      "bytes": 138836,
+      "sha256": "b6916ce38dcb4831397edfa533302e287c401206a0ced74a21aa7822a0f43adf",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "02-zutaten",
+      "label": "Zutaten: Apfelfülle",
+      "text": "Für die Füllung: ein Kilogramm feste, säuerliche Äpfel. Siebzig Gramm Zucker, je nach Süße der Äpfel. Der Saft einer halben Zitrone, ein Teelöffel gemahlener Zimt. Nach Wunsch sechzig Gramm Rosinen, die du in Wasser einweichst und gut abtropfen lässt.",
+      "file": "strudel-02-zutaten.mp3",
+      "recipe": "strudel",
+      "duration": 15.792,
+      "bytes": 110780,
+      "sha256": "8e686c73d5eaf9ec12f345fd8f4cbeaece216d484ecfc9ee781d767768b9a124",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "03-zutaten",
+      "label": "Zutaten: Butterbrösel und Finish",
+      "text": "Einhundert Gramm Semmelbrösel. Fünfzig Gramm Butter zum Rösten der Brösel. Weitere fünfzig Gramm geschmolzene Butter zum Bestreichen, und etwas Puderzucker zum Servieren.",
+      "file": "strudel-03-zutaten.mp3",
+      "recipe": "strudel",
+      "duration": 10.008,
+      "bytes": 70292,
+      "sha256": "489096d59a763aad9bba8345d8f9d6b95b158a17d42a9d46ea5b3427493e35e9",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "04-schritt-1",
+      "label": "Schritt 1: Ziehteig kneten",
+      "text": "Schritt eins. Mehl und Salz vermischen. Lauwarmes Wasser und das Öl zugeben. Acht bis zehn Minuten kräftig kneten, bis der Teig glatt und elastisch ist. Zur Kugel formen, dünn mit Öl bestreichen, abgedeckt fünfundvierzig bis sechzig Minuten bei Raumtemperatur ruhen lassen.",
+      "file": "strudel-04-schritt-1.mp3",
+      "recipe": "strudel",
+      "duration": 16.992,
+      "bytes": 119180,
+      "sha256": "9ca433b9876530288dba2417cd2e8067c986e0cced02339bbc3373ca3d3fa64c",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "05-schritt-2",
+      "label": "Schritt 2: Äpfel vorbereiten",
+      "text": "Schritt zwei. Rosinen nach Wunsch zehn Minuten in etwas warmem Wasser einweichen und abtropfen lassen. Äpfel schälen, das Kerngehäuse entfernen und dünn schneiden. Sofort mit Zitronensaft, Zucker, Zimt und gegebenenfalls Rosinen vermengen.",
+      "file": "strudel-05-schritt-2.mp3",
+      "recipe": "strudel",
+      "duration": 14.568,
+      "bytes": 102212,
+      "sha256": "3887b855910b75acd46e1e06fd792fa6c888d6e71fa96b70b0116196d702637b",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "06-schritt-3",
+      "label": "Schritt 3: Butterbrösel rösten",
+      "text": "Schritt drei. Fünfzig Gramm Butter in einer Pfanne schmelzen. Semmelbrösel bei mittlerer Hitze unter ständigem Rühren goldbraun rösten. Herausnehmen und abkühlen lassen.",
+      "file": "strudel-06-schritt-3.mp3",
+      "recipe": "strudel",
+      "duration": 10.584,
+      "bytes": 74324,
+      "sha256": "983fbce554d9464a5a3c305899f6628cd0e034ba7a8de1762a9fa59d65cb02b8",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "07-schritt-4",
+      "label": "Schritt 4: Teig hauchdünn ausziehen",
+      "text": "Schritt vier. Ein großes sauberes Küchentuch leicht bemehlen. Den Teig rechteckig ausrollen. Mit bemehlten Handrücken von der Mitte aus rundherum vorsichtig ausziehen, bis er fast durchsichtig ist. Dicke Ränder abschneiden. Ziehe gleichmäßig, nicht ruckartig.",
+      "file": "strudel-07-schritt-4.mp3",
+      "recipe": "strudel",
+      "duration": 15.816,
+      "bytes": 110948,
+      "sha256": "a68468f05279b8d77e3e3c4c23b9248e18a7a12f0fc68e7736f4661cf3963e47",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "08-schritt-5",
+      "label": "Schritt 5: Füllung verteilen",
+      "text": "Schritt fünf. Teig mit einem Teil der flüssigen Butter bestreichen. Die gebräunten Brösel und die abgetropfte Apfelmischung auf etwa einem Drittel verteilen. Seitlich drei bis vier Zentimeter frei lassen und diese Ränder über die Füllung schlagen.",
+      "file": "strudel-08-schritt-5.mp3",
+      "recipe": "strudel",
+      "duration": 14.496,
+      "bytes": 101708,
+      "sha256": "45f2f0626bf8504f6a5420e55218a4ed885097f6e377b7709265cff34c0207ba",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "09-schritt-6",
+      "label": "Schritt 6: Strudel rollen",
+      "text": "Schritt sechs. Küchentuch anheben und den Strudel locker aufrollen. Mit der Naht nach unten auf ein mit Backpapier belegtes Blech setzen. Enden sanft verschließen. Mit der restlichen Butter bestreichen.",
+      "file": "strudel-09-schritt-6.mp3",
+      "recipe": "strudel",
+      "duration": 12.24,
+      "bytes": 85916,
+      "sha256": "58639d2b83233c3de3a9ae8ec866bd47d66fe2364b2304a20b242d2da4175ae2",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "10-schritt-7",
+      "label": "Schritt 7: Ofen und Servieren",
+      "text": "Schritt sieben. Den Ofen auf einhundertachtzig Grad Celsius Ober- und Unterhitze vorheizen. Den Strudel mindestens fünfunddreißig Minuten backen, bis er goldbraun ist, höchstens etwa fünfundvierzig Minuten. Vor dem Schneiden etwas abkühlen lassen. Nach Wunsch mit Puderzucker bestäuben.",
+      "file": "strudel-10-schritt-7.mp3",
+      "recipe": "strudel",
+      "previous_sha256": "94764d392168a3f9c973e30c8c735e52a40c93d82adc060121773e30143712ad",
+      "duration": 17.568,
+      "bytes": 123212,
+      "sha256": "c971b4287b82b66f99c9708ba5453739d269bc8a6fb91c8bdaeaa415c2bbcba7",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "11-tipp",
+      "label": "Bäcker-Tipp",
+      "text": "Bäcker-Tipp. Die Ruhezeit macht den Teig dehnbar. Die Füllung darf nicht zu nass sein, sonst wird der Boden weich. Enthält Weizen und Milch. Bei gekauften Bröseln auf weitere Allergene achten. Kinder benutzen Messer, Herd und Backofen nur mit einem Erwachsenen.",
+      "file": "strudel-11-tipp.mp3",
+      "recipe": "strudel",
+      "duration": 15.96,
+      "bytes": 111956,
+      "sha256": "7a58d4a93ad99bfef5722a018e17a23da1f77f956a42d08b10d814cf3234edaf",
       "codec": {
         "codec_name": "mp3",
         "sample_rate": "24000",
