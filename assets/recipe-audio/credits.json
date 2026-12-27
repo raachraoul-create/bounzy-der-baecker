@@ -7,7 +7,7 @@
   "voice_model_card": "https://huggingface.co/rhasspy/piper-voices/blob/main/de/de_DE/thorsten/high/MODEL_CARD",
   "voice_repository": "https://huggingface.co/rhasspy/piper-voices",
   "voice_dataset_license": "CC0, see model card",
-  "note": "Own recipe wording for the twelve existing Bounzy baking recipe cards; generated speech only, no music, no voice cloning or remote playback; Piper engine and model are not distributed with the game.",
+  "note": "Own recipe wording for the thirteen existing Bounzy baking recipe cards; generated speech only, no music, no voice cloning or remote playback; Piper engine and model are not distributed with the game.",
   "clips": [
     {
       "id": "01-zutaten-teig",
@@ -1896,6 +1896,187 @@
       "duration": 20.304,
       "bytes": 142364,
       "sha256": "e715a69a106a34a7ec9352968c57e923ab45fe26789f235d147e12817cf032a2",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "01-zutaten",
+      "label": "Zutaten: Mürbeteig",
+      "text": "Zitronen-Tarte mit Baiser. Acht Stücke. Du brauchst eine runde Form mit vierundzwanzig Zentimetern Durchmesser. Für den Teig: zweihundert Gramm helles Weizenmehl, Type vier null fünf. Einhundert Gramm weiche Butter, siebzig Gramm Puderzucker, ein Ei der Größe M, eine Prise Salz sowie Backpapier und Backgewichte.",
+      "file": "citron-01-zutaten.mp3",
+      "recipe": "citron",
+      "previous_sha256": "b7ef8d3bf0a4214a518322ee623d6e31fd0cacee87cf52fa6df6e1cc905f71b6",
+      "duration": 20.088,
+      "bytes": 140852,
+      "sha256": "4a5167871665fc212b9b73d173a17ff61a817a4dee09b5c8399ad59ada948dcf",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "02-zutaten",
+      "label": "Zutaten: Zitronencreme",
+      "text": "Für die Zitronencreme: einhundertfünfzig Milliliter frischer Zitronensaft, der feine Abrieb von zwei unbehandelten Zitronen, einhundertfünfzig Gramm Zucker, drei ganze Eier und zwei Eigelb, einhundert Gramm kalte Butter in Würfeln.",
+      "file": "citron-02-zutaten.mp3",
+      "recipe": "citron",
+      "duration": 14.304,
+      "bytes": 100364,
+      "sha256": "f44cc13220dba6a7fd70a5c3f623dab30978cb6cb4f8cf0131b11a8a84f97c9e",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "03-zutaten",
+      "label": "Zutaten: Schweizer Baiser",
+      "text": "Für das Schweizer Baiser: zwei Eiweiß, etwa sechzig Gramm, die von den Eigelben der Creme übrig sind. Einhundertzwanzig Gramm feiner Zucker und eine Prise Salz.",
+      "file": "citron-03-zutaten.mp3",
+      "recipe": "citron",
+      "duration": 9.912,
+      "bytes": 69620,
+      "sha256": "dc3a5fddf3b33ef8f994fcacad23d70e96897f13ba715566448a9bb11833ce77",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "04-schritt-1",
+      "label": "Schritt 1: Mürbeteig",
+      "text": "Schritt eins. Butter, Puderzucker und Salz kurz glattrühren. Das Ei zugeben. Das Mehl rasch einarbeiten, nicht lange kneten. Den Teig flach drücken, abdecken und mindestens sechzig Minuten kalt stellen.",
+      "file": "citron-04-schritt-1.mp3",
+      "recipe": "citron",
+      "duration": 13.752,
+      "bytes": 96500,
+      "sha256": "0115db48c796705f0ffbe66e4b7b03f7025105c22b958304a97aaf604815bd3f",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "05-schritt-2",
+      "label": "Schritt 2: Tarteform",
+      "text": "Schritt zwei. Den Teig ungefähr drei Millimeter dünn ausrollen. In die Tarteform legen, den Boden mit einer Gabel einstechen und den Rand sauber andrücken. Weitere zwanzig Minuten kühlen.",
+      "file": "citron-05-schritt-2.mp3",
+      "recipe": "citron",
+      "duration": 11.52,
+      "bytes": 80876,
+      "sha256": "00b3282016a2afe614790613642e9aa1019406fd2f309f0cee50a43b4ed946c6",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "06-schritt-3",
+      "label": "Schritt 3: Blindbacken",
+      "text": "Schritt drei. Heize den Backofen auf einhundertachtzig Grad Ober- und Unterhitze vor. Lege Backpapier und Backgewichte in die Form. Backe fünfzehn Minuten mit den Gewichten. Entferne danach die Gewichte und das Papier vorsichtig. Backe weitere acht bis zehn Minuten goldbraun. Lasse den Boden ganz auskühlen. Backgewichte werden nicht mitgegessen.",
+      "file": "citron-06-schritt-3.mp3",
+      "recipe": "citron",
+      "duration": 21.864,
+      "bytes": 153284,
+      "sha256": "d94e3dafca6b79541c2aec448ff97b3c5040a44a063737b17d6c677fa5d40ef5",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "07-schritt-4",
+      "label": "Schritt 4: Zitronen pressen",
+      "text": "Schritt vier. Wasche die unbehandelten Zitronen. Reibe nur die gelbe Schale fein ab. Presse die Früchte aus und miss einhundertfünfzig Milliliter Saft ab. Siebe die Kerne heraus.",
+      "file": "citron-07-schritt-4.mp3",
+      "recipe": "citron",
+      "duration": 11.352,
+      "bytes": 79700,
+      "sha256": "baaf7b116806c5dca4d0af13cbd6efda6771c4e74b9ea6ef9e848443b67c7290",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "08-schritt-5",
+      "label": "Schritt 5: Zitronencreme",
+      "text": "Schritt fünf. Verrühre den Saft, den Abrieb, Zucker, Eier und die zwei Eigelb in einer hitzebeständigen Schüssel. Rühre stetig über einem leise simmernden Wasserbad. Die Schüssel berührt das Wasser nicht. Erhitze die Creme auf ungefähr siebenundsiebzig Grad. Sie soll deutlich eindicken und einen Löffel überziehen. Nicht kochen lassen.",
+      "file": "citron-08-schritt-5.mp3",
+      "recipe": "citron",
+      "duration": 19.752,
+      "bytes": 138500,
+      "sha256": "3cefc904e9ce1cf8dee3cb229250f527357550e2701d5eb7ec7f32f8779c83bf",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "09-schritt-6",
+      "label": "Schritt 6: Butter und Kühlung",
+      "text": "Schritt sechs. Nimm die Schüssel vom Wasserbad. Rühre die kalte Butter in kleinen Portionen unter, bis die Creme glänzt. Streiche sie durch ein Sieb in den ausgekühlten Tarteboden. Abdecken und mindestens drei Stunden im Kühlschrank fest werden lassen.",
+      "file": "citron-09-schritt-6.mp3",
+      "recipe": "citron",
+      "duration": 14.304,
+      "bytes": 100364,
+      "sha256": "f2109c43d335d480ad51b3c536a03e734380a235e881abcd905709d0154df028",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "10-schritt-7",
+      "label": "Schritt 7: Schweizer Baiser",
+      "text": "Schritt sieben. Erwärme Eiweiß, Zucker und Salz in einer sauberen, fettfreien Schüssel über einem leise simmernden Wasserbad. Ständig rühren, bis der Zucker aufgelöst ist und die Masse mindestens einundsiebzig Grad erreicht. Mit einem Thermometer kontrollieren. Nicht über achtzig Grad erhitzen. Nimm die Schüssel vom Herd und schlage die Masse zu festen, glänzenden Spitzen, bis sie abgekühlt ist.",
+      "file": "citron-10-schritt-7.mp3",
+      "recipe": "citron",
+      "duration": 23.28,
+      "bytes": 163196,
+      "sha256": "781cf4bc0ced98664493c92a198c08ed0696df74ba796af1f71d5fd8815edbb8",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "11-schritt-8",
+      "label": "Schritt 8: Spitzen und Fertigstellung",
+      "text": "Schritt acht. Spritze das Baiser auf die kalte Tarte oder forme Spitzen mit einem Löffel. Unter der vorgeheizten Grillfunktion des Backofens kurz goldbraun färben lassen. Ein Erwachsener muss ständig dabeibleiben. Ungebräunt geht auch, weil das Eiweiß bereits erhitzt wurde. Kalt aufbewahren und am selben Tag genießen.",
+      "file": "citron-11-schritt-8.mp3",
+      "recipe": "citron",
+      "duration": 18.744,
+      "bytes": 131444,
+      "sha256": "01adb297a09d4a58030167d6a179f46e0b4e6bfb8bc0d752f0500e1d5f191c81",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "12-tipp",
+      "label": "Konditor-Tipp",
+      "text": "Konditor-Tipp. Lass die Zitronencreme nie sprudelnd kochen. Ein Wasserbad und ein Thermometer helfen, die Temperatur genau zu kontrollieren. Enthält Weizen, Ei und Milch. Kinder verwenden Messer, heißes Wasserbad und den Backofen nur mit einem Erwachsenen.",
+      "file": "citron-12-tipp.mp3",
+      "recipe": "citron",
+      "duration": 16.152,
+      "bytes": 113300,
+      "sha256": "c06a12fe3cf8aa6c0122be5a7b5d9698666e42165f23d2d067554fca1d56f1a0",
       "codec": {
         "codec_name": "mp3",
         "sample_rate": "24000",
