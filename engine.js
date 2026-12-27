@@ -391,7 +391,34 @@ function removePendulums(w){for(const q of [...(w.pendulums||[])].reverse()){con
 function updatePendulums(g){const p=g.player;for(const q of g.world.pendulums||[]){q.pose=pendulumPose(q,g.clock);Object.assign(q,{x:q.pose.x,y:q.pose.y,danger:q.pose.danger});if(!q.noticed&&Math.abs(p.x+p.w/2-q.pivotX)<440){q.noticed=true;g.msg('Mehlsack-Pendel: GELB = stehen bleiben. ROT = Schwung. GRÜN = sicher unten vorbeilaufen!');}
  if(q.hitCycle!==q.pose.cycle&&p.inv<=0&&pendulumHits(q,p)){if(g.hurt('pendulum'))q.hitCycle=q.pose.cycle;}}
 }
+// Optional, real elevated proofing chambers. Only the added bonus steps become
+// solid after the player balances a simulated temperature; required ingredients,
+// the normal route, checkpoint IDs and previous scores are never moved.
+const PROOF_LEVELS={4:{bank:0,lo:26,hi:30,hold:2.8,limit:8.2,reward:250,count:2},6:{bank:2,lo:26.4,hi:29.4,hold:3.8,limit:7.5,reward:300,count:2},8:{bank:0,lo:26.8,hi:29,hold:4.6,limit:8.4,reward:350,count:3},12:{bank:0,lo:27,hi:28.7,hold:5.5,limit:7.6,reward:400,count:3}};
+function addProofChambers(w,n){const d=PROOF_LEVELS[n];if(!d)return;const bank=w.floor.filter(f=>f.x>=w.initialLength)[d.bank],route=bank&&w.routes.find(r=>r[0].x>=bank.x&&r[0].x<bank.x+bank.w),top=route?.at(-1);if(!top||top.y!==GROUND-242)return;const c=w.checkpoints.find(q=>q.x>=bank.x&&q.x<bank.x+bank.w);if(!c)return;
+ const hard=[4,6,8,12].indexOf(n),positions=[[593,top.y-118,122-hard*7],[759,top.y-212,108-hard*6],[Math.min(925,bank.w-50-(96-hard*4)),top.y-278,96-hard*4]].slice(0,d.count),steps=positions.map(([x,y,width],j)=>({x:bank.x+x,y,w:width,h:32,type:'proofStep',oneway:true,index:j,chamberId:c.id}));
+ if(steps.some(q=>q.x+q.w>bank.x+bank.w-50||w.platforms.some(p=>hit(p,q))||w.items.some(k=>hit(k,q))))return;
+ const q={id:c.id,center:top.x+106,y:top.y,support:top,steps,ambient:22,temp:22,lo:d.lo,hi:d.hi,hold:d.hold,stable:0,heatRate:4.2+hard*.35,coolRate:2.25+hard*.18,limit:d.limit,reward:d.reward,open:false,done:false,expired:false,until:0,next:0,noticed:false,near:false,lastTouch:-1};w.proofChambers=[q];
+}
+function removeProofChambers(w){delete w.proofChambers;}
+function proofNear(p,q){return !!(p.ground&&Math.abs(p.y+p.h-q.y)<3&&Math.abs(p.x+p.w/2-q.center)<=43&&Math.abs(p.vx)<=85);}
+function proofOn(p,q){if(!p.ground)return null;return q.steps.find(a=>Math.abs(p.y+p.h-a.y)<3&&p.x+p.w-5>a.x&&p.x+5<a.x+a.w)||null;}
+function activeProofSteps(w){return (w.proofChambers||[]).flatMap(q=>q.open||q.done?q.steps:[]);}
+function updateProofChambers(g,input,dt){const p=g.player;for(const q of g.world.proofChambers||[]){
+ q.near=proofNear(p,q);if(q.done)continue;const on=proofOn(p,q);
+ if(!q.noticed&&Math.abs(p.x+p.w/2-q.center)<215&&Math.abs(p.y+p.h-q.y)<160){q.noticed=true;g.msg('Gärkammer-Bonus: oben stehen. HEIZEN halten / loslassen und Temperatur im Grünfeld halten. Dann über die neuen Podeste!');}
+ if(q.open){
+  if(!q.expired&&g.clock>q.until){q.expired=true;g.emit('proofTimeout',{id:q.id});}
+  if(q.expired){if(p.ground&&!on){q.open=false;q.expired=false;q.stable=0;q.temp=q.ambient;q.next=0;q.lastTouch=-1;}continue;}
+  if(on&&on.index!==q.lastTouch){q.lastTouch=on.index;if(on.index===q.next){q.next++;g.emit('proofStep',{id:q.id,step:q.next,total:q.steps.length,x:on.x+on.w/2,y:on.y});}else if(on.index>q.next)g.emit('proofOrder',{id:q.id,next:q.next+1});}else if(!on)q.lastTouch=-1;
+  if(q.next===q.steps.length){q.done=true;q.open=true;q.expired=false;q.temp=(q.lo+q.hi)/2;g.score+=q.reward;g.emit('proofReward',{id:q.id,score:q.reward,x:on.x+on.w/2,y:on.y});g.checkpointSave=g.snapshot();}continue;
+ }
+ const heating=q.near&&!!input.act;q.temp=clamp(q.temp+(heating?q.heatRate:-q.coolRate)*dt,q.ambient,34.5);
+ const green=q.temp>=q.lo&&q.temp<=q.hi;if(q.near&&green)q.stable=Math.min(q.hold,q.stable+dt);else q.stable=Math.max(0,q.stable-dt*(q.near?1.8:2.6));
+ if(q.near&&q.stable>=q.hold-1e-8){q.open=true;q.until=g.clock+q.limit;q.next=0;q.lastTouch=-1;if(input.act)g.proofSuppress=true;g.emit('proofOpen',{id:q.id,count:q.steps.length,seconds:q.limit,x:q.center,y:q.y});}
+ }}
 function removeCampaignMovement(w){
+ removeProofChambers(w);
  removePendulums(w);
  removeEarlyRoof(w);
  removeCaramelRoutes(w);removePressureLifts(w);
@@ -660,10 +687,10 @@ function verticalCameraStep(current,p,viewport={},dt=1/60,snap=false){
 class Game {
  constructor(stage=0,score=0){this.stage=clamp(Number(stage)||0,0,LEVELS.length-1);this.score=Number(score)||0;this.completed=false;this.startLevel(this.stage)}
  startLevel(stage){
-  this.stage=stage;this.stageStartScore=this.score;this.world=buildLevel(stage);relocateBlockedCheckpoints(this.world);addTrayGuards(this.world,stage);addCampaignMovement(this.world,stage);addSpringRoutes(this.world,stage);addPrepStations(this.world,stage);addCaramelRoutes(this.world,stage);addPressureLifts(this.world,stage);addEarlyRoof(this.world,stage);addQuetschHarvest(this.world,stage);addPendulums(this.world,stage);
+  this.stage=stage;this.stageStartScore=this.score;this.world=buildLevel(stage);relocateBlockedCheckpoints(this.world);addTrayGuards(this.world,stage);addCampaignMovement(this.world,stage);addSpringRoutes(this.world,stage);addPrepStations(this.world,stage);addCaramelRoutes(this.world,stage);addPressureLifts(this.world,stage);addEarlyRoof(this.world,stage);addQuetschHarvest(this.world,stage);addPendulums(this.world,stage);addProofChambers(this.world,stage);
   this.player={x:105,y:GROUND-PLAYER.h,w:PLAYER.w,h:PLAYER.h,vx:0,vy:0,ground:true,coyote:.12,extraJump:false,facing:1,inv:0,hearts:3,checkpoint:105,powers:{feather:false,shield:false,star:false}};
   this.gathered={};this.tokenBonus=false;this.world.target.forEach(([k])=>this.gathered[k]=0);
-  this.camera=0;this.cameraY=0;this.clock=0;this.mode='play';this.pulses=[];this.hazards=[];this.events=[];this.cool=0;this.prevJump=false;this.prevAct=false;this.jumpBuffer=0;this.lastCheckpoint=-1;this.checkpointSave=null;this.lastMessage='';this.gateTip=false;this.ferryHint=false;this.liftHint=false;this.beltHint=false;this.pressureSuppress=false;this.completed=false;
+  this.camera=0;this.cameraY=0;this.clock=0;this.mode='play';this.pulses=[];this.hazards=[];this.events=[];this.cool=0;this.prevJump=false;this.prevAct=false;this.jumpBuffer=0;this.lastCheckpoint=-1;this.checkpointSave=null;this.lastMessage='';this.gateTip=false;this.ferryHint=false;this.liftHint=false;this.beltHint=false;this.pressureSuppress=false;this.proofSuppress=false;this.completed=false;
  }
  get total(){return this.world.target.reduce((s,[,v])=>s+v,0)}
  get amount(){return Object.values(this.gathered).reduce((a,b)=>a+b,0)}
@@ -683,7 +710,7 @@ class Game {
 
  snapshot(){
    const w=this.world,p=this.player;
-   return {stage:this.stage,score:this.score,stageStartScore:this.stageStartScore,checkpoint:this.lastCheckpoint,items:w.items.filter(i=>i.taken).map(i=>i.id),tokens:w.tokens.filter(t=>t.taken).map(t=>t.id),ferries:w.ferries.filter(f=>f.used).map(f=>f.id),lifts:w.lifts.filter(l=>l.used).map(l=>l.id),tokenBonus:this.tokenBonus,...(w.shutters?{openedShutters:w.shutters.filter(q=>q.opened).map(q=>q.id)}:{}),...(w.crumbRoutes?{completedCrumbRoutes:w.crumbRoutes.filter(q=>q.done).map(q=>q.id)}:{}),...(w.stations?{finishedStations:w.stations.filter(q=>q.done).map(q=>q.id)}:{}),powersTaken:w.powerups.map((i,n)=>i.taken?n:-1).filter(i=>i>=0),powers:{...p.powers},hearts:p.hearts};
+   return {stage:this.stage,score:this.score,stageStartScore:this.stageStartScore,checkpoint:this.lastCheckpoint,items:w.items.filter(i=>i.taken).map(i=>i.id),tokens:w.tokens.filter(t=>t.taken).map(t=>t.id),ferries:w.ferries.filter(f=>f.used).map(f=>f.id),lifts:w.lifts.filter(l=>l.used).map(l=>l.id),tokenBonus:this.tokenBonus,...(w.shutters?{openedShutters:w.shutters.filter(q=>q.opened).map(q=>q.id)}:{}),...(w.crumbRoutes?{completedCrumbRoutes:w.crumbRoutes.filter(q=>q.done).map(q=>q.id)}:{}),...(w.stations?{finishedStations:w.stations.filter(q=>q.done).map(q=>q.id)}:{}),...(w.proofChambers?.some(q=>q.done)?{proofDone:w.proofChambers.filter(q=>q.done).map(q=>q.id)}:{}),powersTaken:w.powerups.map((i,n)=>i.taken?n:-1).filter(i=>i>=0),powers:{...p.powers},hearts:p.hearts};
  }
  restore(saved,refill=false){
    if(!saved||saved.stage!==this.stage||this.world.final)return false;
@@ -707,6 +734,7 @@ class Game {
     for(const s of w.stations){s.done=done.has(s.id)&&stationRequirements(w,s);s.progress=s.done?s.hits:0;const q=w.stationGates.find(q=>q.id===s.id);if(q&&s.done){q.opened=true;q.travel=1;q.h=0;}}
     const closed=w.stationGates.find(q=>!q.opened);if(closed&&w.checkpoints[this.lastCheckpoint]?.x>closed.x)this.lastCheckpoint=w.checkpoints.filter(c=>c.x<closed.x).at(-1)?.id??-1;
    }
+   const proofDone=new Set(Array.isArray(saved.proofDone)?saved.proofDone.filter(Number.isInteger):[]);for(const q of w.proofChambers||[]){q.done=proofDone.has(q.id);q.open=q.done;q.expired=false;q.stable=q.done?q.hold:0;q.temp=q.done?(q.lo+q.hi)/2:q.ambient;q.next=q.done?q.steps.length:0;q.until=0;q.lastTouch=-1;}
    const chosen=w.checkpoints[this.lastCheckpoint];
    this.tokenBonus=!!saved.tokenBonus&&this.tokenCount===this.tokenTotal;
    w.powerups.forEach((v,i)=>{v.taken=powersTaken.has(i)});
@@ -726,7 +754,7 @@ class Game {
    this.checkpointSave=this.snapshot();
  }
  get ready(){return this.world.target.every(([k,c])=>this.gathered[k]>=c)&&(!this.world.stations||this.world.stations.every(q=>q.done))}
- cancelControls(){this.cancelStationInput();this.pressureSuppress=false;this.prevJump=false;this.prevAct=false;this.jumpBuffer=0;}
+ cancelControls(){this.cancelStationInput();this.pressureSuppress=false;this.proofSuppress=false;this.prevJump=false;this.prevAct=false;this.jumpBuffer=0;}
  cancelStationInput(){if(!this.world.stations)return;for(const s of this.world.stations){s.heating=false;s.heat=0;}this.prevAct=false;}
  emit(type,data={}){this.events.push({type,...data})}
  msg(t){this.lastMessage=t;this.emit('message',{text:t})}
@@ -740,7 +768,7 @@ class Game {
  }
  step(input,dt=1/60){
   if(this.mode!=='play')return;
-  dt=Math.min(.035,Math.max(0,dt));this.clock+=dt;const p=this.player,w=this.world;if(!input.act)this.pressureSuppress=false;
+  dt=Math.min(.035,Math.max(0,dt));this.clock+=dt;const p=this.player,w=this.world;if(!input.act){this.pressureSuppress=false;this.proofSuppress=false;}
   // Move ferries before collision; a supported player's local deck position is
   // carried exactly by the deck delta, without changing jump/ground checkpoint.
   for(const f of w.ferries){
@@ -805,8 +833,8 @@ class Game {
    else if(p.extraJump){p.vy=-635;p.extraJump=false;this.jumpBuffer=0;this.emit('doubleJump',{x:p.x+p.w/2,y:p.y+p.h});}
   }
   this.prevJump=!!input.jump;
-  const harvestHere=w.harvest?.find(i=>harvestReach(p,i)),tartStation=w.stations?.find(s=>s.tart&&!s.done&&stationNear(p,s)&&stationRequirements(w,s));
-  if(input.act&&this.cool<=0&&!this.pressureSuppress&&!harvestHere&&!tartStation){
+  const harvestHere=w.harvest?.find(i=>harvestReach(p,i)),tartStation=w.stations?.find(s=>s.tart&&!s.done&&stationNear(p,s)&&stationRequirements(w,s)),proofControl=w.proofChambers?.find(q=>!q.done&&!q.open&&proofNear(p,q));
+  if(input.act&&this.cool<=0&&!this.pressureSuppress&&!this.proofSuppress&&!harvestHere&&!tartStation&&!proofControl){
    this.cool=p.powers.star?.28:.45;this.pulses.push({x:p.x+p.w/2+p.facing*24,y:p.y+49,vx:p.facing*(p.powers.star?880:725),r:p.powers.star?32:22,age:0,life:p.powers.star?.65:.52,star:p.powers.star});this.emit('pulse');
   }
   const actEdge=!!input.act&&!this.prevAct,actRelease=!input.act&&this.prevAct;this.prevAct=!!input.act;
@@ -824,7 +852,7 @@ class Game {
    if(q.opened){q.h=Math.max(0,q.h-420*dt);q.y=GROUND-q.h;}
    else if(!q.noticed&&Math.abs(p.x+p.w/2-(q.x+q.w/2))<220){q.noticed=true;this.msg('Mehlsperre: ANGRIFF oder X auf das goldene Schloss. Oder nimm den hohen Weg!');}
   }
-  const blockers=[...w.floor,...w.platforms.filter(q=>q.caramelState!=='down'),...w.ferries,...(w.shutters||[]).filter(q=>q.h>2),...(w.stationGates||[]).filter(q=>q.h>2),...(w.crumbs||[]).filter(q=>q.state!=='down')],solids=blockers.filter(q=>!q.oneway);
+  const blockers=[...w.floor,...w.platforms.filter(q=>q.caramelState!=='down'),...w.ferries,...(w.shutters||[]).filter(q=>q.h>2),...(w.stationGates||[]).filter(q=>q.h>2),...(w.crumbs||[]).filter(q=>q.state!=='down'),...activeProofSteps(w)],solids=blockers.filter(q=>!q.oneway);
   // Gust cannot move a standing character, carry a rider or hurt them;
   // only the visible upper air rectangle changes horizontal velocity.
   const wind=!p.ground?(w.winds||[]).find(v=>v.active&&hit(p,v)):null;
@@ -885,6 +913,7 @@ class Game {
    if(!w.final)this.checkpointSave=this.snapshot();this.emit('power',{key:item.key,x:item.x+item.w/2,y:item.y});
   }
   if(w.stations)updateStations(this,input,actEdge,actRelease,dt);
+  updateProofChambers(this,input,dt);
   for(const e of w.enemies){e.stun=Math.max(0,e.stun-dt);if(e.stun){if(e.roller){e.rollState='recover';e.rollClock=0;}if(e.hopper){e.y=e.baseY;e.flight='stun';}continue;}
    const q=e.hopper?hopperPose(e,this.clock):null;if(q){e.y=e.baseY-q.height;e.flight=q.phase;
     if(!e.warned&&Math.abs(p.x-e.x)<290){e.warned=true;this.msg('Sprunggebäck: GELB = Anlauf, dann springt es! Mehlangriff stoppt es.');}}
@@ -979,5 +1008,5 @@ class Game {
  restart(){this.score=this.stageStartScore;this.startLevel(this.stage)}
  next(){if((this.mode==='clear'||this.mode==='recipe'&&this.completed)&&this.stage<LEVELS.length-1){this.startLevel(this.stage+1);return true}return false}
 }
-return {Game,pendulumPose,pendulumHits,addPendulums,removePendulums,PENDULUM_LEVELS,harvestPose,harvestReach,addQuetschHarvest,sortSelected,sortBinX,stationNear,holdStation,createGamepadInput,renderSfx,createWarningCue,verticalCameraWindow,verticalCameraStep,SPRITE_HEIGHT,addEarlyRoof,removeEarlyRoof,createInputLatch,addCaramelRoutes,removeCaramelRoutes,addPressureLifts,removePressureLifts,pressureProgress,LEVELS,NAMES,W,H,GROUND,SAVE,PLAYER,buildLevel,hit,isFinal,dronePose,migrateSave,hopperPose,ventPose,BOSS_LABELS,bossAttack,bossCap,liftPose,windPose,trayPose,addTrayGuards,removeTrayGuards,addCampaignMovement,addSpringRoutes,removeCampaignMovement,addPrepStations,stationPosition,stationRequirements,gliderPose,stepRoller,visibleTileStart,gateBarrierX,relocateBlockedCheckpoints};
+return {Game,PROOF_LEVELS,addProofChambers,removeProofChambers,proofNear,proofOn,activeProofSteps,updateProofChambers,pendulumPose,pendulumHits,addPendulums,removePendulums,PENDULUM_LEVELS,harvestPose,harvestReach,addQuetschHarvest,sortSelected,sortBinX,stationNear,holdStation,createGamepadInput,renderSfx,createWarningCue,verticalCameraWindow,verticalCameraStep,SPRITE_HEIGHT,addEarlyRoof,removeEarlyRoof,createInputLatch,addCaramelRoutes,removeCaramelRoutes,addPressureLifts,removePressureLifts,pressureProgress,LEVELS,NAMES,W,H,GROUND,SAVE,PLAYER,buildLevel,hit,isFinal,dronePose,migrateSave,hopperPose,ventPose,BOSS_LABELS,bossAttack,bossCap,liftPose,windPose,trayPose,addTrayGuards,removeTrayGuards,addCampaignMovement,addSpringRoutes,removeCampaignMovement,addPrepStations,stationPosition,stationRequirements,gliderPose,stepRoller,visibleTileStart,gateBarrierX,relocateBlockedCheckpoints};
 });
