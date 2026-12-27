@@ -1,10 +1,10 @@
 (function(root,factory){const e=factory();if(typeof module==='object')module.exports=e;else root.BounzyTrophies=e})(typeof globalThis!=='undefined'?globalThis:this,function(){
 'use strict';
-const KEY='bounzy.trophies.v1',COUNT=38;
-const CHAPTERS=[['Croissants',0,6],['Brioche',6,10],['Schokobrötchen',10,14],['Éclairs',14,18],['Quetschentaart',18,22],['Zimtschnecken',22,26],['Mandelbrétzel',26,30],['Macarons',30,34],['Sauerteigbrot',34,38]];
+const KEY='bounzy.trophies.v1',COUNT=42;
+const CHAPTERS=[['Croissants',0,6],['Brioche',6,10],['Schokobrötchen',10,14],['Éclairs',14,18],['Quetschentaart',18,22],['Zimtschnecken',22,26],['Mandelbrétzel',26,30],['Macarons',30,34],['Sauerteigbrot',34,38],['Schoko-Kirsch-Torte',38,42]];
 // Minutes calibrated against actual full fresh 7.0 campaign route inputs;
 // leave time for optional collection detours; timer advances only simulated play.
-const LIMITS=[30,45,50,60,70,42,85,110,110,54,125,125,140,68,105,155,165,83,115,170,185,83,145,165,185,95,175,205,205,105,215,240,265,115,225,250,280,120];
+const LIMITS=[30,45,50,60,70,42,85,110,110,54,125,125,140,68,105,155,165,83,115,170,185,83,145,165,185,95,175,205,205,105,215,240,265,115,225,250,280,120,240,280,305,130];
 const GOALS=[{id:'clear',bit:1,icon:'🏆',name:'Geschafft'},{id:'survive',bit:2,icon:'♥',name:'Ohne Tod'},{id:'speed',bit:4,icon:'⏱',name:'Schnell'},{id:'collection',bit:8,icon:'✦',name:'Sammler'},{id:'perfect',bit:16,icon:'★',name:'Meisterbäcker'}];
 function stageValid(n){return Number.isInteger(n)&&n>=0&&n<COUNT}
 function finished(book,n){if(!stageValid(n)||!book)return false;const i=CHAPTERS.findIndex(c=>n>=c[1]&&n<c[2]);const [,start,end]=CHAPTERS[i],h=i===0?'highest':'highest'+(i+1),u=i===0?'unlocked':'unlocked'+(i+1);return n===end-1?book[u]===true:book[u]===true||Number(book[h]||0)>n-start;}
