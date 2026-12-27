@@ -150,3 +150,11 @@ canvas{width:100%;height:100%}
 .delivery-medal-strip{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:6px auto}.delivery-medal-strip span{font-size:.77em;padding:4px 6px;border:1px solid #d5b67475;background:#1a382bd6;border-radius:7px}
 @media (orientation:portrait){.delivery-route{min-height:70px;gap:7px;grid-template-columns:47px minmax(0,1fr) 21px}.delivery-hero img{width:31%;max-height:115px}.delivery-route small{font-size:12px}.delivery-medal-strip span{font-size:11px}}
 @media (orientation:landscape) and (max-height:500px){.delivery-panel h2{font-size:21px;margin:2px 0}.delivery-panel p{font-size:12px;margin:4px 0}.delivery-grid{gap:4px;margin:5px auto;grid-template-columns:repeat(3,minmax(0,1fr))}.delivery-route{grid-template-columns:35px minmax(0,1fr) 16px;gap:4px;padding:4px;min-height:74px}.delivery-route-icon{width:34px;height:35px}.delivery-route-icon img{width:34px;height:35px}.delivery-route b{font-size:12px}.delivery-route small{font-size:10px}.delivery-route strong{font-size:13px}.delivery-hero{padding:4px 8px;gap:8px}.delivery-hero img{max-height:80px}}
+
+/* Bounzy 3.1 – physical lever puzzle rooms */
+.puzzle-panel .delivery-hero{background:linear-gradient(130deg,#34574c70,#6c4a2480);border-color:#e4b56d88}
+.puzzle-route .delivery-route-icon img{height:48px;width:42px}
+.puzzle-panel .delivery-hero img{max-height:122px;width:min(24%,100px)}
+.puzzle-panel .delivery-hero p{line-height:1.28}
+@media(orientation:portrait){.puzzle-panel .delivery-hero img{width:26%;max-height:110px}.puzzle-route .delivery-route-icon img{height:45px}}
+@media(orientation:landscape) and (max-height:500px){.puzzle-panel .delivery-hero img{max-height:80px}.puzzle-route .delivery-route-icon img{height:35px;width:31px}}
