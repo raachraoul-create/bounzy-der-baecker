@@ -2549,6 +2549,141 @@
         "sample_rate": "24000",
         "channels": 1
       }
+    },
+    {
+      "id": "01-zutaten",
+      "label": "Zutaten: Teig",
+      "text": "Laugenbrezeln mit Speisenatron, für acht Stück. Fünfhundert Gramm Weizenmehl Type fünfhundertfünfzig. Zweihundertsiebzig bis zweihundertachtzig Gramm lauwarmes Wasser. Frische Hefe: zehn Gramm. Salz: zehn Gramm. Weiche Butter: dreißig Gramm.",
+      "file": "pretzel-01-zutaten.mp3",
+      "recipe": "pretzel",
+      "duration": 16.608,
+      "bytes": 83276,
+      "sha256": "3b6878e5953c2454542f3c1ff67bc8477944ff531b00b237f925d8abdbc05512",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "02-zutaten",
+      "label": "Zutaten: Natronbad und Belag",
+      "text": "Eintausendfünfhundert Milliliter Wasser und fünfzig Gramm reines Speisenatron, also Natriumhydrogencarbonat. Zehn Gramm grobes Brezelsalz oder nach Geschmack. Verwende nur Speisenatron, niemals ätzende Lauge oder Abflussreiniger.",
+      "file": "pretzel-02-zutaten.mp3",
+      "recipe": "pretzel",
+      "duration": 15.048,
+      "bytes": 75476,
+      "sha256": "fb05aa4b03ff8be43105fac80cad058b85eb6b9727c70d91b3e28b5596366fc0",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "03-schritt-1",
+      "label": "Schritt 1: Teig kneten",
+      "text": "Mehl, zunächst zweihundertsiebzig Gramm Wasser, Hefe, Salz und Butter fünf Minuten langsam und fünf bis sieben Minuten schneller kneten. Nur bei Bedarf übrige zehn Gramm Wasser zugeben. Zugedeckt etwa fünfundvierzig bis sechzig Minuten bei Raumtemperatur gehen lassen.",
+      "file": "pretzel-03-schritt-1.mp3",
+      "recipe": "pretzel",
+      "duration": 17.832,
+      "bytes": 89396,
+      "sha256": "6d36307b00f48335b064ec6e3c197c998ed6a98add3c569dbd3389b9d0b2bcda",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "04-schritt-2",
+      "label": "Schritt 2: Stränge formen",
+      "text": "In acht gleich große Stücke teilen, rundwirken, abgedeckt zehn Minuten entspannen lassen. Jedes Stück zu einem fünfundfünfzig bis sechzig Zentimeter langen Strang ausrollen. Die Mitte bleibt dicker und die Enden werden dünner.",
+      "file": "pretzel-04-schritt-2.mp3",
+      "recipe": "pretzel",
+      "duration": 13.416,
+      "bytes": 67316,
+      "sha256": "f3752c31b19628498de2c22ac932a6622e9279d4e2aaff911a626cf0de0fbbd7",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "05-schritt-3",
+      "label": "Schritt 3: Brezeln knoten",
+      "text": "Den Strang als U legen, Enden überkreuzen, noch einmal miteinander verdrehen, dann beide Enden am unteren Bogen andrücken. Auf Backpapier legen und abgedeckt zwanzig Minuten ruhen lassen. Danach zwanzig bis dreißig Minuten ohne Abdeckung im Kühlschrank kühlen und leicht antrocknen lassen.",
+      "file": "pretzel-05-schritt-3.mp3",
+      "recipe": "pretzel",
+      "duration": 18.12,
+      "bytes": 90836,
+      "sha256": "6a4f9c29172a8f334dd7222223f24a40b607334f5c728e392e019e04ab505e30",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "06-schritt-4",
+      "label": "Schritt 4: Natronbad, nur Erwachsene",
+      "text": "Nur Erwachsene. In einen großen Edelstahltopf kommen tausend Milliliter Wasser plus fünfhundert Milliliter Wasser. Ein Erwachsener kocht das Wasser auf, reduziert die Hitze und gibt fünfzig Gramm Speisenatron vorsichtig nach und nach zu. Achtung, es schäumt. Die Flüssigkeit nur sanft sieden lassen. Kinder halten Abstand.",
+      "file": "pretzel-06-schritt-4.mp3",
+      "recipe": "pretzel",
+      "duration": 21.648,
+      "bytes": 108476,
+      "sha256": "a15164e721c9a218e1abba6ff972b5727ed4d5ec41a815d8415dcf7e8f250102",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "07-schritt-4",
+      "label": "Schritt 4: Eintauchen und abtropfen",
+      "text": "Nur Erwachsene: Brezeln nacheinander mit einer Schaumkelle insgesamt etwa zwanzig bis dreißig Sekunden eintauchen, gut abtropfen lassen und auf neues Backpapier setzen. Kinder halten Abstand. Keine andere Lauge verwenden.",
+      "file": "pretzel-07-schritt-4.mp3",
+      "recipe": "pretzel",
+      "duration": 14.448,
+      "bytes": 72476,
+      "sha256": "ec323dffe3e486171732942e77e64cbff6d7c5f5816d5a23bd4e6aba5fcb82b0",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "08-schritt-5",
+      "label": "Schritt 5: Backen",
+      "text": "Ofen auf zweihundertzwanzig Grad Celsius Ober- und Unterhitze vorheizen. Ein Erwachsener ritzt den dicken Brezelbauch mit einer scharfen Klinge ein. Grobes Salz aufstreuen. Acht Minuten bei zweihundertzwanzig Grad backen; dann auf zweihundertzehn Grad reduzieren und weitere acht bis zwölf Minuten goldbraun ausbacken.",
+      "file": "pretzel-08-schritt-5.mp3",
+      "recipe": "pretzel",
+      "duration": 20.448,
+      "bytes": 102476,
+      "sha256": "e8f1a4385c2c08e4d5aa8b6efbefda3cbb6cbfbf5b1b20a72bc378451c06b1c8",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "09-schritt-6",
+      "label": "Schritt 6: Auskühlen und Sicherheit",
+      "text": "Auf einem Gitter auskühlen lassen und frisch genießen. Ein fester Teig und kurze kalte Hautbildung halten die Form stabil. Speisenatron ist nicht die professionelle Lauge, Geschmack und Farbe unterscheiden sich etwas. Enthält Weizen, Gluten und Milch. Heiße Flüssigkeit, Ofen und Klinge ausschließlich durch Erwachsene verwenden.",
+      "file": "pretzel-09-schritt-6.mp3",
+      "recipe": "pretzel",
+      "duration": 21.024,
+      "bytes": 105356,
+      "sha256": "1c243f9c0cb90ee8f0198ee6829e8507f35aef63c01fb46db81eccf736116c93",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
     }
   ]
 }
