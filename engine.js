@@ -514,6 +514,32 @@ function updateCaramel(g){const p=g.player;for(const q of g.world.caramelPlatfor
  else if(q.caramelState==='down'&&g.clock>=q.caramelUntil){q.caramelState='solid';q.caramelUntil=0;}
  if(!q.caramelNotice&&Math.abs(p.x+p.w/2-q.x-q.w/2)<240&&Math.abs(p.y+p.h-q.y)<285){q.caramelNotice=true;g.msg(q.type==='spring'?'Karamell-Sprungkissen: Auf der Waffel landen und sofort SPRUNG drücken! Sie kommt zurück.':'Karamell-Waffel: Sie bricht nach dem Landen. Schnell zum oberen Podest springen! Sie kommt zurück.');}
 }}
+// The rendered chef is 155 px tall (not only the 102 px collision box).
+// Track the visible sprite between the measured HUD and touch control reserves.
+// A short upward look-ahead absorbs the initial fast jump without a camera snap.
+const SPRITE_HEIGHT=155,CAMERA_MIN=-700;
+function verticalCameraWindow(p,viewport={}){
+ const height=Number.isFinite(viewport.height)?Math.max(500,viewport.height):H;
+ const offset=Number.isFinite(viewport.offset)?viewport.offset:0;
+ let top=Number.isFinite(viewport.safeTop)?viewport.safeTop:(viewport.portrait?310:160);
+ const bottom=clamp(Number.isFinite(viewport.safeBottom)?viewport.safeBottom:height-90,height*.56,height-12);
+ top=clamp(top,65,Math.max(65,bottom-SPRITE_HEIGHT-16));
+ const feet=p.y+p.h+offset,head=feet-SPRITE_HEIGHT;
+ let lower=clamp(feet-bottom,CAMERA_MIN,0),upper=clamp(head-top,CAMERA_MIN,0);
+ if(lower>upper)lower=upper;
+ const anticipation=clamp(Math.min(0,p.vy||0)*.10,-120,0);
+ const target=clamp(head-top+anticipation,lower,upper);
+ return {lower,upper,target,top,bottom,head,feet};
+}
+function verticalCameraStep(current,p,viewport={},dt=1/60,snap=false){
+ const window=verticalCameraWindow(p,viewport),now=Number.isFinite(current)?current:0;
+ if(snap)return window.target;
+ // Faster ascent, gentler descent. Hard limits only correct real visual
+ // overlap or an approaching bottom edge; they cannot change world physics.
+ const rate=window.target<now?9.5:5.2;
+ const next=now+(window.target-now)*(1-Math.exp(-rate*clamp(dt,0,.035)));
+ return clamp(next,window.lower,window.upper);
+}
 class Game {
  constructor(stage=0,score=0){this.stage=clamp(Number(stage)||0,0,LEVELS.length-1);this.score=Number(score)||0;this.completed=false;this.startLevel(this.stage)}
  startLevel(stage){
@@ -574,7 +600,7 @@ class Game {
    p.extraJump=p.powers.feather;
    this.stageStartScore=Math.max(0,Number(saved.stageStartScore)||0);
    this.score=Math.max(this.stageStartScore,Number(saved.score)||0);
-   this.camera=clamp(p.x-W*.32,0,Math.max(0,w.length-W));return true;
+   const vw=this.viewW||W;this.camera=clamp(p.x-vw*.32,0,Math.max(0,w.length-vw));this.cameraY=0;return true;
  }
  retryCheckpoint(){
    if(this.world.final){this.restart();return;}
@@ -826,10 +852,10 @@ class Game {
    this.score+=500;this.mode=w.final?'recipe':'clear';this.completed=this.mode==='recipe';this.emit(this.mode,{recipe:w.recipe||null});
   }
   const viewW=this.viewW||W;this.camera+=(clamp(p.x-viewW*.32,0,w.length-viewW)-this.camera)*Math.min(1,5.8*dt);
-  let desiredY=this.portrait?0:clamp(p.y-165,-245,0);this.cameraY+=(desiredY-this.cameraY)*Math.min(1,5*dt);
+  this.cameraY=verticalCameraStep(this.cameraY,p,{height:this.viewH,offset:this.viewOffset,safeTop:this.viewSafeTop,safeBottom:this.viewSafeBottom,portrait:this.portrait},dt);
  }
  restart(){this.score=this.stageStartScore;this.startLevel(this.stage)}
  next(){if((this.mode==='clear'||this.mode==='recipe'&&this.completed)&&this.stage<LEVELS.length-1){this.startLevel(this.stage+1);return true}return false}
 }
-return {Game,addEarlyRoof,removeEarlyRoof,createInputLatch,addCaramelRoutes,removeCaramelRoutes,addPressureLifts,removePressureLifts,pressureProgress,LEVELS,NAMES,W,H,GROUND,SAVE,PLAYER,buildLevel,hit,isFinal,dronePose,migrateSave,hopperPose,ventPose,BOSS_LABELS,bossAttack,bossCap,liftPose,windPose,trayPose,addTrayGuards,removeTrayGuards,addCampaignMovement,addSpringRoutes,removeCampaignMovement,addPrepStations,stationPosition,stationRequirements,gliderPose,stepRoller,visibleTileStart,gateBarrierX,relocateBlockedCheckpoints};
+return {Game,verticalCameraWindow,verticalCameraStep,SPRITE_HEIGHT,addEarlyRoof,removeEarlyRoof,createInputLatch,addCaramelRoutes,removeCaramelRoutes,addPressureLifts,removePressureLifts,pressureProgress,LEVELS,NAMES,W,H,GROUND,SAVE,PLAYER,buildLevel,hit,isFinal,dronePose,migrateSave,hopperPose,ventPose,BOSS_LABELS,bossAttack,bossCap,liftPose,windPose,trayPose,addTrayGuards,removeTrayGuards,addCampaignMovement,addSpringRoutes,removeCampaignMovement,addPrepStations,stationPosition,stationRequirements,gliderPose,stepRoller,visibleTileStart,gateBarrierX,relocateBlockedCheckpoints};
 });
