@@ -70,18 +70,38 @@ const R=[
   choice('Glasur glattrühren','Wie wird die Schokoladenglasur hergestellt?','glaze',[option('raw','chocolate','Ganze kalte Schokolade'),option('good','cream','Heiße Sahne über gehackte Schokolade','Dann glattrühren'),option('oven','oven','Schokolade direkt aufkochen')],'good','Schokolade fein hacken, Sahne erhitzen, darüber gießen und glattrühren.'),
   rhythm('Oberseiten glasieren','Die gefüllten Éclairs mit der Oberseite in die Glasur tauchen. Drei Spielbewegungen – kurz fest werden lassen.','glaze','Glasieren',3,1.85,.40,.70),
   choice('Frisch genießen','Die Éclairs sind mit Vanillecreme gefüllt. Wie werden sie aufbewahrt?','eclair-finished',[option('warm','oven','Warm über Nacht'),option('fridge','milk','Im Kühlschrank','Am selben Tag genießen'),option('sun','water','In der Sonne')],'fridge','Gefüllte Éclairs im Kühlschrank lagern und am selben Tag genießen. Kinder backen mit Hilfe eines Erwachsenen.')
+ ]},
+ {name:'Quetschentaart',icon:'tart',baked:'tart',unlock:'unlocked5',pieces:'8–10',steps:[
+  {type:'collect',title:'Mürbeteig: trockene Zutaten',body:'Wähle die drei trockenen Zutaten für den Teig. Butter und Ei kommen danach.',scene:'tart-bowl',options:[option('flour','flour','Weizenmehl','250 g · Type 405 oder 550'),option('sugar','sugar','Zucker','60 g'),option('salt','salt','Salz','2 g'),option('butter','butter','Kalte Butter','125 g · gleich danach'),option('egg','egg','Ei','1 · später'),option('plum','plum','Zwetschgen','800–900 g · Belag')],correct:['flour','sugar','salt'],tip:'250 g Mehl, 60 g Zucker und 2 g Salz mischen.'},
+  choice('Kalte Butter einarbeiten','Wie wird aus Mehl, Zucker und Salz ein mürber Teig?','tart-bowl',[option('melt','butter','125 g schmelzen'),option('cold','butter','125 g kalt in Würfeln','Mit den Fingern einreiben'),option('warm','milk','125 g warme Butter')],'cold','Kalte Butter rasch mit den Fingern zu feinen Streuseln einreiben.'),
+  rhythm('Feine Streusel reiben','Vier kurze Reibbewegungen im richtigen Takt. Der Teig soll kalt bleiben.','tart-dough','Einreiben',4,2.1,.38,.72),
+  choice('Ein Ei zusammenfügen','Was verbindet die Streusel zu einem glatten Mürbeteig?','tart-dough',[option('egg','egg','1 Ei (ca. 50 g)','Nur kurz zusammenfügen'),option('milk','milk','250 ml Milch dazu'),option('knead','flour','Zehn Minuten kräftig kneten')],'egg','Ein Ei dazugeben und nur kurz zu glattem Teig zusammenfügen.'),
+  choice('Mürbeteig kalt stellen','Teig flach drücken und abdecken. Wie lange ruht er?','tart-dough',[option('warm','oven','45 Minuten ins Warme'),option('cool','butter','30–45 Minuten kühlen'),option('hot','oven','Jetzt backen')],'cool','30–45 Minuten abgedeckt im Kühlschrank kühlen.'),
+  choice('Reife Zwetschgen auswählen','Für den Belag brauchen wir frisches Obst. Wähle die passende Menge und Qualität.','tart-fruit',[option('unripe','plum-unripe','800–900 g grüne, harte Früchte'),option('ripe','plum','800–900 g reife, feste Zwetschgen','Waschen'),option('tooMuch','plum','2 kg beliebiges Obst')],'ripe','800–900 g reife, feste Zwetschgen waschen.'),
+  choice('Zwetschgen vorbereiten','Wie kommen die Zwetschgen auf den Boden?','tart-cut',[option('whole','plum','Ganz mit Stein'),option('half','ws-plum-half','Halbieren, entsteinen','Dicke Früchte vierteln'),option('mash','water','Alles pürieren')],'half','Halbieren und Steine entfernen. Besonders dicke Früchte vierteln. Kinder nutzen Messer nur mit Erwachsenen.'),
+  choice('Form und Backofen vorbereiten','Den Backofen vorheizen und die passende Form dünn mit Butter fetten.','tart-shell',[option('small','oven','160 °C · 18-cm-Form'),option('good','oven','180 °C · 26-cm-Tarteform','Ober-/Unterhitze'),option('hot','oven','230 °C · 35-cm-Form')],'good','180 °C Ober-/Unterhitze vorheizen. Eine Tarteform Ø 26 cm dünn fetten.'),
+  rhythm('Mürbeteig ausrollen','Den kalten Teig etwa 3–4 mm dick ausrollen; vier Spielbewegungen mit dem Nudelholz.','tart-dough','Rollen',4,2.05,.40,.70),
+  choice('Form auslegen und einstechen','Den Boden und Rand vorbereiten, bevor der Belag hineinkommt.','tart-shell',[option('hole','water','Teig zerreißen'),option('lined','flour','Boden + 2 cm Rand','Mit Gabel einstechen'),option('skip','oven','Nur lose Teigstücke')],'lined','Boden und 2 cm hohen Rand auslegen, den Boden mit einer Gabel einstechen.'),
+  choice('Noch einmal kühlen','Der Boden liegt jetzt in der Form. Wie geht es weiter?','tart-shell',[option('cool','butter','10 Minuten kühlen'),option('hot','oven','Sofort heiß belegen'),option('warm','milk','10 Minuten auf die Heizung')],'cool','Den ausgelegten Mürbeteigboden nochmals 10 Minuten kühlen.'),
+  {type:'collect',title:'Belag kurz vor dem Backen mischen',body:'Zu den vorbereiteten Zwetschgen gehören jetzt Zucker nach Geschmack und Stärke. Zimt ist freiwillig und kann danach nach Wunsch dazu.',scene:'tart-cut',options:[option('sugar','sugar','Zucker','25–50 g, je nach Reife'),option('starch','starch','Maisstärke','12 g'),option('milk','milk','Vollmilch','nicht benötigt'),option('yeast','yeast','Frischhefe','nicht benötigt')],correct:['sugar','starch'],tip:'25–50 g Zucker und 12 g Maisstärke kurz vor dem Belegen zu den Früchten mischen.'},
+  {type:'arrange',title:'Quetschentaart belegen',body:'Ordne die Zwetschgen mit der Schnittseite nach oben dicht im Kreis an. Beginne außen, dann fülle die Mitte. 16 Spiel-Zwetschgen stehen für alle echten Früchte. Tippe auf den markierten goldenen Platz.',scene:'tart-arrange',outer:12,inner:4,slots:16},
+  oven(180,'40–45 Minuten',6.5),
+  choice('Quetschentaart abkühlen lassen','Der Rand ist goldbraun und das Obst weich. Was kommt vor dem Servieren?','tart-finished',[option('eat','oven','Sofort aus der heißen Form'),option('cool','tart','Etwa 15 Minuten in der Form abkühlen','Lauwarm oder kalt genießen'),option('wet','water','Mit Wasser abkühlen')],'cool','Etwa 15 Minuten in der Form abkühlen lassen. Lauwarm oder kalt servieren. Kinder backen mit Hilfe eines Erwachsenen.')
  ]}
 ];
 function available(book,index){return Number.isInteger(index)&&index>=0&&index<R.length&&book?.[R[index].unlock]===true;}
-function create(index){if(!Number.isInteger(index)||!R[index])return null;return {index,step:0,correct:[],hits:0,errors:0,elapsed:0,active:false,paused:false,message:'',tone:'neutral',done:false,flash:null, ...(index===3?{ovenPhase:0}:{})};}
+function create(index){if(!Number.isInteger(index)||!R[index])return null;return {index,step:0,correct:[],hits:0,errors:0,elapsed:0,active:false,paused:false,message:'',tone:'neutral',done:false,flash:null, ...(index===3?{ovenPhase:0}:index===4?{placed:[]}:{})};}
 function current(s){return s&&!s.done?R[s.index]?.steps[s.step]||null:null;}
-function advance(s){if(s.index===3)s.ovenPhase=0;s.step++;s.correct=[];s.hits=0;s.elapsed=0;s.active=false;s.paused=false;s.flash=null;s.done=s.step>=R[s.index].steps.length;return true;}
+function advance(s){if(s.index===3)s.ovenPhase=0;if(s.index===4)s.placed=[];s.step++;s.correct=[];s.hits=0;s.elapsed=0;s.active=false;s.paused=false;s.flash=null;s.done=s.step>=R[s.index].steps.length;return true;}
 function choose(s,id){const st=current(s);if(!st||s.paused||!['collect','choice'].includes(st.type))return false;
  const opt=st.options.find(o=>o.id===id);if(!opt)return false;
  if(st.type==='collect'&&s.correct.includes(id))return false;
- if(st.type==='collect'&&st.correct.includes(id)){s.correct.push(id);s.flash=opt.icon;s.tone='good';s.message=opt.label+(s.index===3?' ist bereit.':' ist in der Schüssel.');if(s.correct.length===st.correct.length){advance(s);s.message=s.index===3?'Alle Zutaten für diesen Schritt bereit!':'Grundteig vollständig!';}return true;}
+ if(st.type==='collect'&&st.correct.includes(id)){s.correct.push(id);s.flash=opt.icon;s.tone='good';s.message=opt.label+(s.index>=3?' ist bereit.':' ist in der Schüssel.');if(s.correct.length===st.correct.length){advance(s);s.message=s.index>=3?'Alle Zutaten für diesen Schritt bereit!':'Grundteig vollständig!';}return true;}
  if(st.type==='choice'&&st.correct===id){advance(s);s.tone='good';s.message=st.tip;return true;}
  s.errors++;s.tone='bad';s.message=opt.tip||st.tip||'Nochmal überlegen!';s.flash=null;return true;}
+function place(s,slot){const st=current(s);if(!st||st.type!=='arrange'||s.paused||!Number.isInteger(slot)||slot<0||slot>=st.slots||s.placed.includes(slot))return false;
+ if(slot!==s.placed.length){s.errors++;s.tone='bad';s.message='Nimm zuerst den goldenen Platz. Deine bisherigen Früchte bleiben liegen.';return true;}
+ s.placed.push(slot);s.tone='good';s.message='✓ Zwetschge platziert – '+s.placed.length+' / '+st.slots;if(s.placed.length===st.slots){advance(s);s.message='✓ Die Tarte ist belegt! Schnittseiten oben und schön dicht.';}return true;}
 const timed=st=>!!st&&['rhythm','bake','dualBake'].includes(st.type);
 function timing(s){const st=current(s);return st?.type==='dualBake'?st.phases[s.ovenPhase||0]:st;}
 function position(s){const st=current(s);if(!timed(st))return 0;
@@ -104,5 +124,5 @@ function tick(s,dt){const st=current(s);if(!timed(st)||!s.active||s.paused||!Num
  if(st.type!=='rhythm'&&s.elapsed>=timing(s).period){s.errors++;s.active=false;s.elapsed=0;s.message=st.type==='dualBake'?'Zeitfenster verpasst. Nur diesen Spiel-Backabschnitt erneut versuchen.':'Zu lange im Spielofen! Noch einmal versuchen.';s.tone='bad';return true;}return false;}
 function pause(s,yes){if(!s||s.done)return false;s.paused=!!yes;return true;}
 function grade(s){if(!s?.done)return null;return s.errors===0?'Gold':s.errors<=3?'Silber':'Bronze';}
-return {RECIPES:R,available,create,current,choose,position,inZone,timing,action,tick,pause,grade};
+return {RECIPES:R,available,create,current,choose,place,position,inZone,timing,action,tick,pause,grade};
 });
