@@ -2414,6 +2414,141 @@
         "sample_rate": "24000",
         "channels": 1
       }
+    },
+    {
+      "id": "01-zutaten",
+      "label": "Zutaten: Quellstück",
+      "text": "Knusprige Vollkorn-Körnerbrötchen. Das Rezept ergibt zehn Brötchen. Du brauchst: Vierzig Gramm Sonnenblumenkerne, dreißig Gramm Kürbiskerne und dreißig Gramm Leinsamen. Dazu hundertfünfzig Gramm kaltes Wasser.",
+      "file": "grain-01-zutaten.mp3",
+      "recipe": "grain",
+      "duration": 13.2,
+      "bytes": 79436,
+      "sha256": "a686519874c13a63759252442cb132912efa5d343f854f1516f5791a8fdd3e33",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "02-zutaten",
+      "label": "Zutaten: Hauptteig und Belag",
+      "text": "Für den Hauptteig. Weizenvollkornmehl, vierhundert Gramm. Weizenmehl Type fünfhundertfünfzig. Davon brauchst du einhundert Gramm. Lauwarmes Wasser: zweihundertachtzig bis dreihundert Gramm. Hefe in Gramm: zehn. Salz in Gramm: zehn. Rapsöl in Gramm: fünfzehn. Zum Bestreuen: vierzig Gramm gemischte Saaten.",
+      "file": "grain-02-zutaten.mp3",
+      "recipe": "grain",
+      "duration": 22.2,
+      "bytes": 133436,
+      "sha256": "5114de98beb5270af4ae09c3e6e0ab87049a1ffe0cd23de8b99cd422ff42e204",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "03-schritt-1",
+      "label": "Schritt 1: Quellstück",
+      "text": "Alle Saaten für das Quellstück mit dem kalten Wasser mischen. Abgedeckt mindestens zwei Stunden, besser acht bis zwölf Stunden im Kühlschrank quellen lassen. Die gesamte Mischung samt gebundenem Wasser verwenden.",
+      "file": "grain-03-schritt-1.mp3",
+      "recipe": "grain",
+      "duration": 12.336,
+      "bytes": 74252,
+      "sha256": "eb38390db3e11261973f59554670645f2ac7c218b8bd6900198c927f26e27417",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "04-schritt-2",
+      "label": "Schritt 2: Teig kneten",
+      "text": "Beide Mehlsorten und zweihundertachtzig Gramm Wasser mischen. Zwanzig Minuten ruhen lassen. Hefe, Salz, Öl und Quellstück zugeben. Fünf Minuten langsam, dann vier bis sechs Minuten etwas schneller kneten, bis der Teig elastisch und weich ist. Bei Bedarf die übrigen zwanzig Gramm Wasser nach und nach zugeben.",
+      "file": "grain-04-schritt-2.mp3",
+      "recipe": "grain",
+      "duration": 19.68,
+      "bytes": 118316,
+      "sha256": "9522de39bf17b8cbe171add30cf1efc2231751273e68ef00fa431dafa5ed940c",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "05-schritt-3",
+      "label": "Schritt 3: Stockgare",
+      "text": "Teig abgedeckt bei ungefähr vierundzwanzig Grad Celsius sechzig bis neunzig Minuten gehen lassen. Nach dreißig Minuten einmal vorsichtig dehnen und falten. Er soll sichtbar aufgehen und nicht austrocknen.",
+      "file": "grain-05-schritt-3.mp3",
+      "recipe": "grain",
+      "duration": 13.704,
+      "bytes": 82460,
+      "sha256": "06626e975160b476ca62230ba8de23e8d971044a92340fc15cb6897d4e78c413",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "06-schritt-4",
+      "label": "Schritt 4: Brötchen formen",
+      "text": "In zehn gleich große Portionen zwischen hundert und hundertzehn Gramm teilen, rundwirken und mit dem Schluss nach unten ablegen. Oberfläche leicht mit Wasser benetzen und in die gemischten Saaten drücken. Auf ein Blech mit Backpapier setzen.",
+      "file": "grain-06-schritt-4.mp3",
+      "recipe": "grain",
+      "duration": 14.784,
+      "bytes": 88940,
+      "sha256": "3d43c7df53445d5796f3b0524f515c0a4f3bea9924bac5d4a23aa5a28ff4db67",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "07-schritt-5",
+      "label": "Schritt 5: Stückgare und Dampf",
+      "text": "Abgedeckt mindestens dreißig Minuten gehen lassen, höchstens etwa fünfundvierzig Minuten. Ofen auf zweihundertvierzig Grad Ober- und Unterhitze vorheizen. Brötchen einschieben, auf zweihundertzwanzig Grad reduzieren. Nur wenn dein Ofen laut Hersteller eine Dampffunktion hat, die ersten acht bis zehn Minuten mit Dampf backen. Sonst ohne zusätzlichen Dampf.",
+      "file": "grain-07-schritt-5.mp3",
+      "recipe": "grain",
+      "duration": 22.584,
+      "bytes": 135740,
+      "sha256": "c7842a6973f628c01ac28f73c882fbeee0f2152d659d3bcc4186caa092615ab3",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "08-schritt-6",
+      "label": "Schritt 6: Kruste fertig backen",
+      "text": "Dampf nach Ofenanleitung reduzieren oder abschalten. Zehn bis vierzehn Minuten weiter bis goldbraun und knusprig backen. Insgesamt zwanzig bis vierundzwanzig Minuten. Auf einem Gitter auskühlen lassen. Nie Wasser auf heiße Ofenteile oder Glas gießen.",
+      "file": "grain-08-schritt-6.mp3",
+      "recipe": "grain",
+      "duration": 16.824,
+      "bytes": 101180,
+      "sha256": "0ec740a9e47021f6fcbf2ea522ac0d1a7e3c29c5a47b5b936c3230c3d3992493",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "09-tipp",
+      "label": "Bäcker-Tipp und Sicherheit",
+      "text": "Das kalte Quellstück bindet Wasser, die Vollkornkrume bleibt saftig. Knetzeit und Wassermenge an dein Mehl anpassen. Enthält Weizen, Gluten und Saaten. Kinder bedienen Messer, Ofen und heiße Geräte nur mit einem Erwachsenen.",
+      "file": "grain-09-tipp.mp3",
+      "recipe": "grain",
+      "duration": 14.472,
+      "bytes": 87068,
+      "sha256": "78923cf4c4dfc89ae11fae63f40757265c90fb96cb2e8b848622b5fd7d3bdd9f",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
     }
   ]
 }
