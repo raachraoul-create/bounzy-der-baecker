@@ -7,7 +7,7 @@
   "voice_model_card": "https://huggingface.co/rhasspy/piper-voices/blob/main/de/de_DE/thorsten/high/MODEL_CARD",
   "voice_repository": "https://huggingface.co/rhasspy/piper-voices",
   "voice_dataset_license": "CC0, see model card",
-  "note": "Own recipe wording for the fourteen existing Bounzy baking recipe cards; generated speech only, no music, no voice cloning or remote playback; Piper engine and model are not distributed with the game.",
+  "note": "Own recipe wording for the fifteen existing Bounzy baking recipe cards; generated speech only, no music, no voice cloning or remote playback; Piper engine and model are not distributed with the game.",
   "clips": [
     {
       "id": "01-zutaten-teig",
@@ -2244,6 +2244,171 @@
       "duration": 15.96,
       "bytes": 111956,
       "sha256": "7a58d4a93ad99bfef5722a018e17a23da1f77f956a42d08b10d814cf3234edaf",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "01-zutaten",
+      "label": "Zutaten: Hefeteig",
+      "text": "Bienenstich mit Vanillecreme. Ergibt zwölf Stücke. Für den Hefeteig: dreihundert Gramm Weizenmehl. Mehltype fünfhundertfünfzig. Hundertvierzig Milliliter lauwarme Milch. Fünfzehn Gramm frische Hefe. Vierzig Gramm Zucker. Fünfzig Gramm weiche Butter. Ein Ei und eine Prise Salz.",
+      "file": "bienen-01-zutaten.mp3",
+      "recipe": "bienen",
+      "duration": 19.68,
+      "bytes": 137996,
+      "sha256": "ee0e795e33e35571e363913dec4d20f081c930042a28c1e8bf9c2e712c66a9c4",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "02-zutaten",
+      "label": "Zutaten: Honig-Mandel-Belag",
+      "text": "Für den Mandel-Honig-Belag brauchst du hundertfünfzig Gramm Mandelblättchen. Dazu achtzig Gramm Butter. Zucker abwiegen: fünfundsechzig Gramm. Vierzig Gramm Honig. Und sechzig Milliliter Schlagsahne.",
+      "file": "bienen-02-zutaten.mp3",
+      "recipe": "bienen",
+      "duration": 13.32,
+      "bytes": 93476,
+      "sha256": "8fd7e375b4e4fce401630bc3fc318d0b181a0d5eae7c4d6d4dabe4fd697dd61a",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "03-zutaten",
+      "label": "Zutaten: Vanillecreme",
+      "text": "Für die Vanillecreme brauchst du vierhundert Milliliter Vollmilch. Sechzig Gramm Zucker. Speisestärke abwiegen: fünfunddreißig Gramm. Zwei Eigelb. Eine Vanilleschote oder einen Teelöffel Vanilleextrakt. Zweihundert Milliliter kalte Schlagsahne. Und ein Päckchen Sahnesteif, ungefähr acht Gramm.",
+      "file": "bienen-03-zutaten.mp3",
+      "recipe": "bienen",
+      "duration": 20.064,
+      "bytes": 140684,
+      "sha256": "68fc227e0aa314dda9b5e5cb9d0a39eb7dcae76dd6459261bc0086b893e5cff6",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "04-schritt-1",
+      "label": "Schritt 1: Hefeteig kneten",
+      "text": "Löse die Hefe in lauwarmer Milch auf. Gib Mehl, Zucker, Ei und Salz dazu. Beginne zu kneten. Danach die weiche Butter einarbeiten. Acht bis zehn Minuten zu einem glatten elastischen Teig kneten. Zugedeckt sechzig bis neunzig Minuten gehen lassen, bis der Teig ungefähr doppelt so groß ist.",
+      "file": "bienen-04-schritt-1.mp3",
+      "recipe": "bienen",
+      "duration": 19.248,
+      "bytes": 134972,
+      "sha256": "0e5df6334047b02dabd8b463b0b6702dabe2ee936ec397e6a1b4b5bad8deb21d",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "05-schritt-2",
+      "label": "Schritt 2: Springform und Teig vorbereiten",
+      "text": "Eine Springform mit sechsundzwanzig Zentimeter Durchmesser fetten. Den Boden mit Backpapier auslegen. Teig vorsichtig entgasen und gleichmäßig darin ausrollen. Zugedeckt nochmals etwa zwanzig Minuten aufgehen lassen.",
+      "file": "bienen-05-schritt-2.mp3",
+      "recipe": "bienen",
+      "duration": 12.984,
+      "bytes": 91124,
+      "sha256": "1374246aa478c0da118ae8800f430ccc0b0f9a3e90acbeb3ae3d5b787c742d59",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "06-schritt-3",
+      "label": "Schritt 3: Honig-Mandel-Masse",
+      "text": "Butter, Zucker, Honig und Sahne im Topf bei mittlerer Hitze unter Rühren aufkochen. Zwei Minuten sanft köcheln. Mandelblättchen einrühren. Die Masse auf handwarme Temperatur abkühlen lassen. Nicht zu dunkel werden lassen. Heißen Karamell nie anfassen.",
+      "file": "bienen-06-schritt-3.mp3",
+      "recipe": "bienen",
+      "duration": 16.128,
+      "bytes": 113132,
+      "sha256": "b96de1a5b4bc68b6404f8b38ef3d207b0f7f8d73befd77dac3668e6a3269dd19",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "07-schritt-4",
+      "label": "Schritt 4: Backen und auskühlen",
+      "text": "Mandelmasse vorsichtig auf dem gegangenen Teig verteilen. Am Rand einen Zentimeter frei lassen. Bei hundertachtzig Grad Ober- und Unterhitze im vorgeheizten Ofen auf der unteren mittleren Schiene fünfundzwanzig bis dreißig Minuten goldbraun backen. Auf einem Gitter vollständig auskühlen lassen.",
+      "file": "bienen-07-schritt-4.mp3",
+      "recipe": "bienen",
+      "duration": 17.112,
+      "bytes": 120020,
+      "sha256": "6406304ecdfa0c4615e7fcada0931638ef0e4ba90c415fe4703066e11ee9ee6c",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "08-schritt-5",
+      "label": "Schritt 5: Vanillecreme kochen",
+      "text": "Für die Creme hundert Milliliter der Milch mit Eigelben, Zucker und Stärke glatt verrühren. Restliche Milch mit Vanille aufkochen. Etwas heiße Milch unter Rühren in die Stärkemischung geben. Dann zurück in den Topf gießen und unter ständigem Rühren nochmals aufkochen. Eine Minute sanft köcheln lassen.",
+      "file": "bienen-08-schritt-5.mp3",
+      "recipe": "bienen",
+      "duration": 18.096,
+      "bytes": 126908,
+      "sha256": "8309042f603ebc2ac8c30bb36cc47718faafb88dedf81aab86bfebfa6ac7b436",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "09-schritt-6",
+      "label": "Schritt 6: Creme kühlen und Sahne unterheben",
+      "text": "Die Creme in eine flache saubere Schüssel umfüllen. Direkt an der Oberfläche abdecken und zügig abkühlen. Kalt stellen. Kalte Sahne mit Sahnesteif steif schlagen. Die vollständig kalte Creme glatt rühren und die Sahne vorsichtig unterheben.",
+      "file": "bienen-09-schritt-6.mp3",
+      "recipe": "bienen",
+      "duration": 14.544,
+      "bytes": 102044,
+      "sha256": "dd15f727a535e470fd603582e5d51c15032e33fd798b29d113726e20fea13618",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "10-schritt-7",
+      "label": "Schritt 7: Kuchen füllen und kalt stellen",
+      "text": "Vollständig ausgekühlten Kuchen waagerecht teilen. Die knusprige Oberseite in zwölf Stücke vorschneiden. Den unteren Boden auf eine Tortenplatte setzen. Die Creme gleichmäßig verteilen. Deckelstücke auflegen. Mindestens zwei Stunden im Kühlschrank durchkühlen lassen und bis zum Servieren kalt aufbewahren.",
+      "file": "bienen-10-schritt-7.mp3",
+      "recipe": "bienen",
+      "duration": 18.6,
+      "bytes": 130436,
+      "sha256": "f1ab85dcd785fb4d27e17e90d7594531013be651b01de0e878425c1c711f222d",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "11-tipp",
+      "label": "Bäcker-Tipp und Sicherheit",
+      "text": "Bäcker-Tipp: Creme nicht auf warmen Kuchen geben. Vorportionierte Mandelkruste verhindert, dass die Füllung beim Anschneiden herausgedrückt wird. Kühl lagern und am nächsten Tag aufbrauchen. Enthält Weizen, Milch, Eier und Mandeln. Honig nicht an Kinder unter einem Jahr geben. Kinder benutzen Messer, Herd und Backofen nur mit einem Erwachsenen.",
+      "file": "bienen-11-tipp.mp3",
+      "recipe": "bienen",
+      "duration": 20.64,
+      "bytes": 144716,
+      "sha256": "887548bd8b0a2f90bebee587313d3943a451df18f945ca997ed15c0aa3a96d83",
       "codec": {
         "codec_name": "mp3",
         "sample_rate": "24000",
