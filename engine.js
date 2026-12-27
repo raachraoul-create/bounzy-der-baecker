@@ -309,7 +309,28 @@ function addCampaignMovement(w,n){
  const e=w.enemies.find(e=>e.kind==='swirl'&&!e.hopper&&!e.trayGuard&&e.right-e.left>=200);
  if(e)Object.assign(e,{roller:true,rollState:'patrol',rollClock:1.55,rollStart:e.x,rollTarget:e.x,rollNotice:false});
 }
+// Higher routes in later chapters now have a real bakery springboard.
+// A normal grounded jump on the cushion is stronger; no automatic launch
+// and no compulsory feather. Existing ingredient IDs and save schema remain stable.
+const SPRING_ROUTES={7:[1],8:[2],10:[1],11:[2],12:[1,2]};
+function addSpringRoutes(w,n){
+ const routes=SPRING_ROUTES[n];if(!routes)return;
+ for(const ri of routes){
+  const r=w.routes[ri],q=r?.[1],top=r?.[2],item=w.items.find(i=>i.route===ri&&i.tier===2);
+  if(!q||!top||!item||q.type!=='platform'||top.type!=='platform'||w.items.some(i=>i.route===ri&&i.tier===1))continue;
+  const width=n===7?128:n===8?118:108,rise=n===7?94:n===8?105:112;
+  Object.assign(q,{type:'spring',oneway:true,originalX:q.x,originalW:q.w,originalTopY:top.y,originalItemY:item.y,springNotice:false});
+  q.x+=(q.w-width)/2;q.w=width;top.y-=rise;item.y-=rise;
+  (w.springs||=[]).push(q);
+ }
+}
 function removeCampaignMovement(w){
+ for(const q of w.springs||[]){
+  const r=w.routes[q.route],top=r[2],item=w.items.find(i=>i.route===q.route&&i.tier===2);
+  q.x=q.originalX;q.w=q.originalW;q.type='platform';top.y=q.originalTopY;if(item)item.y=q.originalItemY;
+  for(const k of ['oneway','originalX','originalW','originalTopY','originalItemY','springNotice','springFlash','springReady'])delete q[k];
+ }
+ delete w.springs;
  for(const q of w.gliders||[]){q.x=q.baseX;q.type='platform';delete q.oneway;delete q.baseX;delete q.travel;delete q.period;delete q.gliderNotice;}
  delete w.gliders;
  for(const e of w.enemies){delete e.roller;delete e.rollState;delete e.rollClock;delete e.rollStart;delete e.rollTarget;delete e.rollNotice;}
@@ -344,7 +365,7 @@ function bossCap(b){return b.ultimate&&b.hp<=5||b.master&&b.hp<=3?1:2;}
 class Game {
  constructor(stage=0,score=0){this.stage=clamp(Number(stage)||0,0,LEVELS.length-1);this.score=Number(score)||0;this.completed=false;this.startLevel(this.stage)}
  startLevel(stage){
-  this.stage=stage;this.stageStartScore=this.score;this.world=buildLevel(stage);relocateBlockedCheckpoints(this.world);addTrayGuards(this.world,stage);addCampaignMovement(this.world,stage);
+  this.stage=stage;this.stageStartScore=this.score;this.world=buildLevel(stage);relocateBlockedCheckpoints(this.world);addTrayGuards(this.world,stage);addCampaignMovement(this.world,stage);addSpringRoutes(this.world,stage);
   this.player={x:105,y:GROUND-PLAYER.h,w:PLAYER.w,h:PLAYER.h,vx:0,vy:0,ground:true,coyote:.12,extraJump:false,facing:1,inv:0,hearts:3,checkpoint:105,powers:{feather:false,shield:false,star:false}};
   this.gathered={};this.tokenBonus=false;this.world.target.forEach(([k])=>this.gathered[k]=0);
   this.camera=0;this.cameraY=0;this.clock=0;this.mode='play';this.pulses=[];this.hazards=[];this.events=[];this.cool=0;this.prevJump=false;this.prevAct=false;this.jumpBuffer=0;this.lastCheckpoint=-1;this.checkpointSave=null;this.lastMessage='';this.gateTip=false;this.ferryHint=false;this.liftHint=false;this.beltHint=false;this.completed=false;
@@ -448,6 +469,12 @@ class Game {
    q.x=gliderPose(q,this.clock);if(aboard)p.x+=q.x-previous;
    if(!q.gliderNotice&&Math.abs(p.x+p.w/2-q.x-q.w/2)<190){q.gliderNotice=true;this.msg('Backblech-Schlitten: Spring auf das bewegte Backblech, fahr mit und spring zum nächsten Podest.');}
   }
+  const spring=p.ground&&(w.springs||[]).find(q=>Math.abs(p.y+p.h-q.y)<2&&p.x+p.w-5>q.x&&p.x+5<q.x+q.w);
+  for(const q of w.springs||[]){
+   q.springFlash=Math.max(0,(q.springFlash||0)-dt);
+   if(spring===q&&!q.springReady){q.springReady=true;this.msg('Sprungkissen bereit! Jetzt SPRUNG drücken und zur hohen Zutat lenken.');}else if(spring!==q)q.springReady=false;
+   if(!q.springNotice&&Math.abs(p.x+p.w/2-(q.x+q.w/2))<220&&Math.abs(p.y+p.h-q.y)<270){q.springNotice=true;this.msg('Sprungkissen: Auf dem goldenen Kissen landen, dann SPRUNG drücken. Es trägt dich viel höher!');}
+  }
   const groundedOnFloor=p.ground&&Math.abs(p.y+p.h-GROUND)<2;
   const belt=groundedOnFloor?w.conveyors.find(c=>p.x+p.w/2>=c.x&&p.x+p.w/2<=c.x+c.w):null;
   if(belt&&!this.beltHint){this.beltHint=true;this.msg('Förderband: Es zieht dich mit. Springen stoppt den Schub!');}
@@ -463,7 +490,7 @@ class Game {
   p.coyote=p.ground?.12:Math.max(0,p.coyote-dt);if(p.ground)p.extraJump=!!p.powers.feather;
   this.jumpBuffer=Math.max(0,this.jumpBuffer-dt);if(input.jump&&!this.prevJump)this.jumpBuffer=.13;
   if(this.jumpBuffer>0){
-   if(p.ground||p.coyote>0){p.vy=-780;p.ground=false;p.coyote=0;this.jumpBuffer=0;this.emit('jump')}
+   if(p.ground||p.coyote>0){p.vy=spring?-1040:-780;p.ground=false;p.coyote=0;this.jumpBuffer=0;if(spring){spring.springFlash=.6;this.emit('springLaunch',{x:p.x+p.w/2,y:spring.y,route:spring.route});}else this.emit('jump')}
    else if(p.extraJump){p.vy=-635;p.extraJump=false;this.jumpBuffer=0;this.emit('doubleJump',{x:p.x+p.w/2,y:p.y+p.h});}
   }
   this.prevJump=!!input.jump;
@@ -622,5 +649,5 @@ class Game {
  restart(){this.score=this.stageStartScore;this.startLevel(this.stage)}
  next(){if((this.mode==='clear'||this.mode==='recipe'&&this.completed)&&this.stage<LEVELS.length-1){this.startLevel(this.stage+1);return true}return false}
 }
-return {Game,LEVELS,NAMES,W,H,GROUND,SAVE,PLAYER,buildLevel,hit,isFinal,dronePose,migrateSave,hopperPose,ventPose,BOSS_LABELS,bossAttack,bossCap,liftPose,windPose,trayPose,addTrayGuards,removeTrayGuards,addCampaignMovement,removeCampaignMovement,gliderPose,stepRoller,visibleTileStart,gateBarrierX,relocateBlockedCheckpoints};
+return {Game,LEVELS,NAMES,W,H,GROUND,SAVE,PLAYER,buildLevel,hit,isFinal,dronePose,migrateSave,hopperPose,ventPose,BOSS_LABELS,bossAttack,bossCap,liftPose,windPose,trayPose,addTrayGuards,removeTrayGuards,addCampaignMovement,addSpringRoutes,removeCampaignMovement,gliderPose,stepRoller,visibleTileStart,gateBarrierX,relocateBlockedCheckpoints};
 });
