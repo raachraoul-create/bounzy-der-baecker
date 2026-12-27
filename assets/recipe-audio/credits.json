@@ -1,0 +1,139 @@
+{
+  "language": "de-DE",
+  "generated_original_narration": true,
+  "engine": "Piper TTS 1.9.2 (https://github.com/OHF-Voice/piper1-gpl)",
+  "voice": "de_DE-thorsten-high",
+  "model_sha256": "9df1c43c61149ef9b39e618e2b861fbe41e1fcea9390b2dac62e8761573ea4f1",
+  "voice_model_card": "https://huggingface.co/rhasspy/piper-voices/blob/main/de/de_DE/thorsten/high/MODEL_CARD",
+  "voice_repository": "https://huggingface.co/rhasspy/piper-voices",
+  "voice_dataset_license": "CC0, see model card",
+  "note": "Own recipe wording for the existing Bounzy buttercroissants card; generated speech only, no music, no voice cloning or remote playback; Piper engine and model are not distributed with the game.",
+  "clips": [
+    {
+      "id": "01-zutaten-teig",
+      "label": "Zutaten: Teig",
+      "text": "Buttercroissants, für zwölf Stück. Zuerst die Zutaten für den Teig. Fünfhundert Gramm Weizenmehl, Type fünfhundertfünfzig. Zweihundertfünfzig Milliliter kalte Vollmilch. Zehn Gramm Frischhefe oder vier Gramm Trockenhefe. Sechzig Gramm Zucker. Zehn Gramm Salz. Vierzig Gramm weiche Butter.",
+      "file": "croissant-01-zutaten-teig.mp3",
+      "duration": 17.808,
+      "bytes": 124892,
+      "sha256": "3999136067ca49e37d675d6cc5c71c0f0f952176e26f0e3df2514c8a142c1247",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "02-zutaten-butter",
+      "label": "Zutaten: Butter und Bestreichen",
+      "text": "Für die Butterschichten brauchst du zweihundertfünfzig Gramm kalte Butter. Zum Bestreichen ein Ei und einen Esslöffel Milch. Stelle dir Backpapier und ein Nudelholz bereit. Wenn Kinder mitbacken, hilft ein Erwachsener.",
+      "file": "croissant-02-zutaten-butter.mp3",
+      "duration": 11.928,
+      "bytes": 83732,
+      "sha256": "0ce3f5ec68848bd252a4f4a88821495a40c104681bc2667fa2cca9657e795f93",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "03-schritt-1",
+      "label": "Schritt 1: Teig kneten",
+      "text": "Schritt eins. Knete Mehl, Milch, Hefe, Zucker, Salz und die vierzig Gramm weiche Butter zu einem glatten Teig. Drücke den Teig flach, decke ihn ab und stelle ihn eine Stunde in den Kühlschrank.",
+      "file": "croissant-03-schritt-1.mp3",
+      "duration": 11.184,
+      "bytes": 78524,
+      "sha256": "b1360e06652bc7a6cd89c2e8f901434598286fe5ac26bb8155bae58194b26418",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "04-schritt-2",
+      "label": "Schritt 2: Butterplatte",
+      "text": "Schritt zwei. Forme die zweihundertfünfzig Gramm kalte Butter zwischen Backpapier zu einem Quadrat von ungefähr zwanzig mal zwanzig Zentimetern. Halte die Butter kalt, aber biegsam.",
+      "file": "croissant-04-schritt-2.mp3",
+      "duration": 10.248,
+      "bytes": 71972,
+      "sha256": "827a8c198f130cc41053c9df1ac43b1f3ae551afe6d0c25518218ce90b4b81bb",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "05-schritt-3",
+      "label": "Schritt 3: Butterschichten",
+      "text": "Schritt drei. Rolle den Teig aus und schließe die Butter vollständig darin ein. Rolle alles auf ungefähr zwanzig mal sechzig Zentimeter aus. Falte den Teig in drei gleiche Teile übereinander. Mache diese einfache Tour insgesamt dreimal. Kühle den Teig zwischen den Touren jeweils dreißig bis fünfundvierzig Minuten.",
+      "file": "croissant-05-schritt-3.mp3",
+      "duration": 18.456,
+      "bytes": 129428,
+      "sha256": "228da2ed1e8a013bdb2431790cfcf72fc1d8a4ee7b22881e2048d40c5c3c49ac",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "06-schritt-4",
+      "label": "Schritt 4: Croissants formen",
+      "text": "Schritt vier. Rolle den Teig ungefähr vier Millimeter dick aus. Schneide zwölf Dreiecke. Rolle jedes Dreieck von der breiten Seite zur Spitze auf.",
+      "file": "croissant-06-schritt-4.mp3",
+      "duration": 8.232,
+      "bytes": 57860,
+      "sha256": "f6a8876bf5d32151a3cd380636d101f1ab2250a31ab68faa4ac86fc6dda50e60",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "07-schritt-5",
+      "label": "Schritt 5: Aufgehen und bestreichen",
+      "text": "Schritt fünf. Lass die Croissants abgedeckt zwei bis drei Stunden bei ungefähr dreiundzwanzig bis vierundzwanzig Grad aufgehen, bis sie sichtbar luftig sind. Verquirle das Ei mit dem Esslöffel Milch und bestreiche die Croissants vorsichtig.",
+      "file": "croissant-07-schritt-5.mp3",
+      "duration": 13.728,
+      "bytes": 96332,
+      "sha256": "0611f5232a732fd3d1ff05e5f6d438c387b0493ead8c5958ca51cb8862c983ce",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "08-schritt-6",
+      "label": "Schritt 6: Backen",
+      "text": "Schritt sechs. Heize den Ofen auf zweihundert Grad Ober- und Unterhitze vor. Backe die Croissants sechzehn bis zwanzig Minuten, bis sie goldbraun sind. Ein Erwachsener bedient den heißen Ofen.",
+      "file": "croissant-08-schritt-6.mp3",
+      "duration": 11.136,
+      "bytes": 78188,
+      "sha256": "58bb8875d4c52a1b9e6b71f36fc5dcdaf565d678097f82e0d8ec984dc897a7f7",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "09-tipp",
+      "label": "Bäckertipp",
+      "text": "Mein Bäckertipp: Butter und Teig sollen ähnlich fest sein. Immer wieder kühlen. So bleiben die feinen Butterschichten erhalten. Das ist ein Hausrezept zum Nachbacken. Viel Spaß und lass dir die Croissants schmecken!",
+      "file": "croissant-09-tipp.mp3",
+      "duration": 11.736,
+      "bytes": 82388,
+      "sha256": "435f6da7acdb99bddb41dfc04df15d58cce6491cda63cc009e1d69cf5fd84bd6",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    }
+  ]
+}
