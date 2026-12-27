@@ -32,8 +32,12 @@ const LEVELS=[
  {name:'Mandelbrétzel – Plunderwerkstatt',area:'MANDELBRÉTZEL · PLUNDERWERKSTATT',target:[['egg',5],['butter',9],['sugar',5],['salt',2],['flour',5]],length:9300,gaps:[[1390,1580],[2520,2710],[3720,3910],[4900,5100],[5990,6190],[6830,7030],[7580,7780],[8310,8510]],theme:'bretzel-dough',chapter:7},
  {name:'Mandelbrétzel – Glasurterrasse',area:'MANDELBRÉTZEL · GLASURTERRASSE',target:[['almond',10],['sugar',8],['egg',5],['milk',6]],length:10100,gaps:[[1390,1580],[2520,2710],[3720,3910],[4900,5100],[5990,6190],[6830,7030],[7580,7780],[8310,8510],[9210,9410]],theme:'bretzel-glaze',chapter:7},
  {name:'Der goldene Bretzel-Wächter',area:'MANDELBRÉTZEL · GOLDENES FINALE',target:[],length:3600,gaps:[],theme:'bretzel-arena',boss:18,recipe:'bretzel',chapter:7},
+ {name:'Macarons – Mandelmühle',area:'MACARONS · MANDELMÜHLE',target:[['almond', 11], ['sugar', 8], ['eggwhite', 9]],length:9300,gaps:[[1390, 1580], [2520, 2710], [3720, 3910], [4900, 5100], [5990, 6190], [6830, 7030], [7580, 7780], [8310, 8510]],theme:'macaron-mill',chapter:8},
+ {name:'Macarons – Meringue-Atelier',area:'MACARONS · MERINGUE-ATELIER',target:[['eggwhite', 12], ['sugar', 11], ['almond', 10]],length:10100,gaps:[[1390, 1580], [2520, 2710], [3720, 3910], [4900, 5100], [5990, 6190], [6830, 7030], [7580, 7780], [8310, 8510], [9210, 9410]],theme:'macaron-meringue',chapter:8},
+ {name:'Macarons – Trockenkammer',area:'MACARONS · TROCKENKAMMER',target:[['cream', 10], ['chocolate', 10], ['almond', 8], ['sugar', 9]],length:11100,gaps:[[1390, 1580], [2520, 2710], [3720, 3910], [4900, 5100], [5990, 6190], [6830, 7030], [7580, 7780], [8310, 8510], [9210, 9410], [10120, 10320]],theme:'macaron-drying',chapter:8},
+ {name:'Der Macaron-Meisterwächter',area:'MACARONS · MEISTERFINALE',target:[],length:3600,gaps:[],theme:'macaron-arena',boss:20,recipe:'macaron',chapter:8},
 ];
-const NAMES={twistLeft:'Links formen',twistCross:'Kreuzen',twistRight:'Rechts wenden',almond:'Mandeln',bretzel:'Luxemburger Mandelbrétzel',cinnamon:'Zimt',cinnamonroll:'Zimtschnecken',plum:'Zwetschgen',tart:'Quetschentaart',milk:'Milch',egg:'Eier',butter:'Butter',flour:'Mehl',sugar:'Zucker',yeast:'Hefe',salt:'Salz',chocolate:'Schokolade',water:'Wasser',starch:'Speisestärke',vanilla:'Vanille',cream:'Sahne',station:'Backstation',heart:'Herz',feather:'Doppelsprung',shield:'Schutzschild',star:'Sternmehl'};
+const NAMES={eggwhite:'Eiweiß',macaron:'Macarons',twistLeft:'Links formen',twistCross:'Kreuzen',twistRight:'Rechts wenden',almond:'Mandeln',bretzel:'Luxemburger Mandelbrétzel',cinnamon:'Zimt',cinnamonroll:'Zimtschnecken',plum:'Zwetschgen',tart:'Quetschentaart',milk:'Milch',egg:'Eier',butter:'Butter',flour:'Mehl',sugar:'Zucker',yeast:'Hefe',salt:'Salz',chocolate:'Schokolade',water:'Wasser',starch:'Speisestärke',vanilla:'Vanille',cream:'Sahne',station:'Backstation',heart:'Herz',feather:'Doppelsprung',shield:'Schutzschild',star:'Sternmehl'};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // Index of the first potentially visible tile. Keep all partly visible edges.
 const visibleTileStart=(origin,size,step,viewMin=0)=>Math.max(0,Math.ceil((viewMin-origin-size)/step));
@@ -46,11 +50,14 @@ const isFinal=n=>!!LEVELS[n]?.boss;
 const gateBarrierX=w=>w.gate-(w.expansion?5:65);
 // Legacy complete means the first recipe was earned; continue at the next chapter.
 function migrateSave(s){
- if(!s||![1,2,3,4,5,6,7,8,9,10,11].includes(s.version)||!Number.isInteger(s.stage)||s.stage<0||s.stage>=LEVELS.length)return null;
+ if(!s||![1,2,3,4,5,6,7,8,9,10,11,12].includes(s.version)||!Number.isInteger(s.stage)||s.stage<0||s.stage>=LEVELS.length)return null;
  // A previously completed Éclair finale is an earned entitlement, not a reset.
  if(s.version===8&&s.complete&&s.stage===17)return {...s,version:9,stage:18,complete:false,mid:null,croissant:true,brioche:true,chocolate:true,eclair:true,tart:false};
  if(s.version===9&&s.complete&&s.stage===21)return {...s,version:10,stage:22,complete:false,mid:null,croissant:true,brioche:true,chocolate:true,eclair:true,tart:true,cinnamonroll:false};
  if(s.version===10&&s.complete&&s.stage===25)return {...s,version:11,stage:26,complete:false,mid:null,croissant:true,brioche:true,chocolate:true,eclair:true,tart:true,cinnamonroll:true,bretzel:false};
+ if(s.version===11&&s.complete&&s.stage===29)return {...s,version:12,stage:30,complete:false,mid:null,croissant:true,brioche:true,chocolate:true,eclair:true,tart:true,cinnamonroll:true,bretzel:true,macaron:false};
+ if(s.version===12&&s.stage>=30)return {...s,version:12,croissant:true,brioche:true,chocolate:true,eclair:true,tart:true,cinnamonroll:true,bretzel:true,macaron:!!s.macaron||!!(s.complete&&s.stage===33),complete:!!(s.complete&&s.stage===33)};
+ if(s.stage>=30)return null;
  if(s.version===11&&s.stage>=26)return {...s,version:11,croissant:true,brioche:true,chocolate:true,eclair:true,tart:true,cinnamonroll:true,bretzel:!!s.bretzel||!!(s.complete&&s.stage===29),complete:!!(s.complete&&s.stage===29)};
  if(s.stage>=26)return null;
  if(s.version===10&&s.stage>=22)return {...s,version:10,croissant:true,brioche:true,chocolate:true,eclair:true,tart:true,cinnamonroll:!!s.cinnamonroll||!!(s.complete&&s.stage===25),complete:!!(s.complete&&s.stage===25)};
@@ -191,13 +198,13 @@ function buildLevel(n){
   const q=ranges.find(([l,r])=>r-l>=100);if(!q){enemies.splice(i,1);continue;}
   e.left=clamp(e.x-105,q[0],q[1]-100);e.right=Math.min(q[1],e.left+230);e.x=clamp(e.x,e.left,e.right);
  }
- const boss=isFinal(n)?{x:1990,y:GROUND-154,w:174,h:154,hp:d.boss,max:d.boss,clock:0,phase:'closed',phaseClock:0,open:false,stun:0,active:false,done:false,round:0,attackKind:'roll',warningX:0,openHits:0,openCap:2,master:n>=9,...(n===29?{ultimate:true,bretzel:true}:n===25?{ultimate:true,cinnamon:true}:n===13?{ultimate:true}:n===17?{ultimate:true,eclair:true,warningX2:0}:n===21?{ultimate:true,tart:true,warningX2:0}:{})}:null;
+ const boss=isFinal(n)?{x:1990,y:GROUND-154,w:174,h:154,hp:d.boss,max:d.boss,clock:0,phase:'closed',phaseClock:0,open:false,stun:0,active:false,done:false,round:0,attackKind:'roll',warningX:0,openHits:0,openCap:2,master:n>=9,...(n===33?{ultimate:true,macaron:true}:n===29?{ultimate:true,bretzel:true}:n===25?{ultimate:true,cinnamon:true}:n===13?{ultimate:true}:n===17?{ultimate:true,eclair:true,warningX2:0}:n===21?{ultimate:true,tart:true,warningX2:0}:{})}:null;
  return expandWorld({...d,floor,platforms,routes,items,powerups,enemies,drones,tokens,ferries,checkpoints,boss,vents:[],lifts:[],conveyors:[],gate:d.length-100,final:isFinal(n)},n);
 }
 
 // Every pre-existing item, route, checkpoint and pickup retains its position and ID.
 // Expanded sections begin strictly after the former finish, even for mid-level saves.
-const EXTRA_SECTIONS=[0,2,2,3,3,0,3,4,4,0,5,5,6,0,4,5,6,0,4,5,6,0,5,6,7,0,6,7,8,0];
+const EXTRA_SECTIONS=[0,2,2,3,3,0,3,4,4,0,5,5,6,0,4,5,6,0,4,5,6,0,5,6,7,0,6,7,8,0,8,9,10,0];
 function expandWorld(w,n){
  const sections=EXTRA_SECTIONS[n]||0;if(!sections)return w;
  const initialLength=w.length,keys=w.target.map(v=>v[0]),counts=new Map(w.target);w.target=w.target.map(a=>[...a]);let end=initialLength;
@@ -343,7 +350,7 @@ function addCampaignMovement(w,n){
 // Higher routes in later chapters now have a real bakery springboard.
 // A normal grounded jump on the cushion is stronger; no automatic launch
 // and no compulsory feather. Existing ingredient IDs and save schema remain stable.
-const SPRING_ROUTES={7:[1],8:[2],10:[1],11:[2],12:[1,2],14:[1],15:[1,2],16:[1,2],22:[1],23:[1,2],24:[1,2],26:[1,2],27:[1,2],28:[1,2]};
+const SPRING_ROUTES={7:[1],8:[2],10:[1],11:[2],12:[1,2],14:[1],15:[1,2],16:[1,2],22:[1],23:[1,2],24:[1,2],26:[1,2],27:[1,2],28:[1,2],30:[1,2],31:[1,2],32:[1,2]};
 function addSpringRoutes(w,n){
  const routes=SPRING_ROUTES[n];if(!routes)return;
  for(const ri of routes){
@@ -556,6 +563,10 @@ function sortDefinition(bank,title,bins,queue,limit=0){return {bank,title,art:'s
 // Éclair chapter: actual in-world preparation tasks, not another menu.
 // Earlier fourteen worlds contain none of these objects or save fields.
 const PREP_STAGES={
+ 30:[sortDefinition(2,'Mandeln, Puderzucker und Eiweiß bereitstellen',['almond','sugar','eggwhite'],[0,2,1,0,1,2,0,2],25),{bank:6,title:'Mandeln und Puderzucker fein sieben',art:'station-mix',type:'rhythm',period:1.55,lo:.40,hi:.73,hits:5},portionDefinition(10,'Mandelmasse gleichmäßig abwiegen',1.45,[[.27,.45],[.48,.65],[.72,.89],[.40,.56]]),{bank:-1,title:'Trockene Mischung bereitstellen',art:'station-mix',type:'rhythm',period:1.45,lo:.40,hi:.72,hits:5}],
+ 31:[sortDefinition(2,'Eiweiß, Zucker und Mandeln sortieren',['eggwhite','sugar','almond'],[0,1,0,2,1,0,2,0,1],29),{bank:6,title:'Glänzenden Eischnee aufschlagen',art:'station-mix',type:'rhythm',period:1.45,lo:.42,hi:.75,hits:6},portionDefinition(10,'Macaronage – Masse falten',1.40,[[.25,.44],[.49,.66],[.71,.89],[.37,.54],[.60,.77]]),portionDefinition(-1,'Gleichmäßige Macaron-Schalen spritzen',1.35,[[.29,.45],[.46,.63],[.68,.85],[.38,.55],[.55,.72]])],
+ 32:[{bank:2,title:'Schalen antrocknen lassen',art:'station-finish',type:'drying',restDuration:3.5,period:1,hits:1,lo:1,hi:1},portionDefinition(6,'Ganache aus Sahne und Schokolade',1.38,[[.29,.46],[.50,.66],[.74,.90],[.42,.58]]),{bank:11,title:'Schalen vor dem Ofen trocknen',art:'station-finish',type:'drying',restDuration:5.0,period:1,hits:1,lo:1,hi:1},{bank:-1,title:'Macaron-Schalen abkühlen lassen',art:'station-finish',type:'drying',restDuration:6.5,period:1,hits:1,lo:1,hi:1}],
+
  14:[{bank:0,title:'Wasser bereitstellen',art:'station-kettle',type:'heat',period:1.55,lo:.57,hi:.90,hits:1},
      {bank:-1,title:'Brandteig-Grundlage',art:'station-kettle',type:'heat',period:1.45,lo:.60,hi:.87,hits:1}],
  15:[{bank:0,title:'Mehl sieben',art:'station-mix',type:'rhythm',period:1.75,lo:.37,hi:.72,hits:2},
@@ -594,6 +605,7 @@ function addPrepStations(w,n){
  });
 }
 function stationPosition(s,t){
+ if(s.type==='drying')return {value:clamp((s.restElapsed||0)/s.restDuration,0,1),beat:0,inside:(s.restElapsed||0)>=s.restDuration};
  if(holdStation(s))return {value:clamp(s.heat,0,1.08),beat:0,inside:s.heat>=s.lo&&s.heat<=s.hi};
  if(s.type==='sort')return {value:s.limit&&s.deadline!==null?clamp((s.deadline-t)/s.limit,0,1):1,beat:s.progress,inside:true};
  const cycles=s.timingStart===null?0:Math.max(0,(t-s.timingStart)/s.period),beat=Math.floor(cycles),value=cycles-beat;
@@ -616,13 +628,16 @@ function updateStations(g,input,edge,release,dt){
   if(s.type==='sort'&&s.deadline!==null&&g.clock>s.deadline){s.progress=0;s.deadline=null;g.emit('stationMiss',{id:s.id,title:s.title,reason:s.shape?'Zeitfenster vorbei. Formtour neu starten – Zutaten bleiben erhalten.':'Zeitfenster vorbei. Kistenfolge neu starten – Zutaten bleiben erhalten.'});}
   s.near=near;s.available=stationRequirements(w,s);
   if(!near){
+   if(s.type==='drying')s.restElapsed=0;
    if(s.heating){s.heating=false;s.heat=0;}
    if(s.type==='rhythm'){s.timingStart=null;s.lastBeat=-1;}
    s.noticed=false;continue;
   }
   if(!s.available){if(edge){let missing=s.required.filter(id=>!stationItem(w,id)?.taken).length;g.msg(s.title+': Es fehlen '+missing+' Zutaten auf diesem Weg.');}continue;}
-  if(!s.noticed){s.noticed=true;g.msg(s.type==='sort'?s.title+(s.shape?': Zur markierten Formstation gehen, stehen bleiben, ANGRIFF kurz tippen.':': Zur passenden Kiste gehen, stehen bleiben, ANGRIFF kurz tippen.'):s.type==='portion'?s.title+': Jede Portion: ANGRIFF halten und bei Grün loslassen. Die grüne Zone wechselt.':s.type==='rollDough'?s.title+': ANGRIFF halten und im grünen Bereich LOSLASSEN.':s.type==='heat'?s.title+': ANGRIFF halten und im grünen Bereich LOSLASSEN.':s.title+': ANGRIFF im grünen Bereich kurz TIPPEN ('+s.hits+' Treffer).');}
-  if(s.type==='sort'){
+  if(!s.noticed){s.noticed=true;g.msg(s.type==='sort'?s.title+(s.shape?': Zur markierten Formstation gehen, stehen bleiben, ANGRIFF kurz tippen.':': Zur passenden Kiste gehen, stehen bleiben, ANGRIFF kurz tippen.'):s.type==='drying'?s.title+': Stillstehen, ANGRIFF loslassen und auf Grün warten. Dann kurz tippen.':s.type==='portion'?s.title+': Jede Portion: ANGRIFF halten und bei Grün loslassen. Die grüne Zone wechselt.':s.type==='rollDough'?s.title+': ANGRIFF halten und im grünen Bereich LOSLASSEN.':s.type==='heat'?s.title+': ANGRIFF halten und im grünen Bereich LOSLASSEN.':s.title+': ANGRIFF im grünen Bereich kurz TIPPEN ('+s.hits+' Treffer).');}
+  if(s.type==='drying'){
+   s.restElapsed=s.restElapsed||0;if(input.act){if(edge){if(s.restElapsed>=s.restDuration)stationDone(g,s);else{ s.restElapsed=0;g.emit('stationMiss',{id:s.id,title:s.title,reason:'Noch nicht trocken. Loslassen, still stehen, Grün abwarten.'});}}}else if(Math.abs(p.vx)<12){s.restElapsed=Math.min(s.restDuration,s.restElapsed+dt);}else s.restElapsed=0;
+  }else if(s.type==='sort'){
    if(edge){const selected=sortSelected(s,p),want=s.queue[s.progress];if(selected===want){if(s.progress===0&&s.limit)s.deadline=g.clock+s.limit;s.progress++;g.emit('stationBeat',{id:s.id,title:s.title,progress:s.progress,total:s.hits,sorted:true,key:s.bins[want]});if(s.progress>=s.hits)stationDone(g,s);}else g.emit('stationMiss',{id:s.id,title:s.title,reason:(s.shape?'Zur Formmarke ':'Zur Kiste ')+NAMES[s.bins[want]]+' gehen, kurz stoppen und ANGRIFF tippen.'});}
   }else if(holdStation(s)){
    if(edge){s.heating=true;s.heat=0;}
@@ -637,8 +652,8 @@ function updateStations(g,input,edge,release,dt){
 }
 function windPose(v,t){const c=((t+v.phase)%5.2+5.2)%5.2;return c>=1.15&&c<2.2?'warning':c>=2.2&&c<3.8?'gust':'calm';}
 function ventPose(v,t){const c=((t+v.phase)%4.5+4.5)%4.5;return c>=2.2&&c<3.2?'warning':c>=3.2&&c<3.92?'burst':'cool';}
-const BOSS_LABELS={braid:'BRETZELWIRBEL · BODEN, DANN SPRUNG',spiral:'ZIMTWIRBEL · ERST SPRUNG, DANN BODEN',roll:'TEIGROLLE · SPRINGEN',air:'FLUGGEBÄCK · AM BODEN BLEIBEN',steam:'DAMPF · AUS DER MARKIERUNG',double:'DOPPELROLLE · ZWEIMAL AUFPASSEN',steamPair:'DOPPELDAMPF · ZUR FREIEN SEITE',glaze:'GLASURWALZE · MEHL ODER SPRUNG',fruitDrop:'ZWETSCHGENREGEN · MARKIERUNG VERLASSEN'};
-function bossAttack(b){const seq=b.bretzel?['braid','steam','double','air','braid','roll']:b.cinnamon?['spiral','steam','double','spiral','air','roll']:b.tart?['fruitDrop','air','double','fruitDrop','steam','roll']:b.eclair?['steamPair','glaze','air','double','steamPair','glaze']:b.ultimate?['steam','double','air','roll','steam','double']:b.master?['roll','air','steam','double']:b.hp<=3?['roll','air','steam']:['roll','air','roll'];return seq[b.round%seq.length];}
+const BOSS_LABELS={macaronWave:'MACARON-WELLEN · BODEN, SPRUNG, BODEN',braid:'BRETZELWIRBEL · BODEN, DANN SPRUNG',spiral:'ZIMTWIRBEL · ERST SPRUNG, DANN BODEN',roll:'TEIGROLLE · SPRINGEN',air:'FLUGGEBÄCK · AM BODEN BLEIBEN',steam:'DAMPF · AUS DER MARKIERUNG',double:'DOPPELROLLE · ZWEIMAL AUFPASSEN',steamPair:'DOPPELDAMPF · ZUR FREIEN SEITE',glaze:'GLASURWALZE · MEHL ODER SPRUNG',fruitDrop:'ZWETSCHGENREGEN · MARKIERUNG VERLASSEN'};
+function bossAttack(b){const seq=b.macaron?['macaronWave','roll','steam','air','macaronWave','steam','roll']:b.bretzel?['braid','steam','double','air','braid','roll']:b.cinnamon?['spiral','steam','double','spiral','air','roll']:b.tart?['fruitDrop','air','double','fruitDrop','steam','roll']:b.eclair?['steamPair','glaze','air','double','steamPair','glaze']:b.ultimate?['steam','double','air','roll','steam','double']:b.master?['roll','air','steam','double']:b.hp<=3?['roll','air','steam']:['roll','air','roll'];return seq[b.round%seq.length];}
 function bossWarning(b,p){b.phase='warning';b.phaseClock=0;b.attackKind=bossAttack(b);b.warningX=clamp(Math.round((p.x+p.w/2-52)/20)*20,b.x-650,b.x-116);if(b.eclair&&b.attackKind==='steamPair'){b.warningX2=b.warningX+158<=b.x-116?b.warningX+158:b.warningX-158;}if(b.tart&&b.attackKind==='fruitDrop'){b.warningX2=b.warningX+170<=b.x-116?b.warningX+170:b.warningX-170;}b.open=false;}
 function bossCap(b){return b.ultimate&&b.hp<=5||b.master&&b.hp<=3?1:2;}
 // Front-end sampled input preserves actual short down/up pairs across rendering
@@ -716,7 +731,7 @@ function createWarningCue(){let world=null,seen=new Set(),last=-Infinity;return 
 // Selected late Konditorei routes now require authentic player-controlled lift
 // movement rather than passive waiting. The old deck, ID, support, ingredient,
 // checkpoint and one-time ride reward remain identical. Only six decks change.
-const PRESSURE_LIFTS={14:[{route:4,speed:115}],15:[{route:5,speed:115},{route:6,speed:105}],16:[{route:3,speed:115},{route:6,speed:100},{route:8,speed:95}],22:[{route:4,speed:112},{route:6,speed:104}],23:[{route:4,speed:104},{route:6,speed:98}],24:[{route:4,speed:98},{route:6,speed:92},{route:8,speed:87}],26:[{route:4,speed:102},{route:6,speed:96}],27:[{route:4,speed:98},{route:6,speed:90}],28:[{route:4,speed:95},{route:6,speed:88},{route:8,speed:84}]};
+const PRESSURE_LIFTS={14:[{route:4,speed:115}],15:[{route:5,speed:115},{route:6,speed:105}],16:[{route:3,speed:115},{route:6,speed:100},{route:8,speed:95}],22:[{route:4,speed:112},{route:6,speed:104}],23:[{route:4,speed:104},{route:6,speed:98}],24:[{route:4,speed:98},{route:6,speed:92},{route:8,speed:87}],26:[{route:4,speed:102},{route:6,speed:96}],27:[{route:4,speed:98},{route:6,speed:90}],28:[{route:4,speed:95},{route:6,speed:88},{route:8,speed:84}],30:[{route:4,speed:97},{route:6,speed:90}],31:[{route:4,speed:94},{route:6,speed:87}],32:[{route:4,speed:92},{route:6,speed:85},{route:8,speed:82}]};
 function addPressureLifts(w,n){
  const defs=PRESSURE_LIFTS[n];if(!defs)return;
  for(const d of defs){const l=w.lifts.find(q=>q.route===d.route);if(!l)continue;
@@ -1043,11 +1058,12 @@ class Game {
   if(b&&(b.active||p.x>b.x-650)&&!b.done){
    if(!b.active){b.active=true;bossWarning(b,p);this.msg('Finale: Warnung lesen, ausweichen und im goldenen Fenster mit Mehl angreifen!');this.emit('boss')}
    b.clock+=dt;b.phaseClock+=dt;b.stun=Math.max(0,b.stun-dt);const fast=b.hp<=3;
-   const span=b.phase==='warning'?(b.attackKind==='steamPair'?1.35:b.attackKind==='glaze'?1.48:b.attackKind==='fruitDrop'?1.5:b.attackKind==='spiral'?1.58:b.ultimate?1.06:b.master?1.12:1.28):b.phase==='attack'?(b.attackKind==='steamPair'?1.18:b.attackKind==='glaze'?(b.hp<=5?1.45:1.14):b.attackKind==='fruitDrop'?(b.hp<=6?1.6:1.26):b.attackKind==='braid'?1.62:b.attackKind==='spiral'?1.42:b.attackKind==='steam'?.82:b.attackKind==='double'?.92:.65):b.phase==='open'?(fast?1.42:1.72):.64;
+   const span=b.phase==='warning'?(b.attackKind==='macaronWave'?1.65:b.attackKind==='steamPair'?1.35:b.attackKind==='glaze'?1.48:b.attackKind==='fruitDrop'?1.5:b.attackKind==='spiral'?1.58:b.ultimate?1.06:b.master?1.12:1.28):b.phase==='attack'?(b.attackKind==='steamPair'?1.18:b.attackKind==='glaze'?(b.hp<=5?1.45:1.14):b.attackKind==='fruitDrop'?(b.hp<=6?1.6:1.26):b.attackKind==='macaronWave'?3.10:b.attackKind==='braid'?1.62:b.attackKind==='spiral'?1.42:b.attackKind==='steam'?.82:b.attackKind==='double'?.92:.65):b.phase==='open'?(fast?1.42:1.72):.64;
    if(b.phaseClock>=span){b.phaseClock=0;
     if(b.phase==='warning'){
      b.phase='attack';b.round++;const speed=b.ultimate?(fast?285:250):fast?265:b.master?235:205;
      if(b.attackKind==='steamPair'){this.hazards.push({kind:'steam',x:b.warningX,y:GROUND-154,w:104,h:154,age:0,life:.82});this.hazards.push({kind:'steam',x:b.warningX2,y:GROUND-154,w:104,h:154,age:-.32,life:.82});}
+     else if(b.attackKind==='macaronWave'){this.hazards.push({kind:'air',macaron:true,x:b.x-12,y:GROUND-172,vx:-speed,age:0,r:27});this.hazards.push({kind:'roll',macaron:true,x:b.x-12,y:GROUND-30,vx:-speed,age:-1.2,r:24});this.hazards.push({kind:'air',macaron:true,x:b.x-12,y:GROUND-172,vx:-speed,age:-2.7,r:27});}
      else if(b.attackKind==='braid'){this.hazards.push({kind:'air',bretzel:true,x:b.x-12,y:GROUND-172,vx:-speed,age:0,r:27});this.hazards.push({kind:'roll',bretzel:true,x:b.x-12,y:GROUND-30,vx:-speed,age:-1.12,r:24});}
      else if(b.attackKind==='spiral'){this.hazards.push({kind:'roll',cinnamon:true,x:b.x-12,y:GROUND-30,vx:-speed,age:0,r:23});this.hazards.push({kind:'air',cinnamon:true,x:b.x-12,y:GROUND-172,vx:-speed,age:-.95,r:27});}
      else if(b.attackKind==='fruitDrop'){this.hazards.push({kind:'fruitDrop',x:b.warningX+52,y:GROUND-440,vx:0,vy:430,age:0,r:31,life:1.28});if(b.hp<=6)this.hazards.push({kind:'fruitDrop',x:b.warningX2+52,y:GROUND-440,vx:0,vy:430,age:-.32,r:31,life:1.28});}
