@@ -7,7 +7,7 @@
   "voice_model_card": "https://huggingface.co/rhasspy/piper-voices/blob/main/de/de_DE/thorsten/high/MODEL_CARD",
   "voice_repository": "https://huggingface.co/rhasspy/piper-voices",
   "voice_dataset_license": "CC0, see model card",
-  "note": "Own recipe wording for the eleven existing Bounzy baking recipe cards; generated speech only, no music, no voice cloning or remote playback; Piper engine and model are not distributed with the game.",
+  "note": "Own recipe wording for the twelve existing Bounzy baking recipe cards; generated speech only, no music, no voice cloning or remote playback; Piper engine and model are not distributed with the game.",
   "clips": [
     {
       "id": "01-zutaten-teig",
@@ -1715,6 +1715,187 @@
       "duration": 19.8,
       "bytes": 138836,
       "sha256": "e2d9bd477ec9bea250ad3598ab9938f8ffd6a0029cfa4c9c056be7b7224b15aa",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "01-zutaten",
+      "label": "Zutaten: Brandteig",
+      "text": "Craquelin-Éclairs mit Vanillecreme und Schokolade. Das Rezept ergibt etwa zehn Stück. Für den Brandteig: einhundert Milliliter Wasser, einhundert Milliliter Vollmilch, achtzig Gramm Butter, zwei Gramm Salz, fünf Gramm Zucker. Einhundertzwanzig Gramm Weizenmehl, Type fünfhundertfünfzig. Drei große Eier, ungefähr einhundertfünfzig bis einhundertachtzig Gramm ohne Schale. Nur nach Bedarf verwenden.",
+      "file": "craquelin-01-zutaten.mp3",
+      "recipe": "craquelin",
+      "duration": 25.896,
+      "bytes": 181508,
+      "sha256": "6629ae3798cfea1d46d838f7e8ce07348a5eef13909681634b18fae3cdbc0ca9",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "02-zutaten",
+      "label": "Zutaten: Knusperdecke",
+      "text": "Für die Knusperdecke benötigen wir fünfundvierzig Gramm weiche Butter, fünfzig Gramm braunen Zucker und fünfundfünfzig Gramm Weizenmehl.",
+      "file": "craquelin-02-zutaten.mp3",
+      "recipe": "craquelin",
+      "duration": 7.656,
+      "bytes": 53828,
+      "sha256": "16393cafda0529b600affec2d18d6cb76691f6d85585c5b342ddeb18f5a6eee0",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "03-zutaten",
+      "label": "Zutaten: Creme und Schokolade",
+      "text": "Für die Vanillecreme: vierhundert Milliliter Vollmilch. Drei Eigelb. Fünfundsechzig Gramm Zucker. Zweiunddreißig Gramm Maisstärke. Mark einer Vanilleschote. Für die Glasur brauchst du einhundert Gramm fein gehackte Zartbitterschokolade und sechzig Gramm Sahne.",
+      "file": "craquelin-03-zutaten.mp3",
+      "recipe": "craquelin",
+      "duration": 16.464,
+      "bytes": 115484,
+      "sha256": "eb264bfd86106dcfeabc4377a4cb863f550a20260fe9d388fb2f38246a692074",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "04-schritt-1",
+      "label": "Schritt 1: Craquelin vorbereiten",
+      "text": "Schritt eins. Mische die weiche Butter mit braunem Zucker und Mehl zu einer gleichmäßigen Masse. Rolle sie zwischen Backpapier dünn aus, ungefähr zwei Millimeter. Schneide zehn Streifen ungefähr zehn mal zwei Zentimeter breit. Stelle sie auf einem Brett mindestens dreißig Minuten kalt, bis sie sich gut abheben lassen.",
+      "file": "craquelin-04-schritt-1.mp3",
+      "recipe": "craquelin",
+      "duration": 18.336,
+      "bytes": 128588,
+      "sha256": "0fae0d02455a0d498e0e1668ab1ecfc0eb16e2b0b0ab8d187e2192df663066f3",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "05-schritt-2",
+      "label": "Schritt 2: Flüssigkeit aufkochen",
+      "text": "Schritt zwei. Wasser, Milch, Butter, Salz und Zucker in einem Topf vollständig zum Kochen bringen. Nimm den Topf kurz von der Hitze. Gib das gesamte Mehl auf einmal hinein und rühre kräftig, bis keine trockenen Stellen übrig sind.",
+      "file": "craquelin-05-schritt-2.mp3",
+      "recipe": "craquelin",
+      "duration": 14.616,
+      "bytes": 102548,
+      "sha256": "e6eedb9902217f0d34cdd4d02793af913b2d84cafbd53f69144d4a6ccba573b7",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "06-schritt-3",
+      "label": "Schritt 3: Brandteig abbrennen",
+      "text": "Schritt drei. Stelle den Topf zurück auf mittlere Hitze. Rühre und drücke die Masse ungefähr ein bis zwei Minuten kräftig durch. Sobald sie zu einem glatten Ball zusammenkommt und sich am Topfboden ein dünner Film bildet, nimm den Topf vom Herd. Gib den Teig in eine Schüssel und lasse ihn fünf bis zehn Minuten abkühlen.",
+      "file": "craquelin-06-schritt-3.mp3",
+      "recipe": "craquelin",
+      "duration": 19.152,
+      "bytes": 134300,
+      "sha256": "ca3433a8040934df07df8bdbd74c834482764126f9db55414ba3cb9275359463",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "07-schritt-4",
+      "label": "Schritt 4: Eier portionsweise",
+      "text": "Schritt vier. Verquirle die Eier. Gib zuerst eine kleine Portion in den warmen, aber nicht mehr heißen Teig. Arbeite sie vollständig ein. Wiederhole das portionsweise. Gib nur so viel Ei zu, bis die Masse glatt glänzt und in einem dicken V vom Löffel hängt. Je nach Feuchtigkeit werden nicht alle Eier gebraucht.",
+      "file": "craquelin-07-schritt-4.mp3",
+      "recipe": "craquelin",
+      "duration": 19.44,
+      "bytes": 136316,
+      "sha256": "c358756172e50bbdc67c689db5f7f8f8273842692bbbb8b46d4c3ef862690c8c",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "08-schritt-5",
+      "label": "Schritt 5: Spritzen und belegen",
+      "text": "Schritt fünf. Fülle den Brandteig in einen Spritzbeutel mit einer großen Sterntülle. Spritze zehn gleichmäßige Stangen von ungefähr zehn bis zwölf Zentimetern Länge auf Backpapier, mit genügend Abstand. Lege je einen kalten Craquelinstreifen oben auf, ohne zu drücken.",
+      "file": "craquelin-08-schritt-5.mp3",
+      "recipe": "craquelin",
+      "duration": 16.392,
+      "bytes": 114980,
+      "sha256": "b5bf47b8e928a0b0bbe49679036823bef4c6e8b60b49822bd30351b2b84d9d04",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "09-schritt-6",
+      "label": "Schritt 6: Backen bei geschlossener Tür",
+      "text": "Schritt sechs. Heize den Backofen auf einhundertneunzig Grad Ober- und Unterhitze vor. Backe fünfzehn Minuten. Stelle den Ofen dann auf einhundertsiebzig Grad. Backe weitere zwanzig bis fünfundzwanzig Minuten, bis die Éclairs goldbraun und stabil sind. Öffne den Ofen in den ersten dreißig Minuten nicht. Lasse die Gebäckhüllen vollständig auf einem Gitter auskühlen.",
+      "file": "craquelin-09-schritt-6.mp3",
+      "recipe": "craquelin",
+      "previous_sha256": "259cac6de8bd4b7ba866ca9f83e2888443120c7b68528e4ca6400a1e61b61ba0",
+      "duration": 22.728,
+      "bytes": 159332,
+      "sha256": "4cdf1cf3f9f6edea08d1489ee46ca476bd5684a8e094499da0a3b64cdd94a711",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "10-schritt-7",
+      "label": "Schritt 7: Vanillecreme kochen",
+      "text": "Schritt sieben. Erhitze Milch und Vanille. Rühre Eigelb, Zucker und Stärke in einer Schüssel glatt. Gib unter Rühren nach und nach etwas heiße Milch hinzu. Alles zurück in den Topf geben. Unter ständigem Rühren aufkochen und ungefähr eine Minute sanft kochen. In eine flache Schale füllen, direkt abdecken, rasch abkühlen und kalt stellen.",
+      "file": "craquelin-10-schritt-7.mp3",
+      "recipe": "craquelin",
+      "duration": 20.616,
+      "bytes": 144548,
+      "sha256": "bc0f2da066a830b5b878050fee06c865f4fd8936ea181ab797952faeac65ecde",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "11-schritt-8",
+      "label": "Schritt 8: Füllen und Schoko glasieren",
+      "text": "Schritt acht. Rühre die vollständig kalte Vanillecreme glatt und fülle sie mit einer Spritztülle durch kleine Öffnungen in die ausgekühlten Éclairs. Erhitze die Sahne, gieße sie über die fein gehackte Schokolade, kurz warten und glatt rühren. Die Oberseite dünn mit Schokolade überziehen und fest werden lassen.",
+      "file": "craquelin-11-schritt-8.mp3",
+      "recipe": "craquelin",
+      "duration": 18.192,
+      "bytes": 127580,
+      "sha256": "85fde2dea80cf44fb239f5c8a55936f095410197ab68f694cc2a878dc736c8e5",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "12-tipp",
+      "label": "Konditor-Tipp",
+      "text": "Konditortipp. Den Brandteig wirklich abbrennen und die Eier nicht auf einmal zugeben. Gefüllte Éclairs abgedeckt im Kühlschrank aufbewahren und am selben Tag genießen. Enthält Weizen, Ei und Milch. Schokolade kann weitere Allergene enthalten. Kinder benutzen Herd, Ofen und heiße Schokolade nur mit einem Erwachsenen.",
+      "file": "craquelin-12-tipp.mp3",
+      "recipe": "craquelin",
+      "duration": 20.304,
+      "bytes": 142364,
+      "sha256": "e715a69a106a34a7ec9352968c57e923ab45fe26789f235d147e12817cf032a2",
       "codec": {
         "codec_name": "mp3",
         "sample_rate": "24000",
