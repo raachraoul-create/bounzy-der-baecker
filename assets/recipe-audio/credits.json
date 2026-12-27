@@ -7,7 +7,7 @@
   "voice_model_card": "https://huggingface.co/rhasspy/piper-voices/blob/main/de/de_DE/thorsten/high/MODEL_CARD",
   "voice_repository": "https://huggingface.co/rhasspy/piper-voices",
   "voice_dataset_license": "CC0, see model card",
-  "note": "Own recipe wording for the existing Bounzy buttercroissants card; generated speech only, no music, no voice cloning or remote playback; Piper engine and model are not distributed with the game.",
+  "note": "Own recipe wording for the ten existing Bounzy baking recipe cards; generated speech only, no music, no voice cloning or remote playback; Piper engine and model are not distributed with the game.",
   "clips": [
     {
       "id": "01-zutaten-teig",
@@ -21,7 +21,8 @@
         "codec_name": "mp3",
         "sample_rate": "24000",
         "channels": 1
-      }
+      },
+      "recipe": "croissant"
     },
     {
       "id": "02-zutaten-butter",
@@ -35,7 +36,8 @@
         "codec_name": "mp3",
         "sample_rate": "24000",
         "channels": 1
-      }
+      },
+      "recipe": "croissant"
     },
     {
       "id": "03-schritt-1",
@@ -49,7 +51,8 @@
         "codec_name": "mp3",
         "sample_rate": "24000",
         "channels": 1
-      }
+      },
+      "recipe": "croissant"
     },
     {
       "id": "04-schritt-2",
@@ -63,7 +66,8 @@
         "codec_name": "mp3",
         "sample_rate": "24000",
         "channels": 1
-      }
+      },
+      "recipe": "croissant"
     },
     {
       "id": "05-schritt-3",
@@ -77,7 +81,8 @@
         "codec_name": "mp3",
         "sample_rate": "24000",
         "channels": 1
-      }
+      },
+      "recipe": "croissant"
     },
     {
       "id": "06-schritt-4",
@@ -91,7 +96,8 @@
         "codec_name": "mp3",
         "sample_rate": "24000",
         "channels": 1
-      }
+      },
+      "recipe": "croissant"
     },
     {
       "id": "07-schritt-5",
@@ -105,7 +111,8 @@
         "codec_name": "mp3",
         "sample_rate": "24000",
         "channels": 1
-      }
+      },
+      "recipe": "croissant"
     },
     {
       "id": "08-schritt-6",
@@ -119,7 +126,8 @@
         "codec_name": "mp3",
         "sample_rate": "24000",
         "channels": 1
-      }
+      },
+      "recipe": "croissant"
     },
     {
       "id": "09-tipp",
@@ -129,6 +137,1449 @@
       "duration": 11.736,
       "bytes": 82388,
       "sha256": "435f6da7acdb99bddb41dfc04df15d58cce6491cda63cc009e1d69cf5fd84bd6",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      },
+      "recipe": "croissant"
+    },
+    {
+      "id": "01-zutaten",
+      "label": "Zutaten (1/2)",
+      "text": "Butterbrioche zum Nachbacken. Das Rezept ergibt zehn kleine Stücke. Für den Teig brauchst du fünfhundert Gramm Weizenmehl, mit der Mehltype fünfhundertfünfzig. Einhundert Milliliter lauwarme Vollmilch. Fünfzehn Gramm Frischhefe, oder fünf Gramm Trockenhefe. Sechzig Gramm Zucker. Zehn Gramm Salz.",
+      "original": [
+        "500 g Weizenmehl Type 550",
+        "100 ml lauwarme Vollmilch",
+        "15 g Frischhefe (oder 5 g Trockenhefe)",
+        "60 g Zucker",
+        "10 g Salz"
+      ],
+      "recipe": "brioche",
+      "file": "brioche-01-zutaten.mp3",
+      "duration": 18.168,
+      "bytes": 127412,
+      "sha256": "f0105e9871836e1b06f4a0d40fbd3ccf368c8746a18e9aa2757cb4b5e73af3d3",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "02-zutaten",
+      "label": "Zutaten (2/2)",
+      "text": "Weitere Zutaten für den Teig: vier Eier, ungefähr zweihundert Gramm ohne Schale. Dazu einhundertachtzig Gramm weiche Butter. Zum Bestreichen brauchst du noch ein zusätzliches Ei.",
+      "original": [
+        "4 Eier (ca. 200 g ohne Schale)",
+        "180 g weiche Butter",
+        "1 Ei zum Bestreichen"
+      ],
+      "recipe": "brioche",
+      "file": "brioche-02-zutaten.mp3",
+      "duration": 10.44,
+      "bytes": 73316,
+      "sha256": "096365647daddfa9d64352c9c6cd9d4f0b8b9bd256ed4d3ea2a26f08fd27a80a",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "03-schritt-1",
+      "label": "Schritt 1: Teig kneten",
+      "text": "Schritt eins. Mehl, Hefe, Milch, Zucker, Salz und die vier Eier zu einem glatten Teig kneten.",
+      "original": "Mehl, Hefe, Milch, Zucker, Salz und die vier Eier zu einem glatten Teig kneten.",
+      "recipe": "brioche",
+      "file": "brioche-03-schritt-1.mp3",
+      "duration": 6.072,
+      "bytes": 42740,
+      "sha256": "15aed3d538da431673e06c95d08674e602b1fed69b97d6560333b0eb2f2965ad",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "04-schritt-2",
+      "label": "Schritt 2: Butter einarbeiten",
+      "text": "Schritt zwei. Butter in kleinen Stücken nach und nach einarbeiten; etwa zehn Minuten weiterkneten, bis der Teig elastisch ist.",
+      "original": "Butter in kleinen Stücken nach und nach einarbeiten; etwa 10 Minuten weiterkneten, bis der Teig elastisch ist.",
+      "recipe": "brioche",
+      "file": "brioche-04-schritt-2.mp3",
+      "duration": 6.864,
+      "bytes": 48284,
+      "sha256": "fccaddffe79ac464d4fa8e55d9386cbbfcee5e3580e5592902b019406a34cc22",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "05-schritt-3",
+      "label": "Schritt 3: Teig kühlen",
+      "text": "Schritt drei. Abgedeckt sechzig bis neunzig Minuten anspringen lassen, dann flach abgedeckt über Nacht im Kühlschrank kühlen.",
+      "original": "Abgedeckt 60–90 Minuten anspringen lassen, dann flach abgedeckt über Nacht im Kühlschrank kühlen.",
+      "recipe": "brioche",
+      "file": "brioche-05-schritt-3.mp3",
+      "duration": 7.104,
+      "bytes": 49964,
+      "sha256": "3b39b0be564fec912ff05add26e02c245a02e624fa6515e39c8af7a6ce74fb21",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "06-schritt-4",
+      "label": "Schritt 4: Brioches formen",
+      "text": "Schritt vier. In zehn gleich große Stücke teilen, rund formen und auf ein Backblech setzen.",
+      "original": "In zehn gleich große Stücke teilen, rund formen und auf ein Backblech setzen.",
+      "recipe": "brioche",
+      "file": "brioche-06-schritt-4.mp3",
+      "duration": 5.064,
+      "bytes": 35684,
+      "sha256": "57c2559548318763b8e6d10af0b63715e8db70f11593a4450b95eac76ca1f6dc",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "07-schritt-5",
+      "label": "Schritt 5: Aufgehen und bestreichen",
+      "text": "Schritt fünf. Abgedeckt etwa neunzig bis einhundertfünfzig Minuten gehen lassen, bis sichtbar luftig. Mit verquirltem Ei bestreichen.",
+      "original": "Abgedeckt etwa 90–150 Minuten gehen lassen, bis sichtbar luftig. Mit verquirltem Ei bestreichen.",
+      "recipe": "brioche",
+      "file": "brioche-07-schritt-5.mp3",
+      "duration": 7.584,
+      "bytes": 53324,
+      "sha256": "bb41155e9d9bd3e079e2d3142362e378d7a91e167a9ac85ebebee8fc1dd231a6",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "08-schritt-6",
+      "label": "Schritt 6: Backen",
+      "text": "Schritt sechs. Bei einhundertachtzig Grad Celsius Ober- und Unterhitze etwa achtzehn bis dreiundzwanzig Minuten goldbraun backen. Auf einem Gitter auskühlen lassen.",
+      "original": "Bei 180 °C Ober-/Unterhitze etwa 18–23 Minuten goldbraun backen. Auf einem Gitter auskühlen lassen.",
+      "recipe": "brioche",
+      "file": "brioche-08-schritt-6.mp3",
+      "duration": 9.864,
+      "bytes": 69284,
+      "sha256": "433bb6f08aa089cc998615c5bbf3e0e73f5ab60debee0e840abb42109a22d667",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "09-tipp",
+      "label": "Bäckertipp",
+      "text": "Bäckertipp. Butter erst nach dem ersten Kneten einarbeiten. Kinder backen mit Hilfe eines Erwachsenen. Hausrezept, keine Betriebsrezeptur.",
+      "original": "Bäcker-Tipp: Butter erst nach dem ersten Kneten einarbeiten. Kinder backen mit Hilfe eines Erwachsenen. Hausrezept, keine Betriebsrezeptur.",
+      "recipe": "brioche",
+      "file": "brioche-09-tipp.mp3",
+      "duration": 8.544,
+      "bytes": 60044,
+      "sha256": "08fa0b4f8a81bc49f174275fd8c7eb6a5ca5c313ebeb234a2f5e7f5da218272c",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "01-zutaten",
+      "label": "Zutaten (1/2)",
+      "text": "Schokobrötchen zum Nachbacken. Ergibt zwölf Stück. Zutaten. Teil eins. fünfhundert Gramm Weizenmehl Type fünfhundertfünfzig. zweihundertfünfzig Milliliter lauwarme Vollmilch. fünfzehn Gramm Frischhefe (oder fünf Gramm Trockenhefe). sechzig Gramm Zucker. neun Gramm Salz.",
+      "original": [
+        "500 g Weizenmehl Type 550",
+        "250 ml lauwarme Vollmilch",
+        "15 g Frischhefe (oder 5 g Trockenhefe)",
+        "60 g Zucker",
+        "9 g Salz"
+      ],
+      "recipe": "schokobroetchen",
+      "file": "schokobroetchen-01-zutaten.mp3",
+      "duration": 15.192,
+      "bytes": 106580,
+      "sha256": "b5acbc97e58f4bb893f7dbce35fe8b11c13364cc0599a7184f37e3632942391d",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "02-zutaten",
+      "label": "Zutaten (2/2)",
+      "text": "Weitere Teigzutaten: ein Ei. Fünfundsiebzig Gramm weiche Butter. Einhundertfünfzig Gramm backfeste Schokostückchen. Zum Bestreichen brauchst du ein separates Ei und einen Esslöffel Milch.",
+      "original": [
+        "1 Ei für den Teig",
+        "75 g weiche Butter",
+        "150 g backfeste Schokostückchen",
+        "1 Ei + 1 EL Milch zum Bestreichen"
+      ],
+      "recipe": "schokobroetchen",
+      "file": "schokobroetchen-02-zutaten.mp3",
+      "duration": 12.096,
+      "bytes": 84908,
+      "sha256": "5d2011d35711ae549e47bfc30dea08ecc1c06b3c26c584147296e3b916e58693",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "03-schritt-1",
+      "label": "Schritt 1: Teig kneten",
+      "text": "Schritt eins. Mehl, Milch, Hefe, Zucker, Salz und das Ei zu einem glatten Teig kneten. Butter nach und nach unterkneten, bis er elastisch ist.",
+      "original": "Mehl, Milch, Hefe, Zucker, Salz und das Ei zu einem glatten Teig kneten. Butter nach und nach unterkneten, bis er elastisch ist.",
+      "recipe": "schokobroetchen",
+      "file": "schokobroetchen-03-schritt-1.mp3",
+      "duration": 9.096,
+      "bytes": 63908,
+      "sha256": "4fa3172fbb7a96d306d335b46733322323000c92f5f919648224e297873758b8",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "04-schritt-2",
+      "label": "Schritt 2: Schokolade einarbeiten",
+      "text": "Schritt zwei. Schokostückchen kurz unterkneten. Abgedeckt sechzig bis neunzig Minuten gehen lassen, bis das Volumen sichtbar zugenommen hat.",
+      "original": "Schokostückchen kurz unterkneten. Abgedeckt 60–90 Minuten gehen lassen, bis das Volumen sichtbar zugenommen hat.",
+      "recipe": "schokobroetchen",
+      "file": "schokobroetchen-04-schritt-2.mp3",
+      "duration": 7.872,
+      "bytes": 55340,
+      "sha256": "f5425b9e00e10097bbce9fc32a2fc5d7cf36fa4c9104e539cf2662c8a546a751",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "05-schritt-3",
+      "label": "Schritt 3: Brötchen formen",
+      "text": "Schritt drei. Den Teig in zwölf gleich große Stücke teilen (etwa neunzig Gramm). Rund formen und mit Abstand auf ein Backblech legen.",
+      "original": "Den Teig in 12 gleich große Stücke teilen (etwa 90 g). Rund formen und mit Abstand auf ein Backblech legen.",
+      "recipe": "schokobroetchen",
+      "file": "schokobroetchen-05-schritt-3.mp3",
+      "duration": 7.584,
+      "bytes": 53324,
+      "sha256": "34bd2f4dc3fe9ce5b6fc3d7d05ade92eaf7fdd51655da5094576fe4fa1edef37",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "06-schritt-4",
+      "label": "Schritt 4: Aufgehen und bestreichen",
+      "text": "Schritt vier. fünfundvierzig bis sechzig Minuten abgedeckt gehen lassen, bis die Brötchen luftig sind. Mit verquirltem Ei und Milch bestreichen.",
+      "original": "45–60 Minuten abgedeckt gehen lassen, bis die Brötchen luftig sind. Mit verquirltem Ei und Milch bestreichen.",
+      "recipe": "schokobroetchen",
+      "file": "schokobroetchen-06-schritt-4.mp3",
+      "duration": 8.016,
+      "bytes": 56348,
+      "sha256": "9dc116a1a1b31bde4b89aef779d9b8bf294f42d3128b18e116424d6b37162d86",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "07-schritt-5",
+      "label": "Schritt 5: Backen",
+      "text": "Schritt fünf. Im vorgeheizten Ofen bei einhundertachtzig Grad Celsius Ober- und Unterhitze etwa achtzehn bis zweiundzwanzig Minuten goldbraun backen. Auf einem Gitter auskühlen lassen.",
+      "original": "Im vorgeheizten Ofen bei 180 °C Ober-/Unterhitze etwa 18–22 Minuten goldbraun backen. Auf einem Gitter auskühlen lassen.",
+      "recipe": "schokobroetchen",
+      "file": "schokobroetchen-07-schritt-5.mp3",
+      "duration": 10.992,
+      "bytes": 77180,
+      "sha256": "e4e5b93e4e31f087c232a15209745024487c453b6a91250ea5bda6f9b5eef896",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "08-tipp",
+      "label": "Bäckertipp",
+      "text": "Bäckertipp. Die Schokolade erst zum Schluss einkneten. Gehzeiten hängen von der Raumtemperatur ab. Kinder backen mit Hilfe eines Erwachsenen. Hausrezept, keine Betriebsrezeptur.",
+      "original": "Bäcker-Tipp: Die Schokolade erst zum Schluss einkneten. Gehzeiten hängen von der Raumtemperatur ab. Kinder backen mit Hilfe eines Erwachsenen. Hausrezept, keine Betriebsrezeptur.",
+      "recipe": "schokobroetchen",
+      "file": "schokobroetchen-08-tipp.mp3",
+      "duration": 10.56,
+      "bytes": 74156,
+      "sha256": "d34d65b81ffefe1dad66348a863199a529ff844978f051a2fefaec4363d0bc7b",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "01-zutaten",
+      "label": "Brandteig",
+      "text": "Schokoladen-Éclairs mit Vanillecreme. Das Rezept ergibt zwölf Stück. Für den Brandteig: einhundertfünfundzwanzig Milliliter Wasser. Die gleiche Menge Vollmilch, also einhundertfünfundzwanzig Milliliter. Einhundert Gramm Butter. Zwei Gramm Salz. Fünf Gramm Zucker. Einhundertfünfzig Gramm Weizenmehl, Mehltype fünfhundertfünfzig. Vier verquirlte Eier, ungefähr zweihundert Gramm ohne Schale. Gib davon nur so viel zu, wie der Teig braucht.",
+      "original": [
+        "125 ml Wasser + 125 ml Vollmilch",
+        "100 g Butter",
+        "2 g Salz + 5 g Zucker",
+        "150 g Weizenmehl Type 550",
+        "4 Eier, verquirlt (ca. 200 g ohne Schale; nach Bedarf)"
+      ],
+      "recipe": "eclair",
+      "file": "eclair-01-zutaten.mp3",
+      "duration": 28.488,
+      "bytes": 199652,
+      "sha256": "63fcfdc6ad8a07c965013694c9852ea4afd0d83bf3648638e2097ae92f31798f",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "02-zutaten",
+      "label": "Vanillecreme und Glasur (1/2)",
+      "text": "Vanillecreme und Glasur. Teil eins. fünfhundert Milliliter Vollmilch. vier Eigelb, achtzig Gramm Zucker. vierzig Gramm Maisstärke. Mark einer Vanilleschote oder ein Teelöffel Vanilleextrakt. einhundertzwanzig Gramm Zartbitterschokolade.",
+      "original": [
+        "500 ml Vollmilch",
+        "4 Eigelb, 80 g Zucker",
+        "40 g Maisstärke",
+        "Mark einer Vanilleschote oder 1 TL Vanilleextrakt",
+        "120 g Zartbitterschokolade"
+      ],
+      "recipe": "eclair",
+      "file": "eclair-02-zutaten.mp3",
+      "duration": 13.464,
+      "bytes": 94484,
+      "sha256": "48f6e4f9f6e31b84e164b625e85e6c32314592090f8f6a641925154d05bccaae",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "03-zutaten",
+      "label": "Vanillecreme und Glasur (2/2)",
+      "text": "Für die Schokoladenglasur brauchst du außerdem achtzig Gramm Sahne.",
+      "original": [
+        "80 g Sahne"
+      ],
+      "recipe": "eclair",
+      "file": "eclair-03-zutaten.mp3",
+      "duration": 3.96,
+      "bytes": 27956,
+      "sha256": "0ed027b802a8ef15d74dfee71315773e2fc33f70cd189bd5a7a261560b292f73",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "04-schritt-1",
+      "label": "Schritt 1: Brandteig abbrennen",
+      "text": "Schritt eins. Wasser, Milch, Butter, Salz und Zucker in einem Topf aufkochen. Mehl auf einmal einrühren, auf mittlerer Hitze etwa ein bis zwei Minuten kräftig rühren, bis ein glatter Teigball und ein dünner Belag am Topfboden entstehen.",
+      "original": "Wasser, Milch, Butter, Salz und Zucker in einem Topf aufkochen. Mehl auf einmal einrühren, auf mittlerer Hitze etwa 1–2 Minuten kräftig rühren, bis ein glatter Teigball und ein dünner Belag am Topfboden entstehen.",
+      "recipe": "eclair",
+      "file": "eclair-04-schritt-1.mp3",
+      "duration": 14.16,
+      "bytes": 99356,
+      "sha256": "4500738f5c9e860b3b54cd45699f51c6a0372c5a23456507dd208ee07d4f0272",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "05-schritt-2",
+      "label": "Schritt 2: Eier einarbeiten",
+      "text": "Schritt zwei. Teig in eine Schüssel geben, etwa fünf bis zehn Minuten abkühlen lassen. Eier nach und nach einarbeiten. Nur so viel Ei zugeben, bis der Teig glänzt und in einem dicken Vau vom Löffel fällt.",
+      "original": "Teig in eine Schüssel geben, etwa 5–10 Minuten abkühlen lassen. Eier nach und nach einarbeiten. Nur so viel Ei zugeben, bis der Teig glänzt und in einem dicken V vom Löffel fällt.",
+      "recipe": "eclair",
+      "file": "eclair-05-schritt-2.mp3",
+      "duration": 11.616,
+      "bytes": 81548,
+      "sha256": "06e06dd3009f593088bef39d624f3b9ca1c780d53608a464c240a10a45f4015f",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "06-schritt-3",
+      "label": "Schritt 3: Spritzen und backen",
+      "text": "Schritt drei. Mit einer großen Sterntülle zwölf Stangen von etwa zehn bis zwölf Zentimeter auf ein Backblech spritzen. Im vorgeheizten Ofen bei einhundertneunzig Grad Celsius Ober- und Unterhitze fünfzehn Minuten backen, dann auf einhundertsiebzig Grad Celsius reduzieren und weitere zwanzig bis fünfundzwanzig Minuten goldbraun und stabil backen. Den Ofen die ersten fünfundzwanzig Minuten nicht öffnen. Auf einem Gitter auskühlen lassen.",
+      "original": "Mit einer großen Sterntülle zwölf Stangen von etwa 10–12 cm auf ein Backblech spritzen. Im vorgeheizten Ofen bei 190 °C Ober-/Unterhitze 15 Minuten backen, dann auf 170 °C reduzieren und weitere 20–25 Minuten goldbraun und stabil backen. Den Ofen die ersten 25 Minuten nicht öffnen. Auf einem Gitter auskühlen lassen.",
+      "recipe": "eclair",
+      "file": "eclair-06-schritt-3.mp3",
+      "duration": 24.744,
+      "bytes": 173444,
+      "sha256": "fb4c7ae3d30fff869fc077c99b5d4f9870c5ad5efb13bc2277159bacd178fc05",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "07-schritt-4",
+      "label": "Schritt 4: Vanillecreme kochen",
+      "text": "Schritt vier. Für die Creme Milch und Vanille erhitzen. Eigelb, Zucker und Stärke glattrühren. Heiße Milch langsam einrühren, alles zurück in den Topf geben. Unter ständigem Rühren aufkochen und etwa eine Minute kochen. In eine flache Schale füllen, direkt abdecken, rasch abkühlen und kalt stellen.",
+      "original": "Für die Creme Milch und Vanille erhitzen. Eigelb, Zucker und Stärke glattrühren. Heiße Milch langsam einrühren, alles zurück in den Topf geben. Unter ständigem Rühren aufkochen und etwa eine Minute kochen. In eine flache Schale füllen, direkt abdecken, rasch abkühlen und kalt stellen.",
+      "recipe": "eclair",
+      "file": "eclair-07-schritt-4.mp3",
+      "duration": 17.232,
+      "bytes": 120860,
+      "sha256": "7dd82501183b5a1c0654610cb3147d8617b5b2b51291a4596e7929976ec23da4",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "08-schritt-5",
+      "label": "Schritt 5: Füllen und glasieren",
+      "text": "Schritt fünf. Die vollständig abgekühlten Éclairs mit der kalten Creme füllen. Schokolade fein hacken, Sahne erhitzen, über die Schokolade gießen und glattrühren. Oberseite eintauchen, Glasur kurz fest werden lassen.",
+      "original": "Die vollständig abgekühlten Éclairs mit der kalten Creme füllen. Schokolade fein hacken, Sahne erhitzen, über die Schokolade gießen und glattrühren. Oberseite eintauchen, Glasur kurz fest werden lassen.",
+      "recipe": "eclair",
+      "file": "eclair-08-schritt-5.mp3",
+      "duration": 12.48,
+      "bytes": 87596,
+      "sha256": "48b7a73b6f7af87f4a6138cde3f045d079e81bddb8eb93a1d80ec6014bd5292d",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "09-tipp",
+      "label": "Bäckertipp",
+      "text": "Bäckertipp. Brandteig braucht genug Dampf zum Aufgehen; Ofentür nicht früh öffnen. Gefüllte Éclairs im Kühlschrank lagern und am selben Tag genießen. Kinder backen mit Hilfe eines Erwachsenen. Hausrezept, keine Betriebsrezeptur.",
+      "original": "Bäcker-Tipp: Brandteig braucht genug Dampf zum Aufgehen; Ofentür nicht früh öffnen. Gefüllte Éclairs im Kühlschrank lagern und am selben Tag genießen. Kinder backen mit Hilfe eines Erwachsenen. Hausrezept, keine Betriebsrezeptur.",
+      "recipe": "eclair",
+      "file": "eclair-09-tipp.mp3",
+      "duration": 13.008,
+      "bytes": 91292,
+      "sha256": "4c58da75fe60a3587c2a5b4ddebb7511ffb7e2a1a11602699f627f10905391cb",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "01-zutaten",
+      "label": "Mürbeteig",
+      "text": "Quetschentaart zum Nachbacken. Ergibt acht bis zehn Stücke, mit sechsundzwanzig Zentimetern Durchmesser. Mürbeteig. zweihundertfünfzig Gramm Weizenmehl Type vierhundertfünf oder fünfhundertfünfzig. einhundertfünfundzwanzig Gramm kalte Butter, gewürfelt. sechzig Gramm Zucker. ein Ei (ungefähr fünfzig Gramm ohne Schale). zwei Gramm Salz.",
+      "original": [
+        "250 g Weizenmehl Type 405 oder 550",
+        "125 g kalte Butter, gewürfelt",
+        "60 g Zucker",
+        "1 Ei (ca. 50 g ohne Schale)",
+        "2 g Salz"
+      ],
+      "recipe": "quetschentaart",
+      "file": "quetschentaart-01-zutaten.mp3",
+      "duration": 17.952,
+      "bytes": 125900,
+      "sha256": "bdc41f6a8c154cc9f4603d7d5af77c5973e96942e6c6dd50f15cc13d803275e1",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "02-zutaten",
+      "label": "Zwetschgenbelag",
+      "text": "Für den Zwetschgenbelag brauchst du achthundert bis neunhundert Gramm reife, gewaschene Zwetschgen. Je nach Säure und Reife der Früchte nimmst du zwischen fünfundzwanzig und fünfzig Gramm Zucker. Zwölf Gramm Maisstärke. Nach Wunsch einen halben Teelöffel Zimt. Etwas Butter für die Tarteform.",
+      "original": [
+        "800–900 g reife Zwetschgen, gewaschen",
+        "25–50 g Zucker (nach Säure und Reife)",
+        "12 g Maisstärke",
+        "½ TL Zimt nach Wunsch",
+        "Butter für die Tarteform"
+      ],
+      "recipe": "quetschentaart",
+      "file": "quetschentaart-02-zutaten.mp3",
+      "duration": 17.208,
+      "bytes": 120692,
+      "sha256": "bf4fa5d8a79ebe1d0557ea636a7f0125738499550d6b5f2aff5ab657856ffaba",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "03-schritt-1",
+      "label": "Schritt 1: Mürbeteig kneten",
+      "text": "Schritt eins. Mehl, Zucker und Salz mischen. Kalte Butter rasch mit den Fingern einarbeiten, bis feine Streusel entstehen. Das Ei dazugeben und alles nur so lange zusammenfügen, bis ein glatter Teig entsteht. Flach drücken, abdecken und dreißig bis fünfundvierzig Minuten kalt stellen.",
+      "original": "Mehl, Zucker und Salz mischen. Kalte Butter rasch mit den Fingern einarbeiten, bis feine Streusel entstehen. Das Ei dazugeben und alles nur so lange zusammenfügen, bis ein glatter Teig entsteht. Flach drücken, abdecken und 30–45 Minuten kalt stellen.",
+      "recipe": "quetschentaart",
+      "file": "quetschentaart-03-schritt-1.mp3",
+      "duration": 16.128,
+      "bytes": 113132,
+      "sha256": "526500752fd1fb9f6ed27be6b434c2c26e3a3aca2693b6abb85a0f8123dbf84f",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "04-schritt-2",
+      "label": "Schritt 2: Zwetschgen vorbereiten",
+      "text": "Schritt zwei. Zwetschgen halbieren, Steine entfernen. Besonders dicke Früchte vierteln. Zucker, Stärke und auf Wunsch Zimt erst kurz vor dem Belegen unter die Früchte mischen.",
+      "original": "Zwetschgen halbieren, Steine entfernen. Besonders dicke Früchte vierteln. Zucker, Stärke und auf Wunsch Zimt erst kurz vor dem Belegen unter die Früchte mischen.",
+      "recipe": "quetschentaart",
+      "file": "quetschentaart-04-schritt-2.mp3",
+      "duration": 9.912,
+      "bytes": 69620,
+      "sha256": "dc601b2e74efb7a61987cdb6a753ab39418845db0f5531ef0d21f6a53f75f647",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "05-schritt-3",
+      "label": "Schritt 3: Form und Ofen vorbereiten",
+      "text": "Schritt drei. Backofen auf einhundertachtzig Grad Celsius Ober- und Unterhitze vorheizen. Eine Tarteform mit sechsundzwanzig Zentimeter Durchmesser dünn fetten. Mürbeteig etwa drei bis vier Millimeter dick ausrollen, Boden und einen zwei Zentimeter hohen Rand auslegen. Boden mit einer Gabel einstechen, nochmals zehn Minuten kühlen.",
+      "original": "Backofen auf 180 °C Ober-/Unterhitze vorheizen. Eine Tarteform mit 26 cm Durchmesser dünn fetten. Mürbeteig etwa 3–4 mm dick ausrollen, Boden und einen 2 cm hohen Rand auslegen. Boden mit einer Gabel einstechen, nochmals 10 Minuten kühlen.",
+      "recipe": "quetschentaart",
+      "file": "quetschentaart-05-schritt-3.mp3",
+      "duration": 19.32,
+      "bytes": 135476,
+      "sha256": "6ee147fa4cacd9ca5a30063ab3f2c8082ef270e6ca754caef5d3971196d66cf6",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "06-schritt-4",
+      "label": "Schritt 4: Belegen und backen",
+      "text": "Schritt vier. Die Zwetschgen mit der Schnittseite nach oben dicht im Kreis auf dem Boden anordnen. In der Mitte des Ofens vierzig bis fünfundvierzig Minuten backen, bis der Rand goldbraun und das Obst weich ist. Wird der Rand zu dunkel, am Ende locker mit Folie schützen.",
+      "original": "Die Zwetschgen mit der Schnittseite nach oben dicht im Kreis auf dem Boden anordnen. In der Mitte des Ofens 40–45 Minuten backen, bis der Rand goldbraun und das Obst weich ist. Wird der Rand zu dunkel, am Ende locker mit Folie schützen.",
+      "recipe": "quetschentaart",
+      "file": "quetschentaart-06-schritt-4.mp3",
+      "duration": 14.64,
+      "bytes": 102716,
+      "sha256": "ceb82fa962cedfbb5c49f55f1223d40bcd0a953912c1aba1feb87cef9b7186e3",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "07-schritt-5",
+      "label": "Schritt 5: Abkühlen und servieren",
+      "text": "Schritt fünf. In der Form etwa fünfzehn Minuten abkühlen lassen. Lauwarm oder kalt servieren. Wer mag, mit etwas Puderzucker oder ungesüßter Schlagsahne genießen.",
+      "original": "In der Form etwa 15 Minuten abkühlen lassen. Lauwarm oder kalt servieren. Wer mag, mit etwas Puderzucker oder ungesüßter Schlagsahne genießen.",
+      "recipe": "quetschentaart",
+      "file": "quetschentaart-07-schritt-5.mp3",
+      "duration": 10.176,
+      "bytes": 71468,
+      "sha256": "8cb7aac62abb3b0772d1f241d69521fc63d7962384b99591ecef4b5227690174",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "08-tipp",
+      "label": "Bäckertipp",
+      "text": "Bäckertipp. Reife, feste Zwetschgen nehmen, den Teig kalt und kurz verarbeiten, und die Feuchtigkeit mit Stärke binden. Regionale Tradition, eigene Hausversion mit Mürbeteig, keine Betriebsrezeptur. Kinder nutzen Messer und heißen Ofen nur mit einem Erwachsenen.",
+      "original": "Bäcker-Tipp: Reife, feste Zwetschgen nehmen, den Teig kalt und kurz verarbeiten, und die Feuchtigkeit mit Stärke binden. Regionale Tradition, eigene Hausversion mit Mürbeteig, keine Betriebsrezeptur. Kinder nutzen Messer und heißen Ofen nur mit einem Erwachsenen.",
+      "recipe": "quetschentaart",
+      "file": "quetschentaart-08-tipp.mp3",
+      "duration": 15.336,
+      "bytes": 107588,
+      "sha256": "0f473df43b609fc0f2a810f79911149556ad09009bdcbf05ec4a1a4a2a6b4cfe",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "01-zutaten",
+      "label": "Hefeteig (1/2)",
+      "text": "Fluffige Zimtschnecken zum Nachbacken. Ergibt zwölf Stück. Hefeteig. Teil eins. fünfhundert Gramm Weizenmehl Type fünfhundertfünfzig. zweihundertfünfzig Milliliter lauwarme Vollmilch. fünfzehn Gramm Frischhefe oder fünf Gramm Trockenhefe. sechzig Gramm Zucker. acht Gramm Salz.",
+      "original": [
+        "500 g Weizenmehl Type 550",
+        "250 ml lauwarme Vollmilch",
+        "15 g Frischhefe oder 5 g Trockenhefe",
+        "60 g Zucker",
+        "8 g Salz"
+      ],
+      "recipe": "zimtschnecken",
+      "file": "zimtschnecken-01-zutaten.mp3",
+      "duration": 15.312,
+      "bytes": 107420,
+      "sha256": "10b167453991a5f81ab8540713b3207269f09d73d3f03c1ec2272d63ed2a2198",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "02-zutaten",
+      "label": "Hefeteig (2/2)",
+      "text": "Hefeteig. Teil zwei. ein Ei (fünfzig Gramm). fünfundsiebzig Gramm weiche Butter.",
+      "original": [
+        "1 Ei (50 g)",
+        "75 g weiche Butter"
+      ],
+      "recipe": "zimtschnecken",
+      "file": "zimtschnecken-02-zutaten.mp3",
+      "duration": 4.872,
+      "bytes": 34340,
+      "sha256": "5996850a7b5c604b90a3c926b6a410e6983c09a857e0fbfe21bdcdf3424e4673",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "03-zutaten",
+      "label": "Füllung und Glasur",
+      "text": "Füllung und Glasur. fünfundsiebzig Gramm weiche Butter. neunzig Gramm brauner Zucker. zehn Gramm gemahlener Zimt. einhundert Gramm Puderzucker. fünfzehn bis zwanzig Milliliter Milch.",
+      "original": [
+        "75 g weiche Butter",
+        "90 g brauner Zucker",
+        "10 g gemahlener Zimt",
+        "100 g Puderzucker",
+        "15–20 ml Milch"
+      ],
+      "recipe": "zimtschnecken",
+      "file": "zimtschnecken-03-zutaten.mp3",
+      "duration": 9.528,
+      "bytes": 66932,
+      "sha256": "bbf506d4bc5405d938c070ca33c7ff83ce505ec66c41400707f8020159052551",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "04-schritt-1",
+      "label": "Schritt 1: Hefeteig kneten",
+      "text": "Schritt eins. Mehl, Milch, Hefe, Zucker, Salz und Ei zu einem glatten Teig kneten. Die weiche Butter in Portionen einkneten, bis der Teig elastisch und geschmeidig ist.",
+      "original": "Mehl, Milch, Hefe, Zucker, Salz und Ei zu einem glatten Teig kneten. Die weiche Butter in Portionen einkneten, bis der Teig elastisch und geschmeidig ist.",
+      "recipe": "zimtschnecken",
+      "file": "zimtschnecken-04-schritt-1.mp3",
+      "duration": 10.944,
+      "bytes": 76844,
+      "sha256": "2ea405bfb68d98944785a84f08625206a61007a8b1b538141b2c2e5064380a55",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "05-schritt-2",
+      "label": "Schritt 2: Erste Gare",
+      "text": "Schritt zwei. Abgedeckt sechzig bis neunzig Minuten bei Raumtemperatur gehen lassen, bis sichtbar luftig.",
+      "original": "Abgedeckt 60–90 Minuten bei Raumtemperatur gehen lassen, bis sichtbar luftig.",
+      "recipe": "zimtschnecken",
+      "file": "zimtschnecken-05-schritt-2.mp3",
+      "duration": 6.096,
+      "bytes": 42908,
+      "sha256": "3ae61afac5d325f4add3accce8cf52cab928eb9d5b6e8aa890fc62ed4c79a414",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "06-schritt-3",
+      "label": "Schritt 3: Füllen und rollen",
+      "text": "Schritt drei. Teig auf einer leicht bemehlten Fläche zu etwa vierzig mal zweiunddreißig Zentimeter ausrollen. Mit Butter bestreichen, braunen Zucker und Zimt mischen und darüber verteilen. Von der langen Seite eng aufrollen und in zwölf gleich große Schnecken schneiden.",
+      "original": "Teig auf einer leicht bemehlten Fläche zu etwa 40 × 32 cm ausrollen. Mit Butter bestreichen, braunen Zucker und Zimt mischen und darüber verteilen. Von der langen Seite eng aufrollen und in zwölf gleich große Schnecken schneiden.",
+      "recipe": "zimtschnecken",
+      "file": "zimtschnecken-06-schritt-3.mp3",
+      "duration": 15.24,
+      "bytes": 106916,
+      "sha256": "30f2c95f8de5ba36b9cb1b0861ede4c85428113d3c0d0d55c15bd8aca3c8612b",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "07-schritt-4",
+      "label": "Schritt 4: Zweite Gare",
+      "text": "Schritt vier. Mit Abstand in eine gefettete Backform legen und abgedeckt weitere fünfundvierzig bis sechzig Minuten aufgehen lassen.",
+      "original": "Mit Abstand in eine gefettete Backform legen und abgedeckt weitere 45–60 Minuten aufgehen lassen.",
+      "recipe": "zimtschnecken",
+      "file": "zimtschnecken-07-schritt-4.mp3",
+      "duration": 7.032,
+      "bytes": 49460,
+      "sha256": "975eadd1e712891660a476670cb0e7fb6c7b99ce2749c6d6c2b743d775db42fa",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "08-schritt-5",
+      "label": "Schritt 5: Backen",
+      "text": "Schritt fünf. Im vorgeheizten Ofen bei einhundertachtzig Grad Celsius Ober- und Unterhitze etwa zweiundzwanzig bis sechsundzwanzig Minuten goldbraun backen. Auf einem Gitter oder in der Form etwa zehn Minuten abkühlen lassen.",
+      "original": "Im vorgeheizten Ofen bei 180 °C Ober-/Unterhitze etwa 22–26 Minuten goldbraun backen. Auf einem Gitter oder in der Form etwa 10 Minuten abkühlen lassen.",
+      "recipe": "zimtschnecken",
+      "file": "zimtschnecken-08-schritt-5.mp3",
+      "duration": 13.32,
+      "bytes": 93476,
+      "sha256": "a5bfeb69c204b25e533ca5ab28fca109b530e1ed8802db8851efef7d5b27d2d3",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "09-schritt-6",
+      "label": "Schritt 6: Glasur",
+      "text": "Schritt sechs. Puderzucker mit Milch dickflüssig glatt rühren und über die lauwarmen Schnecken geben.",
+      "original": "Puderzucker mit Milch dickflüssig glatt rühren und über die lauwarmen Schnecken geben.",
+      "recipe": "zimtschnecken",
+      "file": "zimtschnecken-09-schritt-6.mp3",
+      "duration": 5.184,
+      "bytes": 36524,
+      "sha256": "c8817a2b7c3e4f3f88b76d875942dbe9e6dd28115113f704f699495e97b53c1f",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "10-tipp",
+      "label": "Bäckertipp",
+      "text": "Bäckertipp. Die Füllung nicht schmelzen. Dadurch läuft sie weniger heraus und die Spiralen bleiben klar. Gehzeiten hängen von der Raumtemperatur ab. Kinder backen mit Hilfe eines Erwachsenen. Hausrezept, keine Betriebsrezeptur.",
+      "original": "Bäcker-Tipp: Die Füllung nicht schmelzen. Dadurch läuft sie weniger heraus und die Spiralen bleiben klar. Gehzeiten hängen von der Raumtemperatur ab. Kinder backen mit Hilfe eines Erwachsenen. Hausrezept, keine Betriebsrezeptur.",
+      "recipe": "zimtschnecken",
+      "file": "zimtschnecken-10-tipp.mp3",
+      "duration": 12.768,
+      "bytes": 89612,
+      "sha256": "269ad7f60ae462349093ea50a33e90eb1083178e9492c7f248bd5a4530190245",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "01-zutaten",
+      "label": "Plunderteig (1/2)",
+      "text": "Süße Luxemburger Mandelbrétzel. Das Rezept ergibt acht Stück. Für den Plunderteig: fünfhundert Gramm Weizenmehl, mit der Mehltype fünfhundertfünfzig. Zweihundertfünfzig Milliliter kalte Vollmilch. Fünfzehn Gramm Frischhefe oder fünf Gramm Trockenhefe. Fünfzig Gramm Zucker. Zehn Gramm Salz.",
+      "original": [
+        "500 g Weizenmehl Type 550",
+        "250 ml kalte Vollmilch",
+        "15 g Frischhefe oder 5 g Trockenhefe",
+        "50 g Zucker",
+        "10 g Salz"
+      ],
+      "recipe": "bretzel",
+      "file": "bretzel-01-zutaten.mp3",
+      "duration": 19.368,
+      "bytes": 135812,
+      "sha256": "cf9a2c2a32f718cffbf67b1e377173c59853b0833549a1b05fa327695351fbf3",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "02-zutaten",
+      "label": "Plunderteig (2/2)",
+      "text": "Vierzig Gramm weiche Butter kommen in den Teig. Zweihundertfünfzig Gramm kalte Butter brauchst du für die Butterschichten beim Tourieren. Ein Ei ist für das Bestreichen.",
+      "original": [
+        "40 g weiche Butter",
+        "250 g kalte Tourierbutter",
+        "1 Ei zum Bestreichen"
+      ],
+      "recipe": "bretzel",
+      "file": "bretzel-02-zutaten.mp3",
+      "duration": 9.528,
+      "bytes": 66932,
+      "sha256": "f48f089282ae808b1e996a857f5a58ca023d2be189d4927bc386933a3dd6b85e",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "03-zutaten",
+      "label": "Mandelbelag und Glasur",
+      "text": "Mandelbelag und Glasur. einhundert Gramm gehobelte Mandeln. einhundertfünfzig Gramm Puderzucker. fünfundzwanzig bis dreißig Milliliter Wasser, nach Bedarf.",
+      "original": [
+        "100 g gehobelte Mandeln",
+        "150 g Puderzucker",
+        "25–30 ml Wasser, nach Bedarf"
+      ],
+      "recipe": "bretzel",
+      "file": "bretzel-03-zutaten.mp3",
+      "duration": 8.688,
+      "bytes": 61052,
+      "sha256": "b8fda3446a86768f80499c5fbea33b534ceae418ec2b239544deed8b679bbf31",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "04-schritt-1",
+      "label": "Schritt 1: Plunderteig kneten",
+      "text": "Schritt eins. Mehl, Milch, Hefe, Zucker, Salz und vierzig Gramm Butter zu einem glatten Teig kneten. Flach abgedeckt mindestens sechzig Minuten im Kühlschrank kühlen.",
+      "original": "Mehl, Milch, Hefe, Zucker, Salz und 40 g Butter zu einem glatten Teig kneten. Flach abgedeckt mindestens 60 Minuten im Kühlschrank kühlen.",
+      "recipe": "bretzel",
+      "file": "bretzel-04-schritt-1.mp3",
+      "duration": 10.368,
+      "bytes": 72812,
+      "sha256": "379301f527ac9459898446a338c18137a32ae0c5c1b26a5ed10e0a82ddd0a465",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "05-schritt-2",
+      "label": "Schritt 2: Butterplatte",
+      "text": "Schritt zwei. Tourierbutter zwischen Backpapier zu einem biegsamen Rechteck ungefähr zwanzig mal zwanzig Zentimeter formen. In den gekühlten Teig einschlagen. Zu ungefähr zwanzig mal sechzig Zentimeter ausrollen, in Drittel falten und dreißig bis fünfundvierzig Minuten abdecken und kühlen. Zwei weitere einfache Touren machen, dazwischen wieder kühlen. Teig und Butter sollen gleich fest bleiben.",
+      "original": "Tourierbutter zwischen Backpapier zu einem biegsamen Rechteck ca. 20 × 20 cm formen. In den gekühlten Teig einschlagen. Zu ca. 20 × 60 cm ausrollen, in Drittel falten und 30–45 Minuten abdecken und kühlen. Zwei weitere einfache Touren machen, dazwischen wieder kühlen. Teig und Butter sollen gleich fest bleiben.",
+      "recipe": "bretzel",
+      "file": "bretzel-05-schritt-2.mp3",
+      "duration": 21.552,
+      "bytes": 151100,
+      "sha256": "b2d513c9d8fc82820d89e78517177fbcc355d776b22d9273c11b235a30f43827",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "06-schritt-3",
+      "label": "Schritt 3: Dreimal tourieren",
+      "text": "Schritt drei. Teig ungefähr sechs Millimeter dick ausrollen, acht lange gleichmäßige Streifen schneiden. Jeweils leicht eindrehen, zum Buchstaben U legen, Enden zweimal überkreuzen und auf dem unteren Bogen andrücken. Mit Abstand auf zwei Bleche setzen.",
+      "original": "Teig ca. 6 mm dick ausrollen, acht lange gleichmäßige Streifen schneiden. Jeweils leicht eindrehen, zum U legen, Enden zweimal überkreuzen und auf dem unteren Bogen andrücken. Mit Abstand auf zwei Bleche setzen.",
+      "recipe": "bretzel",
+      "file": "bretzel-06-schritt-3.mp3",
+      "duration": 14.544,
+      "bytes": 102044,
+      "sha256": "0c51ea9b66af64ee52ed6fed959186c2476f346195e6626d75a50830c95d2a0c",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "07-schritt-4",
+      "label": "Schritt 4: Bretzeln formen",
+      "text": "Schritt vier. Abgedeckt zwei bis drei Stunden bei etwa dreiundzwanzig bis vierundzwanzig Grad Celsius gehen lassen, bis sichtbar luftig. Mit verquirltem Ei bestreichen. Bei zweihundert Grad Celsius Ober- und Unterhitze etwa achtzehn bis dreiundzwanzig Minuten goldbraun backen. Auf einem Gitter auskühlen lassen.",
+      "original": "Abgedeckt 2–3 Stunden bei etwa 23–24 °C gehen lassen, bis sichtbar luftig. Mit verquirltem Ei bestreichen. Bei 200 °C Ober-/Unterhitze etwa 18–23 Minuten goldbraun backen. Auf einem Gitter auskühlen lassen.",
+      "recipe": "bretzel",
+      "file": "bretzel-07-schritt-4.mp3",
+      "duration": 18.264,
+      "bytes": 128084,
+      "sha256": "cd16a097fa41c104a3db0014cb69895674e6eea913dbfdb86a5858425102fc99",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "08-schritt-5",
+      "label": "Schritt 5: Aufgehen und bestreichen",
+      "text": "Schritt fünf. Mandeln ohne Fett bei mittlerer Hitze leicht rösten, abkühlen lassen. Puderzucker mit Wasser dickflüssig glatt rühren, die ausgekühlten Bretzeln bestreichen und sofort mit Mandeln bestreuen.",
+      "original": "Mandeln ohne Fett bei mittlerer Hitze leicht rösten, abkühlen lassen. Puderzucker mit Wasser dickflüssig glatt rühren, die ausgekühlten Bretzeln bestreichen und sofort mit Mandeln bestreuen.",
+      "recipe": "bretzel",
+      "file": "bretzel-08-schritt-5.mp3",
+      "duration": 11.232,
+      "bytes": 78860,
+      "sha256": "e1a1449be819cb9d831e97898a689452d0332661d9cd404192e1565848c553a4",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "09-tipp",
+      "label": "Bäckertipp",
+      "text": "Bäckertipp. Butter beim Tourieren nicht schmelzen. Die Glasur erst nach dem Backen auftragen. Eigene Hausversion der Luxemburger Plundertradition; keine Betriebsrezeptur. Enthält Weizen, Milch, Ei und Mandeln. Kinder backen mit Hilfe eines Erwachsenen. Tradition: Luxemburgs offizielles Informationsportal.",
+      "original": "Bäcker-Tipp: Butter beim Tourieren nicht schmelzen. Die Glasur erst nach dem Backen auftragen. Eigene Hausversion der Luxemburger Plundertradition; keine Betriebsrezeptur. Enthält Weizen, Milch, Ei und Mandeln. Kinder backen mit Hilfe eines Erwachsenen. Tradition: Luxembourg.lu.",
+      "recipe": "bretzel",
+      "file": "bretzel-09-tipp.mp3",
+      "duration": 18.672,
+      "bytes": 130940,
+      "sha256": "06a1c8a0c37489d8e4ce6325402b84511e4e040b9199adfe44e0361fa4e50944",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "01-zutaten",
+      "label": "Macaron-Schalen",
+      "text": "Französische Macarons mit Schokoladenganache. Ergibt ungefähr zwanzig gefüllte Stück. Macaron-Schalen. einhundert Gramm fein gemahlene, blanchierte Mandeln. einhundert Gramm Puderzucker. fünfundsiebzig Gramm Eiweiß (abgewogen). sechzig Gramm feiner Zucker. Optional etwas Lebensmittelfarbe als Gel.",
+      "original": [
+        "100 g fein gemahlene, blanchierte Mandeln",
+        "100 g Puderzucker",
+        "75 g Eiweiß (abgewogen)",
+        "60 g feiner Zucker",
+        "Optional etwas Lebensmittelfarbe als Gel"
+      ],
+      "recipe": "macaron",
+      "file": "macaron-01-zutaten.mp3",
+      "duration": 16.512,
+      "bytes": 115820,
+      "sha256": "660267e643d3067fb22a09f0edc07e683cab887541c56551d71dc960b23bba6b",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "02-zutaten",
+      "label": "Schokoladenganache",
+      "text": "Schokoladenganache. einhundert Gramm Zartbitterschokolade. achtzig Gramm Sahne.",
+      "original": [
+        "100 g Zartbitterschokolade",
+        "80 g Sahne"
+      ],
+      "recipe": "macaron",
+      "file": "macaron-02-zutaten.mp3",
+      "duration": 4.44,
+      "bytes": 31316,
+      "sha256": "f358f02b6324297215a7d34d5fd5446c5f8335dc1e377e8329f6de13174c75c6",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "03-schritt-1",
+      "label": "Schritt 1: Mandeln sieben",
+      "text": "Schritt eins. Mandeln und Puderzucker mischen und fein sieben. Grobe Reste erneut mahlen oder aussortieren. Bleche mit Backpapier vorbereiten.",
+      "original": "Mandeln und Puderzucker mischen und fein sieben. Grobe Reste erneut mahlen oder aussortieren. Bleche mit Backpapier vorbereiten.",
+      "recipe": "macaron",
+      "file": "macaron-03-schritt-1.mp3",
+      "duration": 8.304,
+      "bytes": 58364,
+      "sha256": "92589731e9ff492d5d5ab1305a50a607fc21cd6f1f17d66890718c51673efbd0",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "04-schritt-2",
+      "label": "Schritt 2: Eischnee aufschlagen",
+      "text": "Schritt zwei. Eiweiß in einer fettfreien Schüssel schaumig schlagen. Zucker in kleinen Portionen einrieseln lassen und zu festem, glänzendem Schnee schlagen. Nach Wunsch Gel-Farbe kurz einarbeiten.",
+      "original": "Eiweiß in einer fettfreien Schüssel schaumig schlagen. Zucker in kleinen Portionen einrieseln lassen und zu festem, glänzendem Schnee schlagen. Nach Wunsch Gel-Farbe kurz einarbeiten.",
+      "recipe": "macaron",
+      "file": "macaron-04-schritt-2.mp3",
+      "duration": 11.352,
+      "bytes": 79700,
+      "sha256": "63896409b2fd91259fe5b714fbcbc79f13faa0eff9c281a6a485e03cc14afaa3",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "05-schritt-3",
+      "label": "Schritt 3: Macaronage",
+      "text": "Schritt drei. Mandelmischung portionsweise mit einem Teigschaber unterheben. Masse sanft am Schüsselrand verstreichen und wieder umheben, bis sie in einem langsam fließenden Band herabfällt. Nicht flüssig rühren.",
+      "original": "Mandelmischung portionsweise mit einem Teigschaber unterheben. Masse sanft am Schüsselrand verstreichen und wieder umheben, bis sie in einem langsam fließenden Band herabfällt. Nicht flüssig rühren.",
+      "recipe": "macaron",
+      "file": "macaron-05-schritt-3.mp3",
+      "duration": 11.352,
+      "bytes": 79700,
+      "sha256": "4602ac6e608a6626f7243c0f5080f82a5d98cefb5a6f9267f2729fd94fa1b2c7",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "06-schritt-4",
+      "label": "Schritt 4: Schalen spritzen",
+      "text": "Schritt vier. Nimm eine runde Spritztülle und spritze vierzig gleich große Kreise auf das Blech. Klopfe das Blech einige Male vorsichtig auf die Arbeitsplatte. Öffne sichtbare Luftblasen mit einem Zahnstocher. Lass die Schalen ungefähr dreißig bis sechzig Minuten bei Raumtemperatur trocknen, bis die Oberfläche beim leichten Berühren nicht mehr klebt.",
+      "original": "Mit einer runden Tülle 40 gleich große Kreise spritzen. Blech einige Male vorsichtig auf die Arbeitsplatte klopfen, sichtbare Luftblasen mit einem Zahnstocher öffnen. Etwa 30–60 Minuten bei Raumtemperatur trocknen, bis die Oberfläche beim leichten Berühren nicht mehr klebt.",
+      "recipe": "macaron",
+      "file": "macaron-06-schritt-4.mp3",
+      "duration": 19.992,
+      "bytes": 140180,
+      "sha256": "3ca9f68a02b57e41d3c969f2994131e57395561b4467074b5c768c4688dd1d08",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "07-schritt-5",
+      "label": "Schritt 5: Schalen trocknen und backen",
+      "text": "Schritt fünf. Backofen auf einhundertfünfzig Grad Celsius Ober- und Unterhitze vorheizen. Je ein Blech auf mittlerer Schiene etwa dreizehn bis sechzehn Minuten backen. Sie sollen kleine Füßchen entwickeln und oben nicht mehr wackeln. Vollständig auf dem Blech auskühlen lassen, dann abheben.",
+      "original": "Backofen auf 150 °C Ober-/Unterhitze vorheizen. Je ein Blech auf mittlerer Schiene etwa 13–16 Minuten backen. Sie sollen kleine Füßchen entwickeln und oben nicht mehr wackeln. Vollständig auf dem Blech auskühlen lassen, dann abheben.",
+      "recipe": "macaron",
+      "file": "macaron-07-schritt-5.mp3",
+      "duration": 16.776,
+      "bytes": 117668,
+      "sha256": "d75b6ff136f0b867d6580a814d7d22e0587b201caa998918ccb5b4d8e3b92792",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "08-schritt-6",
+      "label": "Schritt 6: Ganache herstellen",
+      "text": "Schritt sechs. Schokolade fein hacken. Sahne kurz bis knapp unter den Siedepunkt erhitzen, über die Schokolade gießen, zwei Minuten stehen lassen und glatt rühren. Abgedeckt abkühlen lassen, bis die Ganache spritzfähig ist.",
+      "original": "Schokolade fein hacken. Sahne kurz bis knapp unter den Siedepunkt erhitzen, über die Schokolade gießen, zwei Minuten stehen lassen und glatt rühren. Abgedeckt abkühlen lassen, bis die Ganache spritzfähig ist.",
+      "recipe": "macaron",
+      "file": "macaron-08-schritt-6.mp3",
+      "duration": 12.048,
+      "bytes": 84572,
+      "sha256": "6605f83fbf6ae8f1811fb086c3f41aad24eb5c38763a11774cda16b039490f53",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "09-schritt-7",
+      "label": "Schritt 7: Macarons füllen und reifen",
+      "text": "Schritt sieben. Je zwei gleich große Schalen mit Ganache zusammensetzen. Abgedeckt im Kühlschrank zwölf bis vierundzwanzig Stunden durchziehen lassen. Kurz vor dem Servieren herausnehmen.",
+      "original": "Je zwei gleich große Schalen mit Ganache zusammensetzen. Abgedeckt im Kühlschrank 12–24 Stunden durchziehen lassen. Kurz vor dem Servieren herausnehmen.",
+      "recipe": "macaron",
+      "file": "macaron-09-schritt-7.mp3",
+      "duration": 10.392,
+      "bytes": 72980,
+      "sha256": "6bf5443f29b2dbfe41df4ff340f18135cbbbc3553f2a1f37abba3fb26fa0b1ce",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "10-tipp",
+      "label": "Konditortipp",
+      "text": "Konditortipp. Größe, Feuchtigkeit und Ofen beeinflussen Trocken- und Backzeit. Die Oberfläche muss trocken sein. Keinen rohen Eischnee probieren. Enthält Mandeln, Ei und Milch. Kinder backen mit Hilfe eines Erwachsenen. Eigene Hausversion zum Nachbacken.",
+      "original": "Konditor-Tipp: Größe, Feuchtigkeit und Ofen beeinflussen Trocken- und Backzeit. Die Oberfläche muss trocken sein. Keinen rohen Eischnee probieren. Enthält Mandeln, Ei und Milch. Kinder backen mit Hilfe eines Erwachsenen. Eigene Hausversion zum Nachbacken.",
+      "recipe": "macaron",
+      "file": "macaron-10-tipp.mp3",
+      "duration": 15.432,
+      "bytes": 108260,
+      "sha256": "f43679fba98ec80d19f51e94c935558126e5b442e6784683bb54f7b1af99458c",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "01-zutaten",
+      "label": "Vorteig / aktiver Starter",
+      "text": "Rustikales Weizensauerteigbrot. Das ergibt einen großen Laib, ungefähr achthundert bis achthundertfünfzig Gramm nach dem Backen. Du brauchst einhundert Gramm aktiven Weizensauerteig. Er besteht nach Gewicht aus gleich viel Mehl und Wasser. Das nennt man hundert Prozent Hydration. Zum Auffrischen: zwanzig Gramm vorhandener reifer Starter. Vierzig Gramm Weizenmehl. Vierzig Gramm Wasser.",
+      "original": [
+        "100 g aktiver Weizensauerteig (100 % Hydration)",
+        "Zum Auffrischen: 20 g vorhandener reifer Starter, 40 g Weizenmehl, 40 g Wasser"
+      ],
+      "recipe": "sauerteigbrot",
+      "file": "sauerteigbrot-01-zutaten.mp3",
+      "duration": 24.504,
+      "bytes": 171764,
+      "sha256": "965d7278bfb9f9c86148b199cce63e791f2a0e3533d1a803cc2a5bbf25969b1d",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "02-zutaten",
+      "label": "Hauptteig",
+      "text": "Für den Hauptteig brauchst du fünfhundert Gramm backstarkes Weizenmehl vom Typ fünfhundertfünfzig. Du kannst Mehl dieses Typs auch mit Weizenmehl vom Typ eintausendfünfzig mischen. Dazu dreihundertfünfzig Gramm Wasser. Ziel-Teigtemperatur: vierundzwanzig bis fünfundzwanzig Grad Celsius. Zehn Gramm Salz. Etwas Mehl oder Reismehl für den Gärkorb.",
+      "original": [
+        "500 g backstarkes Weizenmehl Type 550 oder Mischung 550/1050",
+        "350 g Wasser (Ziel-Teigtemperatur ca. 24–25 °C)",
+        "10 g Salz",
+        "Etwas Mehl oder Reismehl für den Gärkorb"
+      ],
+      "recipe": "sauerteigbrot",
+      "file": "sauerteigbrot-02-zutaten.mp3",
+      "duration": 22.08,
+      "bytes": 154796,
+      "sha256": "3d3dc52e12fd765e2dec250eedce655c4e7f2b035eb5a7fab95755f0fb8bd48f",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "03-schritt-1",
+      "label": "Schritt 1: Starter auffrischen",
+      "text": "Schritt eins. Falls nötig, vorhandenen Sauerteig mit je vierzig Gramm Mehl und Wasser auffrischen. Bei ungefähr vierundzwanzig Grad Celsius reifen lassen, bis er sichtbar aufgegangen und voller Bläschen ist, meist vier bis acht Stunden. Du brauchst einen bereits etablierten Starter; eine einzelne Fütterung erzeugt noch keinen zuverlässigen Sauerteig.",
+      "original": "Falls nötig, vorhandenen Sauerteig mit je 40 g Mehl und Wasser auffrischen. Bei ca. 24 °C reifen lassen, bis er sichtbar aufgegangen und voller Bläschen ist, meist 4–8 Stunden. Du brauchst einen bereits etablierten Starter; eine einzelne Fütterung erzeugt noch keinen zuverlässigen Sauerteig.",
+      "recipe": "sauerteigbrot",
+      "file": "sauerteigbrot-03-schritt-1.mp3",
+      "duration": 19.176,
+      "bytes": 134468,
+      "sha256": "bc2d0210677331bef01f58b1109acb80d637801b41b044217604e0ec225bf59a",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "04-schritt-2",
+      "label": "Schritt 2: Quellstück und Hauptteig",
+      "text": "Schritt zwei. Mische fünfhundert Gramm Mehl mit genau dreihundertdreißig Gramm Wasser. Lass die Mischung abgedeckt ungefähr dreißig Minuten quellen. Arbeite die einhundert Gramm reifen Sauerteig ein. Knete zum Schluss zehn Gramm Salz mit dem übrigen Wasser ein, bis alles gleichmäßig verbunden ist.",
+      "original": "500 g Mehl mit 330 g Wasser mischen und etwa 30 Minuten abgedeckt quellen lassen. Die 100 g reifen Sauerteig einarbeiten. 10 g Salz mit dem übrigen Wasser einkneten, bis alles gleichmäßig verbunden ist.",
+      "recipe": "sauerteigbrot",
+      "file": "sauerteigbrot-04-schritt-2.mp3",
+      "duration": 18.336,
+      "bytes": 128588,
+      "sha256": "7aa2d92b502fa39dec9d0a1170c986e84ca5cea44edffc6dee2869c7dcc7e4f7",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "05-schritt-3",
+      "label": "Schritt 3: Stockgare und Falten",
+      "text": "Schritt drei. Abgedeckt bei ungefähr vierundzwanzig bis fünfundzwanzig Grad Celsius ungefähr vier bis sechs Stunden Stockgare. In den ersten zwei Stunden drei- bis viermal im Abstand von etwa dreißig Minuten den Teig von vier Seiten behutsam dehnen und zur Mitte falten. Danach ruhen lassen. Teig soll luftig sein und sichtbar etwa ein Drittel bis die Hälfte an Volumen gewinnen; Zeit hängt von Starter und Temperatur ab.",
+      "original": "Abgedeckt bei ca. 24–25 °C ungefähr 4–6 Stunden Stockgare. In den ersten zwei Stunden drei- bis viermal im Abstand von etwa 30 Minuten den Teig von vier Seiten behutsam dehnen und zur Mitte falten. Danach ruhen lassen. Teig soll luftig sein und sichtbar etwa ein Drittel bis die Hälfte an Volumen gewinnen; Zeit hängt von Starter und Temperatur ab.",
+      "recipe": "sauerteigbrot",
+      "file": "sauerteigbrot-05-schritt-3.mp3",
+      "duration": 23.496,
+      "bytes": 164708,
+      "sha256": "2c1e236e8c42eced40cfa427967ca62d72324fb8d80e7db9de5ac5cab5f67ea1",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "06-schritt-4",
+      "label": "Schritt 4: Laib formen",
+      "text": "Schritt vier. Auf wenig Mehl vorsichtig rund vorformen, fünfzehn bis zwanzig Minuten entspannen lassen, dann mit Oberflächenspannung zum Laib formen. Mit Schluss nach oben in einen gut bemehlten Gärkorb legen. Abgedeckt acht bis vierzehn Stunden im Kühlschrank bei ungefähr vier bis fünf Grad Celsius reifen lassen.",
+      "original": "Auf wenig Mehl vorsichtig rund vorformen, 15–20 Minuten entspannen lassen, dann mit Oberflächenspannung zum Laib formen. Mit Schluss nach oben in einen gut bemehlten Gärkorb legen. Abgedeckt 8–14 Stunden im Kühlschrank bei ca. 4–5 °C reifen lassen.",
+      "recipe": "sauerteigbrot",
+      "file": "sauerteigbrot-06-schritt-4.mp3",
+      "duration": 17.736,
+      "bytes": 124388,
+      "sha256": "8ab40a0cc91e486cb5176cfb2a497d095b38ddb279b0e6771ee146d047c8bec0",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "07-schritt-5",
+      "label": "Schritt 5: Kühlschrankgare",
+      "text": "Schritt fünf. Heize einen geeigneten gusseisernen Topf mit Deckel dreißig bis fünfundvierzig Minuten bei zweihundertfünfzig Grad Celsius Ober- und Unterhitze vor. Stürze den kalten Brot-Teigling auf geeignetes Backpapier, ritze ihn mit einem scharfen Messer ein und setze ihn vorsichtig in den heißen Topf. Senke die Ofentemperatur auf zweihundertdreißig Grad Celsius. Backe das Brot zwanzig bis fünfundzwanzig Minuten mit Deckel.",
+      "original": "Einen geeigneten gusseisernen Topf mit Deckel 30–45 Minuten bei 250 °C Ober-/Unterhitze vorheizen. Kalten Teigling auf geeignetes Backpapier stürzen, mit einem scharfen Messer einritzen und vorsichtig in den heißen Topf setzen. Temperatur auf 230 °C senken, 20–25 Minuten mit Deckel backen.",
+      "recipe": "sauerteigbrot",
+      "file": "sauerteigbrot-07-schritt-5.mp3",
+      "duration": 25.992,
+      "bytes": 182180,
+      "sha256": "c40938e95bdee6036a2d1a4a288ea80a0e1c9fdf669cfa8da37434813a364ce5",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "08-schritt-6",
+      "label": "Schritt 6: Topf vorheizen und einschneiden",
+      "text": "Schritt sechs. Deckel abnehmen, bei zweihundertfünfzehn Grad Celsius weitere zwanzig bis fünfundzwanzig Minuten kräftig ausbacken. Brot vorsichtig herausnehmen und mindestens zwei Stunden vollständig auf einem Gitter auskühlen lassen.",
+      "original": "Deckel abnehmen, bei 215 °C weitere 20–25 Minuten kräftig ausbacken. Brot vorsichtig herausnehmen und mindestens zwei Stunden vollständig auf einem Gitter auskühlen lassen.",
+      "recipe": "sauerteigbrot",
+      "file": "sauerteigbrot-08-schritt-6.mp3",
+      "duration": 12.768,
+      "bytes": 89612,
+      "sha256": "d21d8be0e6108fd1278edd68135033b86d4de9eeb3631ca5d2ade87b282ebeba",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "09-tipp",
+      "label": "Bäckertipp",
+      "text": "Bäckertipp. Beobachte den Teig, nicht bloß die Uhr. Guter reifer Starter riecht angenehm säuerlich. Bei Schimmel oder ungewöhnlicher Verfärbung nicht verwenden. Heißer Topf und Dampf können schwere Verbrennungen verursachen: sichere Ofenhandschuhe verwenden. Kinder backen mit Hilfe eines Erwachsenen. Enthält Weizen. Eigene Hausversion zum Nachbacken.",
+      "original": "Bäcker-Tipp: Beobachte den Teig, nicht bloß die Uhr. Guter reifer Starter riecht angenehm säuerlich. Bei Schimmel oder ungewöhnlicher Verfärbung nicht verwenden. Heißer Topf und Dampf können schwere Verbrennungen verursachen: sichere Ofenhandschuhe verwenden. Kinder backen mit Hilfe eines Erwachsenen. Enthält Weizen. Eigene Hausversion zum Nachbacken.",
+      "recipe": "sauerteigbrot",
+      "file": "sauerteigbrot-09-tipp.mp3",
+      "duration": 19.464,
+      "bytes": 136484,
+      "sha256": "ef9637e3e97b717b09ac4b85c37602cc7a5cf2f9271e291bf42afc8632b3dde5",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "01-zutaten",
+      "label": "Schokoladenbiskuit (1/2)",
+      "text": "Schoko-Kirsch-Torte nach Schwarzwälder Art. Das ergibt zwölf bis vierzehn Stücke. Die Springform hat vierundzwanzig Zentimeter Durchmesser. Für den Schokoladenbiskuit: fünf Eier, Größe M. Einhundertfünfzig Gramm Zucker. Einhundertzwanzig Gramm Weizenmehl, Mehltype vierhundertfünf. Dreißig Gramm ungesüßtes Kakaopulver. Dreißig Gramm Speisestärke.",
+      "original": [
+        "5 Eier (Größe M)",
+        "150 g Zucker",
+        "120 g Weizenmehl Type 405",
+        "30 g ungesüßtes Kakaopulver",
+        "30 g Speisestärke"
+      ],
+      "recipe": "schokokirschtorte",
+      "file": "schokokirschtorte-01-zutaten.mp3",
+      "duration": 22.896,
+      "bytes": 160508,
+      "sha256": "3cffe31d03d4b581950a71bfdde15887ce6e4b1a000b6cb3e830673f043412a5",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "02-zutaten",
+      "label": "Schokoladenbiskuit (2/2)",
+      "text": "Schokoladenbiskuit. Teil zwei. ein Teelöffel Backpulver. eine Prise Salz.",
+      "original": [
+        "1 TL Backpulver",
+        "1 Prise Salz"
+      ],
+      "recipe": "schokokirschtorte",
+      "file": "schokokirschtorte-02-zutaten.mp3",
+      "duration": 4.728,
+      "bytes": 33332,
+      "sha256": "0f1531de3b202dcd6ec14ed3a9b5c7472408ee6897eac6886ae08775da123279",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "03-zutaten",
+      "label": "Kirschfüllung",
+      "text": "Kirschfüllung. dreihundertfünfzig Gramm entsteinte Sauerkirschen (Abtropfgewicht). zweihundertfünfzig Milliliter aufgefangener Kirschsaft, gegebenenfalls mit Wasser ergänzen. fünfundzwanzig Gramm Speisestärke. dreißig Gramm Zucker. einhundert Milliliter zusätzlicher Kirschsaft zum Tränken.",
+      "original": [
+        "350 g entsteinte Sauerkirschen (Abtropfgewicht)",
+        "250 ml aufgefangener Kirschsaft, ggf. mit Wasser ergänzen",
+        "25 g Speisestärke",
+        "30 g Zucker",
+        "100 ml zusätzlicher Kirschsaft zum Tränken"
+      ],
+      "recipe": "schokokirschtorte",
+      "file": "schokokirschtorte-03-zutaten.mp3",
+      "duration": 14.16,
+      "bytes": 99356,
+      "sha256": "7c3ab6321adf07b2744196d26751315e1f1486025a92b593c8ee62fb395321cf",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "04-zutaten",
+      "label": "Sahne und Dekor",
+      "text": "Sahne und Dekor. siebenhundert Milliliter kalte Schlagsahne. vierzig Gramm Zucker. Sahnesteif nach Packungsangabe für siebenhundert Milliliter Sahne. einhundert Gramm Zartbitter-Raspelschokolade. zwölf bis vierzehn entsteinte Kirschen zum Verzieren.",
+      "original": [
+        "700 ml kalte Schlagsahne",
+        "40 g Zucker",
+        "Sahnesteif nach Packungsangabe für 700 ml Sahne",
+        "100 g Zartbitter-Raspelschokolade",
+        "12–14 entsteinte Kirschen zum Verzieren"
+      ],
+      "recipe": "schokokirschtorte",
+      "file": "schokokirschtorte-04-zutaten.mp3",
+      "duration": 13.224,
+      "bytes": 92804,
+      "sha256": "edfe08ec837254ac9a1f17a1ec93fa224135f4b01ad760029079536675600463",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "05-schritt-1",
+      "label": "Schritt 1: Biskuit vorbereiten",
+      "text": "Schritt eins. Stelle den Backofen auf hundertfünfundsiebzig Grad ein. Benutze Ober- und Unterhitze. Nimm eine Springform mit vierundzwanzig Zentimetern Durchmesser. Lege den Boden mit Backpapier aus. Fette den Rand nicht ein. Schlage Eier, Zucker und Salz sechs bis acht Minuten sehr luftig.",
+      "original": "Ofen auf 175 °C Ober-/Unterhitze vorheizen. Boden einer 24-cm-Springform mit Backpapier auslegen, Rand nicht einfetten. Eier, Zucker und Salz 6–8 Minuten sehr luftig schlagen.",
+      "recipe": "schokokirschtorte",
+      "file": "schokokirschtorte-05-schritt-1.mp3",
+      "duration": 19.488,
+      "bytes": 136652,
+      "sha256": "0e5f82ee7eeaacf73ddc0c8a726f0ba40049b02c6ed58704931a67e6024b7340",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "06-schritt-2",
+      "label": "Schritt 2: Biskuit backen",
+      "text": "Schritt zwei. Mehl, Kakao, Stärke und Backpulver mischen, über die Eiermasse sieben und in Portionen behutsam unterheben. Masse in die Form geben und etwa fünfundzwanzig bis dreißig Minuten backen, bis sie sich gesetzt hat. Kurz abkühlen, vorsichtig aus der Form lösen, vollständig auf einem Gitter auskühlen lassen. Zweimal waagrecht durchschneiden.",
+      "original": "Mehl, Kakao, Stärke und Backpulver mischen, über die Eiermasse sieben und in Portionen behutsam unterheben. Masse in die Form geben und etwa 25–30 Minuten backen, bis sie sich gesetzt hat. Kurz abkühlen, vorsichtig aus der Form lösen, vollständig auf einem Gitter auskühlen lassen. Zweimal waagrecht durchschneiden.",
+      "recipe": "schokokirschtorte",
+      "file": "schokokirschtorte-06-schritt-2.mp3",
+      "duration": 20.664,
+      "bytes": 144884,
+      "sha256": "4f795669fce41cc14ac21aab1c81912d25d9b6996e7e6d10a184812a3b5b0fef",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "07-schritt-3",
+      "label": "Schritt 3: Kirschfüllung",
+      "text": "Schritt drei. zweihundertfünfzig Milliliter Kirschsaft abmessen. Einen kleinen Teil kalt mit Stärke und Zucker glattrühren. Restlichen Saft aufkochen, Stärkemischung einrühren und unter Rühren nochmals kurz aufkochen, bis sie andickt. Entsteinte Kirschen unterheben. Füllung vollständig abkühlen lassen.",
+      "original": "250 ml Kirschsaft abmessen. Einen kleinen Teil kalt mit Stärke und Zucker glattrühren. Restlichen Saft aufkochen, Stärkemischung einrühren und unter Rühren nochmals kurz aufkochen, bis sie andickt. Entsteinte Kirschen unterheben. Füllung vollständig abkühlen lassen.",
+      "recipe": "schokokirschtorte",
+      "file": "schokokirschtorte-07-schritt-3.mp3",
+      "duration": 17.016,
+      "bytes": 119348,
+      "sha256": "aa0ca3fbbe28d1b69c1097f233dd7bd93fb79daa661857cfe80643249357b233",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "08-schritt-4",
+      "label": "Schritt 4: Sahne schlagen",
+      "text": "Schritt vier. Sehr kalte Sahne mit Zucker und dem Sahnesteif nach Packungsangabe steif schlagen, nicht überschlagen. Einen Teil für den Rand und die Tupfen kühl zurückstellen.",
+      "original": "Sehr kalte Sahne mit Zucker und dem Sahnesteif nach Packungsangabe steif schlagen, nicht überschlagen. Einen Teil für den Rand und die Tupfen kühl zurückstellen.",
+      "recipe": "schokokirschtorte",
+      "file": "schokokirschtorte-08-schritt-4.mp3",
+      "duration": 10.368,
+      "bytes": 72812,
+      "sha256": "1337a3bd332cdb6122190fcc36f9379ec0b420e79c2cd438e8cac2902a308ff4",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "09-schritt-5",
+      "label": "Schritt 5: Torte schichten",
+      "text": "Schritt fünf. Unteren Biskuit in einen Tortenring legen und mit einem Drittel der einhundert Milliliter Kirschsaft beträufeln. Kalte Kirschfüllung mit etwas Randabstand darauf verteilen, eine dünne Sahneschicht darüberstreichen. Zweiten Boden auflegen, mit Saft beträufeln, Sahne verteilen. Dritten Boden auflegen, restlichen Saft auftropfen und die Torte außen und oben mit Sahne einstreichen.",
+      "original": "Unteren Biskuit in einen Tortenring legen und mit einem Drittel der 100 ml Kirschsaft beträufeln. Kalte Kirschfüllung mit etwas Randabstand darauf verteilen, eine dünne Sahneschicht darüberstreichen. Zweiten Boden auflegen, mit Saft beträufeln, Sahne verteilen. Dritten Boden auflegen, restlichen Saft auftropfen und die Torte außen und oben mit Sahne einstreichen.",
+      "recipe": "schokokirschtorte",
+      "file": "schokokirschtorte-09-schritt-5.mp3",
+      "duration": 22.224,
+      "bytes": 155804,
+      "sha256": "d9c3b5048050e18bdc9b9a13453a0bef9c739779d4f3db2a97fb37f87df202bf",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "10-schritt-6",
+      "label": "Schritt 6: Verzieren und kühlen",
+      "text": "Schritt sechs. Raspelschokolade am Rand und in der Mitte verteilen. zwölf bis vierzehn Sahnetupfen spritzen und mit entsteinten Kirschen verzieren. Mindestens vier Stunden gut abgedeckt im Kühlschrank durchkühlen lassen. Bis zum Servieren kalt aufbewahren.",
+      "original": "Raspelschokolade am Rand und in der Mitte verteilen. 12–14 Sahnetupfen spritzen und mit entsteinten Kirschen verzieren. Mindestens vier Stunden gut abgedeckt im Kühlschrank durchkühlen lassen. Bis zum Servieren kalt aufbewahren.",
+      "recipe": "schokokirschtorte",
+      "file": "schokokirschtorte-10-schritt-6.mp3",
+      "duration": 14.16,
+      "bytes": 99356,
+      "sha256": "3ab4f65dad1c72df0815697bdfdb1012049aab4d343998f24af16233d7e3ea39",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "11-tipp",
+      "label": "Konditortipp",
+      "text": "Konditortipp. Biskuit erst völlig ausgekühlt schneiden. Kirschfüllung muss kalt sein, bevor Sahne daraufkommt. Die Torte im Kühlschrank lagern und am besten innerhalb von zwei Tagen essen. Kein Kirschwasser in dieser Hausversion. Enthält Weizen, Ei und Milch; Schokolade kann weitere Allergene enthalten. Kinder backen mit Hilfe eines Erwachsenen.",
+      "original": "Konditor-Tipp: Biskuit erst völlig ausgekühlt schneiden. Kirschfüllung muss kalt sein, bevor Sahne daraufkommt. Die Torte im Kühlschrank lagern und am besten innerhalb von zwei Tagen essen. Kein Kirschwasser in dieser Hausversion. Enthält Weizen, Ei und Milch; Schokolade kann weitere Allergene enthalten. Kinder backen mit Hilfe eines Erwachsenen.",
+      "recipe": "schokokirschtorte",
+      "file": "schokokirschtorte-11-tipp.mp3",
+      "duration": 19.68,
+      "bytes": 137996,
+      "sha256": "7d9e7cd2882408203701abdfc30afbf9a33d17119882be6e282c5c0db47784ea",
       "codec": {
         "codec_name": "mp3",
         "sample_rate": "24000",
