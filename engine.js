@@ -460,7 +460,36 @@ function moveScales(g,dt){const p=g.player;for(const q of g.world.scaleRoutes||[
  if(q.phase==='return'){d.y=Math.min(q.low,d.y+q.speed*dt);if(d.y>=q.low-1e-8)q.phase='rest';}
  if(on)p.y+=d.y-old;
  }}
+// Eight new REQUIRED late-campaign banks, appended only after all historic
+// geometry and stations are built. Old items, checkpoint IDs and unlocks remain.
+const LATE_EXTENSIONS={15:['flour','egg','egg','flour'],16:['milk','cream','chocolate','vanilla'],19:['flour','butter','egg','sugar'],20:['plum','flour','butter','sugar']};
+function addLateExtension(w,n){const keys=LATE_EXTENSIONS[n];if(!keys||w.final)return;const oldLength=w.length,oldGate=w.gate,fields=['floor','platforms','routes','items','enemies','drones','vents','lifts','conveyors','powerups','checkpoints','ferries','stationGates','gliders','springs'],counts=Object.fromEntries(fields.map(k=>[k,w[k]?.length??null])),meta={oldLength,oldGate,oldTarget:w.target,oldGaps:w.gaps,oldExpansion:w.expansion,counts,banks:[],stationId:null};w.lateExtension=meta;
+ // A formerly final preparation station moves no position or requirement: its
+ // completion now opens the real transition at the old exit, so it cannot be
+ // missed while going into the appended district. Already saved states open it.
+ const station=w.stations?.find(q=>q.gateX===null);if(station){meta.stationId=station.id;station.gateX=oldLength-40;const fullH=GROUND+790;w.stationGates.push({id:station.id,x:station.gateX,y:-700,w:36,h:fullH,fullH,opened:false,travel:0,type:'prepGate'});}
+ const target=new Map(w.target);w.target=w.target.map(a=>[...a]);let end=oldLength;
+ for(let j=0;j<2;j++){const hard=[15,16,19,20].indexOf(n),a=end,b=a+182+hard*3+j*5,span=1120+j*60+hard*12,bank={x:b,y:GROUND,w:span,h:H-GROUND+90,type:'ground'};w.gaps=[...w.gaps,[a,b]];w.floor.push(bank);end=b+span;
+  const ci=w.checkpoints.length;w.checkpoints.push({id:ci,x:b+95,y:GROUND-96,w:70,h:96,active:false});const ri=w.routes.length;
+  let first={x:b+225,y:GROUND-121,w:155,h:46,type:'platform',route:ri,tier:0},mid,top;
+  if(j===0){mid={x:b+393,y:GROUND-242,w:117-hard*3,h:30,type:'glider',oneway:true,baseX:b+393,travel:27+hard*4,period:4.7-hard*.27,gliderNotice:false,route:ri,tier:1};top={x:b+568,y:GROUND-363,w:126-hard*3,h:46,type:'platform',route:ri,tier:2};(w.gliders||=[]).push(mid);}
+  else{mid={x:b+412,y:GROUND-242,w:108-hard*3,h:33,type:'spring',oneway:true,route:ri,tier:1,originalX:b+393,originalW:145,originalTopY:GROUND-363,originalItemY:GROUND-423,springNotice:false};top={x:b+566,y:GROUND-363-90-hard*5,w:123-hard*3,h:46,type:'platform',route:ri,tier:2};(w.springs||=[]).push(mid);}
+  w.routes.push([first,mid,top]);w.platforms.push(first,mid,top);
+  const loc=[{x:top.x+top.w/2-25,y:top.y-60,route:ri,tier:2},{x:b+span-125,y:GROUND-58,route:null,tier:null}];for(let k=0;k<2;k++){const key=keys[j*2+k];w.items.push({id:w.items.length,key,...loc[k],w:50,h:60,taken:false});target.set(key,target.get(key)+1);}
+  // The new arrival checkpoints and initial staircase have ample safe space.
+  // A telegraphed roller and overhead oven attack are separated from the final
+  // ground pickup. A distinct second-bank steam hazard has a safe waiting bay.
+  const base=GROUND-58;if(j===0){const left=b+675,right=b+span-245,x=left+30;w.enemies.push({kind:'swirl',id:1000+ci,x,y:base,baseY:base,w:68,h:58,left,right,dir:1,speed:94+hard*9,stun:0,hopper:false,flight:'ground',roller:true,rollState:'patrol',rollClock:1.55,rollStart:x,rollTarget:x,rollNotice:false});const x2=b+span-260;w.drones.push({baseX:x2,baseY:224,x:x2,y:224,w:58,h:52,phase:2.1+hard*.33,stun:0,flight:'hover',danger:false,noticed:false});}
+  else{const left=b+650,right=b+span-465;w.enemies.push({kind:'swirl',id:1000+ci,x:left+18,y:base,baseY:base,w:68,h:58,left,right,dir:-1,speed:98+hard*7,stun:0,hopper:true,phase:(n*.27)%4.2,flight:'ground',warned:false});const x=b+span-320;w.vents.push({x,y:GROUND-146,w:62,h:146,phase:1.1+hard*.34,flight:'cool',danger:false,noticed:false});}
+  w.powerups.push({key:j===0?'heart':'shield',x:b+176,y:GROUND-54,w:48,h:52,taken:false});
+  if(j===0){const id=w.gaps.length-1;w.ferries.push({id,x:a-102,y:GROUND-30,w:118,h:30,type:'ferry',oneway:true,left:a-102,right:b-14,period:6.4-hard*.18,phase:.14,used:false,ridingFrom:null});}
+  meta.banks.push({x:b,w:span,gap:[a,b],checkpoint:ci,route:ri,items:[w.items.length-2,w.items.length-1],kind:j===0?'yard':'hall',notice:false});
+ }
+ w.length=end;w.gate=end-100;w.target=w.target.map(([key])=>[key,target.get(key)]);w.expansion=(w.expansion||0)+2;
+}
+function removeLateExtension(w){const m=w.lateExtension;if(!m)return;if(m.stationId!==null){const s=w.stations?.find(q=>q.id===m.stationId);if(s)s.gateX=null;}for(const [k,count] of Object.entries(m.counts)){if(count===null)delete w[k];else if(w[k])w[k].length=count;}w.length=m.oldLength;w.gate=m.oldGate;w.gaps=m.oldGaps;w.target=m.oldTarget;w.expansion=m.oldExpansion;delete w.lateExtension;}
 function removeCampaignMovement(w){
+ removeLateExtension(w);
  removeScaleRoutes(w);
  removeWheelRoutes(w);
  removeProofChambers(w);
@@ -732,7 +761,7 @@ function verticalCameraStep(current,p,viewport={},dt=1/60,snap=false){
 class Game {
  constructor(stage=0,score=0){this.stage=clamp(Number(stage)||0,0,LEVELS.length-1);this.score=Number(score)||0;this.completed=false;this.startLevel(this.stage)}
  startLevel(stage){
-  this.stage=stage;this.stageStartScore=this.score;this.world=buildLevel(stage);relocateBlockedCheckpoints(this.world);addTrayGuards(this.world,stage);addCampaignMovement(this.world,stage);addSpringRoutes(this.world,stage);addPrepStations(this.world,stage);addCaramelRoutes(this.world,stage);addPressureLifts(this.world,stage);addEarlyRoof(this.world,stage);addQuetschHarvest(this.world,stage);addPendulums(this.world,stage);addProofChambers(this.world,stage);addWheelRoutes(this.world,stage);addScaleRoutes(this.world,stage);
+  this.stage=stage;this.stageStartScore=this.score;this.world=buildLevel(stage);relocateBlockedCheckpoints(this.world);addTrayGuards(this.world,stage);addCampaignMovement(this.world,stage);addSpringRoutes(this.world,stage);addPrepStations(this.world,stage);addCaramelRoutes(this.world,stage);addPressureLifts(this.world,stage);addEarlyRoof(this.world,stage);addQuetschHarvest(this.world,stage);addPendulums(this.world,stage);addProofChambers(this.world,stage);addWheelRoutes(this.world,stage);addScaleRoutes(this.world,stage);addLateExtension(this.world,stage);
   this.player={x:105,y:GROUND-PLAYER.h,w:PLAYER.w,h:PLAYER.h,vx:0,vy:0,ground:true,coyote:.12,extraJump:false,facing:1,inv:0,hearts:3,checkpoint:105,powers:{feather:false,shield:false,star:false}};
   this.gathered={};this.tokenBonus=false;this.world.target.forEach(([k])=>this.gathered[k]=0);
   this.camera=0;this.cameraY=0;this.clock=0;this.mode='play';this.pulses=[];this.hazards=[];this.events=[];this.cool=0;this.prevJump=false;this.prevAct=false;this.jumpBuffer=0;this.lastCheckpoint=-1;this.checkpointSave=null;this.lastMessage='';this.gateTip=false;this.ferryHint=false;this.liftHint=false;this.beltHint=false;this.pressureSuppress=false;this.proofSuppress=false;this.wheelSuppress=false;this.scaleSuppress=false;this.wheelExit=null;this.completed=false;
@@ -819,6 +848,7 @@ class Game {
   const scaleQ=(w.scaleRoutes||[]).find(q=>scaleStartNear(p,q)||scaleSelected(p,q));const scalePad=scaleQ&&scaleSelected(p,scaleQ);if(input.act&&!this.prevAct&&scaleQ){this.scaleSuppress=true;if(!scaleQ.active){scaleQ.active=true;this.emit('scaleStart',{id:scaleQ.id});}else if(scalePad){scalePad.chosen=!scalePad.chosen;this.emit('scaleWeight',{id:scaleQ.id,grams:scalePad.grams,chosen:scalePad.chosen,total:scaleWeight(scaleQ),target:scaleQ.target});}}
   const wheelStart=input.act&&!this.prevAct&&(w.wheelRoutes||[]).find(q=>!q.active&&wheelLeverNear(p,q));if(wheelStart){this.wheelSuppress=true;wheelStart.active=true;wheelStart.start=this.clock;for(const b of wheelStart.baskets){const pose=wheelPose(wheelStart,b.id,this.clock);b.x=pose.x;b.y=pose.y;b.ridingFrom=null;}this.emit('wheelStart',{id:wheelStart.id});}
   moveWheels(this);moveScales(this,dt);
+  for(const z of w.lateExtension?.banks||[])if(!z.notice&&p.x+p.w/2>=z.x-70&&p.x+p.w/2<z.x+350){z.notice=true;this.msg(z.kind==='yard'?'Neuer Backhof: bewegliches Backblech und hohe Zutat. Rollgebäck warnt vor dem Anlauf!':'Neue Ofenhalle: Sprungkissen bringt dich zur höchsten Zutat. Bei Dampf gelb/rot warten!');}
   // Move ferries before collision; a supported player's local deck position is
   // carried exactly by the deck delta, without changing jump/ground checkpoint.
   for(const f of w.ferries){
@@ -1064,5 +1094,5 @@ class Game {
  restart(){this.score=this.stageStartScore;this.startLevel(this.stage)}
  next(){if((this.mode==='clear'||this.mode==='recipe'&&this.completed)&&this.stage<LEVELS.length-1){this.startLevel(this.stage+1);return true}return false}
 }
-return {Game,SCALE_LEVELS,addScaleRoutes,removeScaleRoutes,scaleWeight,scaleStartNear,scaleSelected,scaleAboard,activeScalePlatforms,moveScales,WHEEL_LEVELS,wheelPose,wheelLeverNear,wheelAboard,wheelSide,wheelBoardCandidate,addWheelRoutes,removeWheelRoutes,activeWheelBaskets,moveWheels,PROOF_LEVELS,addProofChambers,removeProofChambers,proofNear,proofOn,activeProofSteps,updateProofChambers,pendulumPose,pendulumHits,addPendulums,removePendulums,PENDULUM_LEVELS,harvestPose,harvestReach,addQuetschHarvest,sortSelected,sortBinX,stationNear,holdStation,createGamepadInput,renderSfx,createWarningCue,verticalCameraWindow,verticalCameraStep,SPRITE_HEIGHT,addEarlyRoof,removeEarlyRoof,createInputLatch,addCaramelRoutes,removeCaramelRoutes,addPressureLifts,removePressureLifts,pressureProgress,LEVELS,NAMES,W,H,GROUND,SAVE,PLAYER,buildLevel,hit,isFinal,dronePose,migrateSave,hopperPose,ventPose,BOSS_LABELS,bossAttack,bossCap,liftPose,windPose,trayPose,addTrayGuards,removeTrayGuards,addCampaignMovement,addSpringRoutes,removeCampaignMovement,addPrepStations,stationPosition,stationRequirements,gliderPose,stepRoller,visibleTileStart,gateBarrierX,relocateBlockedCheckpoints};
+return {Game,LATE_EXTENSIONS,addLateExtension,removeLateExtension,SCALE_LEVELS,addScaleRoutes,removeScaleRoutes,scaleWeight,scaleStartNear,scaleSelected,scaleAboard,activeScalePlatforms,moveScales,WHEEL_LEVELS,wheelPose,wheelLeverNear,wheelAboard,wheelSide,wheelBoardCandidate,addWheelRoutes,removeWheelRoutes,activeWheelBaskets,moveWheels,PROOF_LEVELS,addProofChambers,removeProofChambers,proofNear,proofOn,activeProofSteps,updateProofChambers,pendulumPose,pendulumHits,addPendulums,removePendulums,PENDULUM_LEVELS,harvestPose,harvestReach,addQuetschHarvest,sortSelected,sortBinX,stationNear,holdStation,createGamepadInput,renderSfx,createWarningCue,verticalCameraWindow,verticalCameraStep,SPRITE_HEIGHT,addEarlyRoof,removeEarlyRoof,createInputLatch,addCaramelRoutes,removeCaramelRoutes,addPressureLifts,removePressureLifts,pressureProgress,LEVELS,NAMES,W,H,GROUND,SAVE,PLAYER,buildLevel,hit,isFinal,dronePose,migrateSave,hopperPose,ventPose,BOSS_LABELS,bossAttack,bossCap,liftPose,windPose,trayPose,addTrayGuards,removeTrayGuards,addCampaignMovement,addSpringRoutes,removeCampaignMovement,addPrepStations,stationPosition,stationRequirements,gliderPose,stepRoller,visibleTileStart,gateBarrierX,relocateBlockedCheckpoints};
 });
