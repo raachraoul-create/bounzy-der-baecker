@@ -16,8 +16,12 @@ const LEVELS=[
  {name:'Schoko – Buttergasse',area:'SCHOKOBRÖTCHEN · BUTTERGASSE',target:[['butter',6],['egg',5]],length:6950,gaps:[[1310,1490],[2450,2635],[3560,3745],[4670,4860],[5800,5985]],theme:'chocolate',chapter:3},
  {name:'Schoko – Der Kakaomarkt',area:'SCHOKOBRÖTCHEN · KAKAOMARKT',target:[['chocolate',7],['sugar',3],['salt',2]],length:7200,gaps:[[1320,1500],[2400,2590],[3500,3690],[4580,4780],[5750,5945],[6400,6580]],theme:'chocolate',chapter:3},
  {name:'Der Schokoladenwächter',area:'SCHOKOBRÖTCHEN · MEISTERFINALE',target:[],length:3000,gaps:[],theme:'chocolate',boss:11,recipe:'chocolate',chapter:3},
+ {name:'Éclairs – Am Kupferkessel',area:'KONDITOREI · BRANDTEIGKÜCHE',target:[['water',4],['milk',4],['butter',4],['salt',2]],length:6800,gaps:[[1430,1610],[2620,2805],[3820,4000],[4970,5165],[5910,6100]],theme:'kettle',chapter:4},
+ {name:'Éclairs – Das Knetwerk',area:'KONDITOREI · MEHL UND EIER',target:[['flour',7],['egg',7]],length:7350,gaps:[[1370,1555],[2530,2720],[3730,3920],[4900,5100],[5980,6175],[6800,6990]],theme:'mix',chapter:4},
+ {name:'Éclairs – Die Vanillecreme',area:'KONDITOREI · CREME UND GLASUR',target:[['milk',3],['sugar',3],['egg',3],['starch',2],['vanilla',2],['chocolate',3],['cream',2]],length:7800,gaps:[[1380,1570],[2600,2795],[3820,4015],[5030,5230],[6250,6450],[7190,7385]],theme:'salon',chapter:4},
+ {name:'Der Éclairwächter',area:'KONDITOREI · MEISTERFINALE',target:[],length:3100,gaps:[],theme:'salon',boss:12,recipe:'eclair',chapter:4},
 ];
-const NAMES={milk:'Milch',egg:'Eier',butter:'Butter',flour:'Mehl',sugar:'Zucker',yeast:'Hefe',salt:'Salz',chocolate:'Schokolade',heart:'Herz',feather:'Doppelsprung',shield:'Schutzschild',star:'Sternmehl'};
+const NAMES={milk:'Milch',egg:'Eier',butter:'Butter',flour:'Mehl',sugar:'Zucker',yeast:'Hefe',salt:'Salz',chocolate:'Schokolade',water:'Wasser',starch:'Speisestärke',vanilla:'Vanille',cream:'Sahne',station:'Backstation',heart:'Herz',feather:'Doppelsprung',shield:'Schutzschild',star:'Sternmehl'};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // Index of the first potentially visible tile. Keep all partly visible edges.
 const visibleTileStart=(origin,size,step,viewMin=0)=>Math.max(0,Math.ceil((viewMin-origin-size)/step));
@@ -29,10 +33,14 @@ const isFinal=n=>!!LEVELS[n]?.boss;
 // is always inside the playable lane. Keep the introductory lane unchanged.
 const gateBarrierX=w=>w.gate-(w.expansion?5:65);
 // Legacy complete means the first recipe was earned; continue at the next chapter.
-function migrateSave(s){if(!s||![1,2,3,4,5,6,7].includes(s.version)||!Number.isInteger(s.stage)||s.stage<0||s.stage>=LEVELS.length)return null;
- if(s.version<6&&s.complete&&s.stage===5)return {...s,version:7,stage:6,complete:false,mid:null,croissant:true,brioche:false};
- if(s.version<7&&s.complete&&s.stage===9)return {...s,version:7,stage:10,complete:false,mid:null,croissant:true,brioche:true};
- return {...s,version:7,croissant:!!s.croissant||s.stage>=6,brioche:!!s.brioche||s.stage>=10};
+function migrateSave(s){
+ if(!s||![1,2,3,4,5,6,7,8].includes(s.version)||!Number.isInteger(s.stage)||s.stage<0||s.stage>=LEVELS.length)return null;
+ // Legacy completed recipes keep their entitlement and resume the next chapter.
+ if(s.version<6&&s.complete&&s.stage===5)return {...s,version:8,stage:6,complete:false,mid:null,croissant:true,brioche:false,chocolate:false,eclair:false};
+ if(s.version<7&&s.complete&&s.stage===9)return {...s,version:8,stage:10,complete:false,mid:null,croissant:true,brioche:true,chocolate:false,eclair:false};
+ if(s.version<8&&s.complete&&s.stage===13)return {...s,version:8,stage:14,complete:false,mid:null,croissant:true,brioche:true,chocolate:true,eclair:false};
+ if(s.version<8&&s.stage>=14)return null;
+ return {...s,version:8,croissant:!!s.croissant||s.stage>=6,brioche:!!s.brioche||s.stage>=10,chocolate:!!s.chocolate||s.stage>=14,eclair:!!s.eclair||!!(s.complete&&s.stage===17)};
 }
 // A predictable, non-homing flight. Above the walking lane, clearly warns before a
 // fixed downward sweep, then retreats; only the marked sweep can hurt Bounzy.
@@ -160,13 +168,13 @@ function buildLevel(n){
   const q=ranges.find(([l,r])=>r-l>=100);if(!q){enemies.splice(i,1);continue;}
   e.left=clamp(e.x-105,q[0],q[1]-100);e.right=Math.min(q[1],e.left+230);e.x=clamp(e.x,e.left,e.right);
  }
- const boss=isFinal(n)?{x:1990,y:GROUND-154,w:174,h:154,hp:d.boss,max:d.boss,clock:0,phase:'closed',phaseClock:0,open:false,stun:0,active:false,done:false,round:0,attackKind:'roll',warningX:0,openHits:0,openCap:2,master:n>=9,...(n===13?{ultimate:true}:{})}:null;
+ const boss=isFinal(n)?{x:1990,y:GROUND-154,w:174,h:154,hp:d.boss,max:d.boss,clock:0,phase:'closed',phaseClock:0,open:false,stun:0,active:false,done:false,round:0,attackKind:'roll',warningX:0,openHits:0,openCap:2,master:n>=9,...(n===13?{ultimate:true}:n===17?{ultimate:true,eclair:true,warningX2:0}:{})}:null;
  return expandWorld({...d,floor,platforms,routes,items,powerups,enemies,drones,tokens,ferries,checkpoints,boss,vents:[],lifts:[],conveyors:[],gate:d.length-100,final:isFinal(n)},n);
 }
 
 // Every pre-existing item, route, checkpoint and pickup retains its position and ID.
 // Expanded sections begin strictly after the former finish, even for mid-level saves.
-const EXTRA_SECTIONS=[0,2,2,3,3,0,3,4,4,0,5,5,6,0];
+const EXTRA_SECTIONS=[0,2,2,3,3,0,3,4,4,0,5,5,6,0,4,5,6,0];
 function expandWorld(w,n){
  const sections=EXTRA_SECTIONS[n]||0;if(!sections)return w;
  const initialLength=w.length,keys=w.target.map(v=>v[0]),counts=new Map(w.target);w.target=w.target.map(a=>[...a]);let end=initialLength;
@@ -291,7 +299,7 @@ function relocateBlockedCheckpoints(w){
   if(nearest!==null)c.x=nearest;
  }
 }
-function addTrayGuards(w,n){if(![7,8,10,11,12].includes(n))return;
+function addTrayGuards(w,n){if(![7,8,10,11,12,15,16].includes(n))return;
  const ordinary=w.enemies.filter(e=>e.id>=2000&&e.id<3000&&!e.hopper);
  // Two in the Brioche late worlds, three in the more advanced chocolate branch.
  for(const [j,e] of ordinary.entries())if(j%2===0){e.trayGuard=true;e.guardPhase=(j*1.17+n*.31)%4.8;e.guardState='closed';e.guardNotice=false;}
@@ -299,7 +307,7 @@ function addTrayGuards(w,n){if(![7,8,10,11,12].includes(n))return;
 function removeTrayGuards(w){for(const e of w.enemies){delete e.trayGuard;delete e.guardPhase;delete e.guardState;delete e.guardNotice;}}
 // New campaign-only movement: one real moving rung and a deliberately
 // telegraphed dough roller per selected advanced ingredient world.
-const ACTIVE_MECHANICS=[3,4,6,7,8,10,11,12];
+const ACTIVE_MECHANICS=[3,4,6,7,8,10,11,12,14,15,16];
 function gliderPose(q,t){return q.baseX+Math.sin(t*2*Math.PI/q.period)*q.travel;}
 function addCampaignMovement(w,n){
  if(!ACTIVE_MECHANICS.includes(n))return;
@@ -312,7 +320,7 @@ function addCampaignMovement(w,n){
 // Higher routes in later chapters now have a real bakery springboard.
 // A normal grounded jump on the cushion is stronger; no automatic launch
 // and no compulsory feather. Existing ingredient IDs and save schema remain stable.
-const SPRING_ROUTES={7:[1],8:[2],10:[1],11:[2],12:[1,2]};
+const SPRING_ROUTES={7:[1],8:[2],10:[1],11:[2],12:[1,2],14:[1],15:[1,2],16:[1,2]};
 function addSpringRoutes(w,n){
  const routes=SPRING_ROUTES[n];if(!routes)return;
  for(const ri of routes){
@@ -356,16 +364,85 @@ function stepRoller(e,p,right,dt){
   e.rollClock+=dt;if(e.rollClock>=1.42){e.rollState='patrol';e.rollClock=1.75;}
  }
 }
+// Éclair chapter: actual in-world preparation tasks, not another menu.
+// Earlier fourteen worlds contain none of these objects or save fields.
+const PREP_STAGES={
+ 14:[{bank:0,title:'Wasser bereitstellen',art:'station-kettle',type:'heat',period:1.55,lo:.57,hi:.90,hits:1},
+     {bank:-1,title:'Brandteig-Grundlage',art:'station-kettle',type:'heat',period:1.45,lo:.60,hi:.87,hits:1}],
+ 15:[{bank:0,title:'Mehl sieben',art:'station-mix',type:'rhythm',period:1.75,lo:.37,hi:.72,hits:2},
+     {bank:3,title:'Eier einarbeiten',art:'station-mix',type:'rhythm',period:1.55,lo:.43,hi:.73,hits:3},
+     {bank:-1,title:'Brandteig spritzen',art:'station-mix',type:'rhythm',period:1.45,lo:.44,hi:.74,hits:3}],
+ 16:[{bank:0,title:'Milch erwärmen',art:'station-finish',type:'heat',period:1.35,lo:.60,hi:.87,hits:1},
+     {bank:4,title:'Creme mit Vanille rühren',art:'station-finish',type:'rhythm',period:1.32,lo:.44,hi:.75,hits:4},
+     {bank:-1,title:'Schokoladenglasur',art:'station-finish',type:'heat',period:1.25,lo:.63,hi:.90,hits:1}]
+};
+function addPrepStations(w,n){
+ const defs=PREP_STAGES[n];if(!defs)return;
+ w.stations=[];w.stationGates=[];
+ defs.forEach((v,id)=>{
+  const bank=v.bank<0?w.floor.at(-1):w.floor[v.bank],gateX=v.bank<0?null:bank.x+bank.w-38;
+  const x=gateX===null?w.gate-160:gateX-176;
+  const req=w.items.filter(i=>gateX===null||i.x+i.w<=gateX).map(i=>i.id);
+  const s={...v,id,x:x-65,y:GROUND-112,w:130,h:112,center:x,key:'station',required:req,gateX,done:false,available:false,near:false,heat:0,heating:false,progress:0,timingStart:null,lastBeat:-1,noticed:false};
+  w.stations.push(s);
+  if(gateX!==null){const fullH=GROUND+790;w.stationGates.push({id,x:gateX,y:-700,w:36,h:fullH,fullH,opened:false,travel:0,type:'prepGate'});}
+  // Give the player a real safe work area, not an unavoidable simultaneous
+  // attack. Remove only foes, steam, and conveyor portions overlapping the
+  // new station in these NEW worlds, never earlier geometry.
+  w.enemies=w.enemies.filter(e=>e.right+e.w<x-175||e.left>x+175);
+  w.drones=w.drones.filter(d=>Math.abs(d.baseX-x)>250);
+  w.vents=w.vents.filter(q=>q.x+q.w<x-170||q.x>x+170);
+  w.conveyors=w.conveyors.filter(q=>q.x+q.w<x-145||q.x>x+145);
+ });
+}
+function stationPosition(s,t){
+ if(s.type==='heat')return {value:clamp(s.heat,0,1.08),beat:0,inside:s.heat>=s.lo&&s.heat<=s.hi};
+ const cycles=s.timingStart===null?0:Math.max(0,(t-s.timingStart)/s.period),beat=Math.floor(cycles),value=cycles-beat;
+ return {value,beat,inside:value>=s.lo&&value<=s.hi};
+}
+function stationItem(w,id){const i=w.items[id];return i?.id===id?i:w.items.find(q=>q.id===id);}
+function stationRequirements(w,s){return s.required.every(id=>!!stationItem(w,id)?.taken);}
+function stationDone(g,s){
+ if(s.done)return;
+ s.done=true;s.heating=false;s.heat=0;s.progress=s.hits;s.timingStart=null;s.near=false;
+ const q=g.world.stationGates.find(v=>v.id===s.id);if(q)q.opened=true;
+ g.score+=160;g.emit('stationComplete',{id:s.id,title:s.title,x:s.center,y:GROUND-75});g.checkpointSave=g.snapshot();
+}
+function updateStations(g,input,edge,release,dt){
+ const w=g.world,p=g.player;
+ for(const q of w.stationGates||[])if(q.opened&&q.travel<1){q.travel=Math.min(1,q.travel+dt*1.65);q.h=q.fullH*(1-q.travel);}
+ for(const s of w.stations||[]){
+  if(s.done)continue;
+  const near=!!(p.ground&&Math.abs(p.y+p.h-GROUND)<4&&Math.abs(p.x+p.w/2-s.center)<=100&&Math.abs(p.vx)<=135);
+  s.near=near;s.available=stationRequirements(w,s);
+  if(!near){
+   if(s.heating){s.heating=false;s.heat=0;}
+   if(s.type==='rhythm'){s.timingStart=null;s.lastBeat=-1;}
+   s.noticed=false;continue;
+  }
+  if(!s.available){if(edge){let missing=s.required.filter(id=>!stationItem(w,id)?.taken).length;g.msg(s.title+': Es fehlen '+missing+' Zutaten auf diesem Weg.');}continue;}
+  if(!s.noticed){s.noticed=true;g.msg(s.type==='heat'?s.title+': ANGRIFF halten und im grünen Bereich LOSLASSEN.':s.title+': ANGRIFF im grünen Bereich kurz TIPPEN ('+s.hits+' Treffer).');}
+  if(s.type==='heat'){
+   if(edge){s.heating=true;s.heat=0;}
+   if(s.heating&&input.act){s.heat+=dt/s.period;if(s.heat>1.08){s.heating=false;s.heat=0;g.emit('stationMiss',{id:s.id,title:s.title,reason:'Zu heiß – neu versuchen.'});}}
+   if(s.heating&&release){const ok=stationPosition(s,g.clock).inside;s.heating=false;if(ok)stationDone(g,s);else{s.heat=0;g.emit('stationMiss',{id:s.id,title:s.title,reason:'Zu früh oder zu spät – neu versuchen.'});}}
+  }else{
+   if(s.timingStart===null)s.timingStart=g.clock;
+   if(edge){const q=stationPosition(s,g.clock);if(q.inside&&q.beat!==s.lastBeat){s.lastBeat=q.beat;s.progress++;g.emit('stationBeat',{id:s.id,title:s.title,progress:s.progress,total:s.hits});if(s.progress>=s.hits)stationDone(g,s);}
+    else if(q.beat!==s.lastBeat){s.progress=Math.max(0,s.progress-1);g.emit('stationMiss',{id:s.id,title:s.title,reason:'Warte auf Grün und tippe kurz.'});}}
+  }
+ }
+}
 function windPose(v,t){const c=((t+v.phase)%5.2+5.2)%5.2;return c>=1.15&&c<2.2?'warning':c>=2.2&&c<3.8?'gust':'calm';}
 function ventPose(v,t){const c=((t+v.phase)%4.5+4.5)%4.5;return c>=2.2&&c<3.2?'warning':c>=3.2&&c<3.92?'burst':'cool';}
-const BOSS_LABELS={roll:'TEIGROLLE · SPRINGEN',air:'FLUGGEBÄCK · AM BODEN BLEIBEN',steam:'DAMPF · AUS DER MARKIERUNG',double:'DOPPELROLLE · ZWEIMAL AUFPASSEN'};
-function bossAttack(b){const seq=b.ultimate?['steam','double','air','roll','steam','double']:b.master?['roll','air','steam','double']:b.hp<=3?['roll','air','steam']:['roll','air','roll'];return seq[b.round%seq.length];}
-function bossWarning(b,p){b.phase='warning';b.phaseClock=0;b.attackKind=bossAttack(b);b.warningX=clamp(Math.round((p.x+p.w/2-52)/20)*20,b.x-650,b.x-116);b.open=false;}
+const BOSS_LABELS={roll:'TEIGROLLE · SPRINGEN',air:'FLUGGEBÄCK · AM BODEN BLEIBEN',steam:'DAMPF · AUS DER MARKIERUNG',double:'DOPPELROLLE · ZWEIMAL AUFPASSEN',steamPair:'DOPPELDAMPF · ZUR FREIEN SEITE'};
+function bossAttack(b){const seq=b.eclair?['steamPair','roll','air','double','steamPair','air']:b.ultimate?['steam','double','air','roll','steam','double']:b.master?['roll','air','steam','double']:b.hp<=3?['roll','air','steam']:['roll','air','roll'];return seq[b.round%seq.length];}
+function bossWarning(b,p){b.phase='warning';b.phaseClock=0;b.attackKind=bossAttack(b);b.warningX=clamp(Math.round((p.x+p.w/2-52)/20)*20,b.x-650,b.x-116);if(b.eclair&&b.attackKind==='steamPair'){b.warningX2=b.warningX+158<=b.x-116?b.warningX+158:b.warningX-158;}b.open=false;}
 function bossCap(b){return b.ultimate&&b.hp<=5||b.master&&b.hp<=3?1:2;}
 class Game {
  constructor(stage=0,score=0){this.stage=clamp(Number(stage)||0,0,LEVELS.length-1);this.score=Number(score)||0;this.completed=false;this.startLevel(this.stage)}
  startLevel(stage){
-  this.stage=stage;this.stageStartScore=this.score;this.world=buildLevel(stage);relocateBlockedCheckpoints(this.world);addTrayGuards(this.world,stage);addCampaignMovement(this.world,stage);addSpringRoutes(this.world,stage);
+  this.stage=stage;this.stageStartScore=this.score;this.world=buildLevel(stage);relocateBlockedCheckpoints(this.world);addTrayGuards(this.world,stage);addCampaignMovement(this.world,stage);addSpringRoutes(this.world,stage);addPrepStations(this.world,stage);
   this.player={x:105,y:GROUND-PLAYER.h,w:PLAYER.w,h:PLAYER.h,vx:0,vy:0,ground:true,coyote:.12,extraJump:false,facing:1,inv:0,hearts:3,checkpoint:105,powers:{feather:false,shield:false,star:false}};
   this.gathered={};this.tokenBonus=false;this.world.target.forEach(([k])=>this.gathered[k]=0);
   this.camera=0;this.cameraY=0;this.clock=0;this.mode='play';this.pulses=[];this.hazards=[];this.events=[];this.cool=0;this.prevJump=false;this.prevAct=false;this.jumpBuffer=0;this.lastCheckpoint=-1;this.checkpointSave=null;this.lastMessage='';this.gateTip=false;this.ferryHint=false;this.liftHint=false;this.beltHint=false;this.completed=false;
@@ -376,14 +453,19 @@ class Game {
  get tokenTotal(){return this.world.tokens.length}
  get nextObjective(){
   if(this.world.final)return null;
-  const x=this.player.x;let best=null,min=Infinity;
-  // Stable first-on-tie selection, without allocating/sorting twice per frame.
-  for(const item of this.world.items)if(!item.taken){const distance=Math.abs(item.x-x);if(distance<min){min=distance;best=item;}}
+  const x=this.player.x,w=this.world;let best=null,min=Infinity;
+  // A locked preparation gate first requests missing local ingredients, then
+  // directs the player to its real station. No arrow points through that gate.
+  const station=w.stations?.find(q=>!q.done&&q.gateX!==null&&this.player.x<q.gateX);
+  if(station&&stationRequirements(w,station))return station;
+  for(const item of w.items)if(!item.taken&&(!station||station.required.includes(item.id))){const distance=Math.abs(item.x-x);if(distance<min){min=distance;best=item;}}
+  if(!best&&w.stations)return w.stations.find(q=>!q.done)||null;
   return best;
  }
+
  snapshot(){
    const w=this.world,p=this.player;
-   return {stage:this.stage,score:this.score,stageStartScore:this.stageStartScore,checkpoint:this.lastCheckpoint,items:w.items.filter(i=>i.taken).map(i=>i.id),tokens:w.tokens.filter(t=>t.taken).map(t=>t.id),ferries:w.ferries.filter(f=>f.used).map(f=>f.id),lifts:w.lifts.filter(l=>l.used).map(l=>l.id),tokenBonus:this.tokenBonus,...(w.shutters?{openedShutters:w.shutters.filter(q=>q.opened).map(q=>q.id)}:{}),...(w.crumbRoutes?{completedCrumbRoutes:w.crumbRoutes.filter(q=>q.done).map(q=>q.id)}:{}),powersTaken:w.powerups.map((i,n)=>i.taken?n:-1).filter(i=>i>=0),powers:{...p.powers},hearts:p.hearts};
+   return {stage:this.stage,score:this.score,stageStartScore:this.stageStartScore,checkpoint:this.lastCheckpoint,items:w.items.filter(i=>i.taken).map(i=>i.id),tokens:w.tokens.filter(t=>t.taken).map(t=>t.id),ferries:w.ferries.filter(f=>f.used).map(f=>f.id),lifts:w.lifts.filter(l=>l.used).map(l=>l.id),tokenBonus:this.tokenBonus,...(w.shutters?{openedShutters:w.shutters.filter(q=>q.opened).map(q=>q.id)}:{}),...(w.crumbRoutes?{completedCrumbRoutes:w.crumbRoutes.filter(q=>q.done).map(q=>q.id)}:{}),...(w.stations?{finishedStations:w.stations.filter(q=>q.done).map(q=>q.id)}:{}),powersTaken:w.powerups.map((i,n)=>i.taken?n:-1).filter(i=>i>=0),powers:{...p.powers},hearts:p.hearts};
  }
  restore(saved,refill=false){
    if(!saved||saved.stage!==this.stage||this.world.final)return false;
@@ -391,7 +473,6 @@ class Game {
    if(!Array.isArray(saved.items)||!Array.isArray(saved.powersTaken))return false;
    const ci=Number.isInteger(saved.checkpoint)?saved.checkpoint:-1;
    this.lastCheckpoint=ci>=0&&ci<w.checkpoints.length?ci:-1;
-   const chosen=w.checkpoints[this.lastCheckpoint];
    const taken=new Set(saved.items.filter(Number.isInteger)),powersTaken=new Set(saved.powersTaken.filter(Number.isInteger));
    w.target.forEach(([k])=>this.gathered[k]=0);
    w.items.forEach(i=>{i.taken=taken.has(i.id);if(i.taken)this.gathered[i.key]++});
@@ -403,6 +484,12 @@ class Game {
    for(const q of w.shutters||[]){q.opened=opens.has(q.id);q.h=q.opened?0:q.height;q.y=GROUND-q.h;}
    const crumbsDone=new Set(Array.isArray(saved.completedCrumbRoutes)?saved.completedCrumbRoutes.filter(Number.isInteger):[]);
    for(const r of w.crumbRoutes||[]){r.done=crumbsDone.has(r.id);r.next=0;r.deadline=0;r.steps.forEach(q=>{q.state='solid';q.until=0;});}
+   if(w.stations){
+    const done=new Set(Array.isArray(saved.finishedStations)?saved.finishedStations.filter(Number.isInteger):[]);
+    for(const s of w.stations){s.done=done.has(s.id)&&stationRequirements(w,s);s.progress=s.done?s.hits:0;const q=w.stationGates.find(q=>q.id===s.id);if(q&&s.done){q.opened=true;q.travel=1;q.h=0;}}
+    const closed=w.stationGates.find(q=>!q.opened);if(closed&&w.checkpoints[this.lastCheckpoint]?.x>closed.x)this.lastCheckpoint=w.checkpoints.filter(c=>c.x<closed.x).at(-1)?.id??-1;
+   }
+   const chosen=w.checkpoints[this.lastCheckpoint];
    this.tokenBonus=!!saved.tokenBonus&&this.tokenCount===this.tokenTotal;
    w.powerups.forEach((v,i)=>{v.taken=powersTaken.has(i)});
    w.checkpoints.forEach((v,i)=>v.active=i<=this.lastCheckpoint);
@@ -420,7 +507,8 @@ class Game {
    this.startLevel(this.stage);this.restore(saved,true);
    this.checkpointSave=this.snapshot();
  }
- get ready(){return this.world.target.every(([k,c])=>this.gathered[k]>=c)}
+ get ready(){return this.world.target.every(([k,c])=>this.gathered[k]>=c)&&(!this.world.stations||this.world.stations.every(q=>q.done))}
+ cancelStationInput(){if(!this.world.stations)return;for(const s of this.world.stations){s.heating=false;s.heat=0;}this.prevAct=false;}
  emit(type,data={}){this.events.push({type,...data})}
  msg(t){this.lastMessage=t;this.emit('message',{text:t})}
  hurt(reason){
@@ -497,7 +585,7 @@ class Game {
   if(input.act&&this.cool<=0){
    this.cool=p.powers.star?.28:.45;this.pulses.push({x:p.x+p.w/2+p.facing*24,y:p.y+49,vx:p.facing*(p.powers.star?880:725),r:p.powers.star?32:22,age:0,life:p.powers.star?.65:.52,star:p.powers.star});this.emit('pulse');
   }
-  this.prevAct=!!input.act;
+  const actEdge=!!input.act&&!this.prevAct,actRelease=!input.act&&this.prevAct;this.prevAct=!!input.act;
   // Axis-separated collision against all solid floating stone platforms and crates.
   // Bridge tops are intentionally one-way, but all rock blocks have solid sides/undersides.
   for(const r of w.crumbRoutes||[]){
@@ -512,7 +600,7 @@ class Game {
    if(q.opened){q.h=Math.max(0,q.h-420*dt);q.y=GROUND-q.h;}
    else if(!q.noticed&&Math.abs(p.x+p.w/2-(q.x+q.w/2))<220){q.noticed=true;this.msg('Mehlsperre: ANGRIFF oder X auf das goldene Schloss. Oder nimm den hohen Weg!');}
   }
-  const blockers=[...w.floor,...w.platforms,...w.ferries,...(w.shutters||[]).filter(q=>q.h>2),...(w.crumbs||[]).filter(q=>q.state!=='down')],solids=blockers.filter(q=>!q.oneway);
+  const blockers=[...w.floor,...w.platforms,...w.ferries,...(w.shutters||[]).filter(q=>q.h>2),...(w.stationGates||[]).filter(q=>q.h>2),...(w.crumbs||[]).filter(q=>q.state!=='down')],solids=blockers.filter(q=>!q.oneway);
   // Gust cannot move a standing character, carry a rider or hurt them;
   // only the visible upper air rectangle changes horizontal velocity.
   const wind=!p.ground?(w.winds||[]).find(v=>v.active&&hit(p,v)):null;
@@ -570,6 +658,7 @@ class Game {
    if(item.key==='heart')p.hearts=Math.min(3,p.hearts+1);else{p.powers[item.key]=true;if(item.key==='feather')p.extraJump=true;}
    if(!w.final)this.checkpointSave=this.snapshot();this.emit('power',{key:item.key,x:item.x+item.w/2,y:item.y});
   }
+  if(w.stations)updateStations(this,input,actEdge,actRelease,dt);
   for(const e of w.enemies){e.stun=Math.max(0,e.stun-dt);if(e.stun){if(e.roller){e.rollState='recover';e.rollClock=0;}if(e.hopper){e.y=e.baseY;e.flight='stun';}continue;}
    const q=e.hopper?hopperPose(e,this.clock):null;if(q){e.y=e.baseY-q.height;e.flight=q.phase;
     if(!e.warned&&Math.abs(p.x-e.x)<290){e.warned=true;this.msg('Sprunggebäck: GELB = Anlauf, dann springt es! Mehlangriff stoppt es.');}}
@@ -586,15 +675,16 @@ class Game {
   }
   if(this.mode!=='play')return;
   const b=w.boss;
-  if(!w.final&&!this.ready&&p.x+p.w>gateBarrierX(w)){p.x=gateBarrierX(w)-p.w;p.vx=0;if(!this.gateTip){this.msg('Es fehlen noch Zutaten. Schau zurück!');this.gateTip=true}}
+  if(!w.final&&!this.ready&&p.x+p.w>gateBarrierX(w)){p.x=gateBarrierX(w)-p.w;p.vx=0;if(!this.gateTip){this.msg(this.amount===this.total?'Die Backstation muss noch fertig werden!':'Es fehlen noch Zutaten. Schau zurück!');this.gateTip=true}}
   if(b&&(b.active||p.x>b.x-650)&&!b.done){
    if(!b.active){b.active=true;bossWarning(b,p);this.msg('Finale: Warnung lesen, ausweichen und im goldenen Fenster mit Mehl angreifen!');this.emit('boss')}
    b.clock+=dt;b.phaseClock+=dt;b.stun=Math.max(0,b.stun-dt);const fast=b.hp<=3;
-   const span=b.phase==='warning'?(b.ultimate?1.06:b.master?1.12:1.28):b.phase==='attack'?(b.attackKind==='steam'?.82:b.attackKind==='double'?.92:.65):b.phase==='open'?(fast?1.42:1.72):.64;
+   const span=b.phase==='warning'?(b.attackKind==='steamPair'?1.35:b.ultimate?1.06:b.master?1.12:1.28):b.phase==='attack'?(b.attackKind==='steamPair'?1.18:b.attackKind==='steam'?.82:b.attackKind==='double'?.92:.65):b.phase==='open'?(fast?1.42:1.72):.64;
    if(b.phaseClock>=span){b.phaseClock=0;
     if(b.phase==='warning'){
      b.phase='attack';b.round++;const speed=b.ultimate?(fast?285:250):fast?265:b.master?235:205;
-     if(b.attackKind==='steam')this.hazards.push({kind:'steam',x:b.warningX,y:GROUND-154,w:104,h:154,age:0,life:.82});
+     if(b.attackKind==='steamPair'){this.hazards.push({kind:'steam',x:b.warningX,y:GROUND-154,w:104,h:154,age:0,life:.82});this.hazards.push({kind:'steam',x:b.warningX2,y:GROUND-154,w:104,h:154,age:-.32,life:.82});}
+     else if(b.attackKind==='steam')this.hazards.push({kind:'steam',x:b.warningX,y:GROUND-154,w:104,h:154,age:0,life:.82});
      else if(b.attackKind==='air')this.hazards.push({kind:'air',x:b.x-12,y:GROUND-172,vx:-speed,age:0,r:27});
      else{
       this.hazards.push({kind:'roll',x:b.x-12,y:GROUND-30,vx:-speed,age:0,r:23});
@@ -649,5 +739,5 @@ class Game {
  restart(){this.score=this.stageStartScore;this.startLevel(this.stage)}
  next(){if((this.mode==='clear'||this.mode==='recipe'&&this.completed)&&this.stage<LEVELS.length-1){this.startLevel(this.stage+1);return true}return false}
 }
-return {Game,LEVELS,NAMES,W,H,GROUND,SAVE,PLAYER,buildLevel,hit,isFinal,dronePose,migrateSave,hopperPose,ventPose,BOSS_LABELS,bossAttack,bossCap,liftPose,windPose,trayPose,addTrayGuards,removeTrayGuards,addCampaignMovement,addSpringRoutes,removeCampaignMovement,gliderPose,stepRoller,visibleTileStart,gateBarrierX,relocateBlockedCheckpoints};
+return {Game,LEVELS,NAMES,W,H,GROUND,SAVE,PLAYER,buildLevel,hit,isFinal,dronePose,migrateSave,hopperPose,ventPose,BOSS_LABELS,bossAttack,bossCap,liftPose,windPose,trayPose,addTrayGuards,removeTrayGuards,addCampaignMovement,addSpringRoutes,removeCampaignMovement,addPrepStations,stationPosition,stationRequirements,gliderPose,stepRoller,visibleTileStart,gateBarrierX,relocateBlockedCheckpoints};
 });
