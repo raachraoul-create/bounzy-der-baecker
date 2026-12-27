@@ -474,6 +474,67 @@ function createInputLatch(){
  function clear(){for(const k of Object.keys(raw))cancel(k);}
  return {update,sample,cancel,clear};
 }
+// Standard-mapped gamepads only, one selected pad, with hysteresis and a
+// neutral interlock after blur, pause, disconnect or device change. Never turn
+// drift or a button already held when a menu closes into a jump or attack.
+function createGamepadInput(){
+ const zero=()=>({left:false,right:false,jump:false,act:false});
+ let selected=null,armed=false,last=zero(),startHeld=false,used=false;
+ function reset(){armed=false;last=zero();startHeld=false;}
+ function readable(p){return !!p&&p.connected!==false&&p.mapping==='standard'&&p.axes&&p.axes.length>=1&&p.buttons?.length>=16;}
+ function sample(pads,enabled=true){
+  const list=Array.from(pads||[]).filter(readable),previous=selected;let pad=list.find(p=>p.index===selected);
+  if(!pad){const disconnected=previous!==null,wasUsed=used;selected=null;used=false;reset();pad=list[0];if(pad)selected=pad.index;if(disconnected)return {...zero(),connected:!!pad,disconnected:wasUsed,changed:true,start:false,jumpEdge:false,actEdge:false};}
+  if(!pad)return {...zero(),connected:false,disconnected:false,changed:false,start:false,jumpEdge:false,actEdge:false};
+  const down=i=>!!pad.buttons[i]?.pressed||Number(pad.buttons[i]?.value)>.6;
+  const x=Number.isFinite(pad.axes[0])?Math.max(-1,Math.min(1,pad.axes[0])):0;
+  const l=down(14)||x<-(last.left?.24:.42),r=down(15)||x>(last.right?.24:.42),j=down(0),a=down(1)||down(2),st=down(9);
+  const next={left:l&&!r,right:r&&!l,jump:j,act:a};
+  if(!enabled){const changed=Object.values(last).some(Boolean);reset();return {...zero(),connected:true,disconnected:false,changed,start:false,jumpEdge:false,actEdge:false};}
+  if(!armed){if(!l&&!r&&!j&&!a&&!st&&Math.abs(x)<.24)armed=true;return {...zero(),connected:true,disconnected:false,changed:false,start:false,jumpEdge:false,actEdge:false};}
+  const jumpEdge=next.jump&&!last.jump,actEdge=next.act&&!last.act,start=st&&!startHeld;
+  const changed=Object.keys(next).some(k=>next[k]!==last[k]);if(changed||start)used=true;last=next;startHeld=st;
+  return {...next,connected:true,disconnected:false,changed,start,jumpEdge,actEdge};
+ }
+ return {sample,reset};
+}
+// All game sounds are original, non-musical short synthesized sound effects.
+// A single physical-style impact/swish, not a tune; damped inharmonic partials
+// and seeded filtered noise. No downloaded samples or background music.
+const SFX_RECIPES={
+ collect:{d:.17,impact:[910,0.22,15],noise:[.12,.032,.6]},
+ token:{d:.29,impact:[1250,.3,12],metal:[.17,2.41,19]},
+ jump:{d:.18,slide:[145,300,.18],noise:[.28,.07,.45]},
+ doubleJump:{d:.23,slide:[245,520,.19],noise:[.38,.095,.64]},
+ spring:{d:.32,slide:[93,365,.33],metal:[.12,2.73,15],noise:[.13,.052,.25]},
+ pulse:{d:.23,noise:[.72,.09,.43]},
+ hurt:{d:.23,impact:[75,.35,18],noise:[.34,.04,.16]},
+ shield:{d:.24,impact:[520,.19,14],metal:[.22,2.67,16],noise:[.20,.04,.76]},
+ tray:{d:.18,impact:[290,.28,35],metal:[.19,3.27,29],noise:[.14,.026,.55]},
+ crumb:{d:.15,noise:[.75,.028,.79],impact:[170,.18,50]},
+ bossHit:{d:.22,impact:[96,.29,19],noise:[.44,.05,.33]},
+ bossShot:{d:.27,slide:[165,88,.23],noise:[.55,.105,.38]},
+ warning:{d:.26,impact:[720,.18,8],metal:[.06,2.57,19],noise:[.22,.075,.62]},
+ counter:{d:.22,impact:[373,.2,18],metal:[.15,3.04,21],noise:[.43,.055,.67]},
+ station:{d:.19,impact:[453,.29,24],metal:[.10,2.63,27],noise:[.18,.024,.52]},
+ miss:{d:.17,impact:[111,.24,27],noise:[.28,.04,.21]},
+ heart:{d:.24,impact:[210,.26,11],slide:[125,245,.14],noise:[.15,.048,.42]},
+ win:{d:.46,impact:[620,.25,7],metal:[.21,2.37,11],noise:[.13,.082,.55]},
+};
+function renderSfx(kind,rate=44100){
+ const r=SFX_RECIPES[kind]||SFX_RECIPES.collect;rate=Math.max(8000,Math.min(96000,Math.floor(rate)||44100));const n=Math.round(rate*r.d),buf=new Float32Array(n);let seed=0x9e3779b9,lo=0,phase=0;
+ for(let i=0;i<n;i++){const t=i/rate,u=t/r.d,tail=Math.min(1,(1-u)*14),attack=Math.min(1,t/.004);let v=0;
+  if(r.impact){const [f,a,decay]=r.impact;v+=a*Math.sin(2*Math.PI*f*t)*Math.exp(-t*decay);if(r.metal){const [a2,ratio,d2]=r.metal;v+=a2*Math.sin(2*Math.PI*Math.min(f*ratio,rate*.44)*t)*Math.exp(-t*d2);}}
+  if(r.slide){const [f0,f1,a]=r.slide;const f=f0+(f1-f0)*Math.min(1,u*1.25);phase+=2*Math.PI*f/rate;v+=a*Math.sin(phase)*Math.sin(Math.PI*Math.min(.999,u))*Math.exp(-u*2.7);}
+  if(r.noise){const [a,decay,high]=r.noise;seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;const white=(seed>>>0)/2147483648-1;lo+=.12*(white-lo);v+=a*(lo*(1-high)+(white-lo)*high)*Math.exp(-t/decay);}
+  buf[i]=Math.max(-.78,Math.min(.78,v*attack*tail*.72));
+ }
+ return buf;
+}
+// Within earshot, issue one new warning, not one sound per simulation frame.
+function createWarningCue(){let world=null,seen=new Set(),last=-Infinity;return {reset(){world=null;seen.clear();last=-Infinity;},sample(g){if(world!==g.world){world=g.world;seen.clear();last=-Infinity;}const p=g.player,center=p.x+p.w/2,near=x=>Math.abs(center-x)<470;const now=new Set();const b=world.boss;if(b?.active&&!b.done&&b.phase==='warning')now.add(b);
+ for(const d of world.drones||[])if(!d.stun&&d.flight==='warning'&&near(d.x+d.w/2))now.add(d);for(const e of world.enemies||[])if(!e.stun&&(e.flight==='warning'||e.rollState==='warning')&&near(e.x+e.w/2))now.add(e);for(const v of world.vents||[])if(v.flight==='warning'&&near(v.x+v.w/2))now.add(v);
+ const fresh=[...now].some(e=>!seen.has(e));seen=now;if(fresh&&g.clock-last>=.7){last=g.clock;return true;}return false;}};}
 // Selected late Konditorei routes now require authentic player-controlled lift
 // movement rather than passive waiting. The old deck, ID, support, ingredient,
 // checkpoint and one-time ride reward remain identical. Only six decks change.
@@ -857,5 +918,5 @@ class Game {
  restart(){this.score=this.stageStartScore;this.startLevel(this.stage)}
  next(){if((this.mode==='clear'||this.mode==='recipe'&&this.completed)&&this.stage<LEVELS.length-1){this.startLevel(this.stage+1);return true}return false}
 }
-return {Game,verticalCameraWindow,verticalCameraStep,SPRITE_HEIGHT,addEarlyRoof,removeEarlyRoof,createInputLatch,addCaramelRoutes,removeCaramelRoutes,addPressureLifts,removePressureLifts,pressureProgress,LEVELS,NAMES,W,H,GROUND,SAVE,PLAYER,buildLevel,hit,isFinal,dronePose,migrateSave,hopperPose,ventPose,BOSS_LABELS,bossAttack,bossCap,liftPose,windPose,trayPose,addTrayGuards,removeTrayGuards,addCampaignMovement,addSpringRoutes,removeCampaignMovement,addPrepStations,stationPosition,stationRequirements,gliderPose,stepRoller,visibleTileStart,gateBarrierX,relocateBlockedCheckpoints};
+return {Game,createGamepadInput,renderSfx,createWarningCue,verticalCameraWindow,verticalCameraStep,SPRITE_HEIGHT,addEarlyRoof,removeEarlyRoof,createInputLatch,addCaramelRoutes,removeCaramelRoutes,addPressureLifts,removePressureLifts,pressureProgress,LEVELS,NAMES,W,H,GROUND,SAVE,PLAYER,buildLevel,hit,isFinal,dronePose,migrateSave,hopperPose,ventPose,BOSS_LABELS,bossAttack,bossCap,liftPose,windPose,trayPose,addTrayGuards,removeTrayGuards,addCampaignMovement,addSpringRoutes,removeCampaignMovement,addPrepStations,stationPosition,stationRequirements,gliderPose,stepRoller,visibleTileStart,gateBarrierX,relocateBlockedCheckpoints};
 });
