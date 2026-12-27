@@ -333,6 +333,7 @@ function addSpringRoutes(w,n){
  }
 }
 function removeCampaignMovement(w){
+ removeCaramelRoutes(w);
  for(const q of w.springs||[]){
   const r=w.routes[q.route],top=r[2],item=w.items.find(i=>i.route===q.route&&i.tier===2);
   q.x=q.originalX;q.w=q.originalW;q.type='platform';top.y=q.originalTopY;if(item)item.y=q.originalItemY;
@@ -439,10 +440,38 @@ const BOSS_LABELS={roll:'TEIGROLLE · SPRINGEN',air:'FLUGGEBÄCK · AM BODEN BLE
 function bossAttack(b){const seq=b.eclair?['steamPair','roll','air','double','steamPair','air']:b.ultimate?['steam','double','air','roll','steam','double']:b.master?['roll','air','steam','double']:b.hp<=3?['roll','air','steam']:['roll','air','roll'];return seq[b.round%seq.length];}
 function bossWarning(b,p){b.phase='warning';b.phaseClock=0;b.attackKind=bossAttack(b);b.warningX=clamp(Math.round((p.x+p.w/2-52)/20)*20,b.x-650,b.x-116);if(b.eclair&&b.attackKind==='steamPair'){b.warningX2=b.warningX+158<=b.x-116?b.warningX+158:b.warningX-158;}b.open=false;}
 function bossCap(b){return b.ultimate&&b.hp<=5||b.master&&b.hp<=3?1:2;}
+// Front-end sampled input preserves actual short down/up pairs across rendering
+// stalls. A held key remains held, not a series of fabricated repeats. At most
+// one real edge per action per simulation step; pointer cancel/blur clears it.
+function createInputLatch(){
+ const actions=['jump','act'],raw={left:false,right:false,jump:false,act:false},sim={jump:false,act:false},queues={jump:[],act:[]};
+ function update(next={}){for(const k of Object.keys(raw)){const v=!!next[k];if(actions.includes(k)&&v!==raw[k]){const q=queues[k];q.push(v);if(q.length>8)q.splice(0,2);}raw[k]=v;}}
+ function sample(){const out={left:raw.left,right:raw.right,jump:false,act:false};for(const k of actions){sim[k]=queues[k].length?queues[k].shift():raw[k];out[k]=sim[k];}return out;}
+ function cancel(k){if(actions.includes(k)){queues[k].length=0;sim[k]=raw[k]=false;}else if(k==='left'||k==='right')raw[k]=false;}
+ function clear(){for(const k of Object.keys(raw))cancel(k);}
+ return {update,sample,cancel,clear};
+}
+// Four genuine unstable mid-route platforms, only in the new Konditorei.
+// A spring still gives the existing boost during its visible usable window;
+// when the caramel crumbles it is physically absent, then reforms. No damage,
+// score, irreversible state or checkpoint/item ID change comes from the slab.
+const CARAMEL_ROUTES={14:[{route:2,hold:1.15}],15:[{route:2,hold:.96}],16:[{route:1,hold:.84},{route:2,hold:.74}]};
+function addCaramelRoutes(w,n){const defs=CARAMEL_ROUTES[n];if(!defs)return;
+ for(const d of defs){const r=w.routes[d.route],q=r?.[1];if(!q||!['platform','spring'].includes(q.type)||w.items.some(i=>i.route===d.route&&i.tier===1))continue;
+  const safe=w.floor.find(f=>q.x-45>=f.x&&q.x+q.w+45<=f.x+f.w);if(!safe)continue;
+  Object.assign(q,{caramel:true,caramelState:'solid',caramelHold:d.hold,caramelUntil:0,caramelNotice:false,caramelBaseOneway:!!q.oneway,oneway:true});(w.caramelPlatforms||=[]).push(q);
+ }
+}
+function removeCaramelRoutes(w){for(const q of w.caramelPlatforms||[]){if(!q.caramelBaseOneway)delete q.oneway;for(const k of ['caramel','caramelState','caramelHold','caramelUntil','caramelNotice','caramelBaseOneway'])delete q[k];}delete w.caramelPlatforms;}
+function updateCaramel(g){const p=g.player;for(const q of g.world.caramelPlatforms||[]){
+ if(q.caramelState==='cracking'&&g.clock>=q.caramelUntil){const fell=p.ground&&Math.abs(p.y+p.h-q.y)<3&&p.x+p.w-5>q.x&&p.x+5<q.x+q.w;q.caramelState='down';q.caramelUntil=g.clock+2.35;g.emit('caramelBreak',{x:q.x+q.w/2,y:q.y,route:q.route,fell});}
+ else if(q.caramelState==='down'&&g.clock>=q.caramelUntil){q.caramelState='solid';q.caramelUntil=0;}
+ if(!q.caramelNotice&&Math.abs(p.x+p.w/2-q.x-q.w/2)<240&&Math.abs(p.y+p.h-q.y)<285){q.caramelNotice=true;g.msg(q.type==='spring'?'Karamell-Sprungkissen: Auf der Waffel landen und sofort SPRUNG drücken! Sie kommt zurück.':'Karamell-Waffel: Sie bricht nach dem Landen. Schnell zum oberen Podest springen! Sie kommt zurück.');}
+}}
 class Game {
  constructor(stage=0,score=0){this.stage=clamp(Number(stage)||0,0,LEVELS.length-1);this.score=Number(score)||0;this.completed=false;this.startLevel(this.stage)}
  startLevel(stage){
-  this.stage=stage;this.stageStartScore=this.score;this.world=buildLevel(stage);relocateBlockedCheckpoints(this.world);addTrayGuards(this.world,stage);addCampaignMovement(this.world,stage);addSpringRoutes(this.world,stage);addPrepStations(this.world,stage);
+  this.stage=stage;this.stageStartScore=this.score;this.world=buildLevel(stage);relocateBlockedCheckpoints(this.world);addTrayGuards(this.world,stage);addCampaignMovement(this.world,stage);addSpringRoutes(this.world,stage);addPrepStations(this.world,stage);addCaramelRoutes(this.world,stage);
   this.player={x:105,y:GROUND-PLAYER.h,w:PLAYER.w,h:PLAYER.h,vx:0,vy:0,ground:true,coyote:.12,extraJump:false,facing:1,inv:0,hearts:3,checkpoint:105,powers:{feather:false,shield:false,star:false}};
   this.gathered={};this.tokenBonus=false;this.world.target.forEach(([k])=>this.gathered[k]=0);
   this.camera=0;this.cameraY=0;this.clock=0;this.mode='play';this.pulses=[];this.hazards=[];this.events=[];this.cool=0;this.prevJump=false;this.prevAct=false;this.jumpBuffer=0;this.lastCheckpoint=-1;this.checkpointSave=null;this.lastMessage='';this.gateTip=false;this.ferryHint=false;this.liftHint=false;this.beltHint=false;this.completed=false;
@@ -508,6 +537,7 @@ class Game {
    this.checkpointSave=this.snapshot();
  }
  get ready(){return this.world.target.every(([k,c])=>this.gathered[k]>=c)&&(!this.world.stations||this.world.stations.every(q=>q.done))}
+ cancelControls(){this.cancelStationInput();this.prevJump=false;this.prevAct=false;this.jumpBuffer=0;}
  cancelStationInput(){if(!this.world.stations)return;for(const s of this.world.stations){s.heating=false;s.heat=0;}this.prevAct=false;}
  emit(type,data={}){this.events.push({type,...data})}
  msg(t){this.lastMessage=t;this.emit('message',{text:t})}
@@ -557,7 +587,8 @@ class Game {
    q.x=gliderPose(q,this.clock);if(aboard)p.x+=q.x-previous;
    if(!q.gliderNotice&&Math.abs(p.x+p.w/2-q.x-q.w/2)<190){q.gliderNotice=true;this.msg('Backblech-Schlitten: Spring auf das bewegte Backblech, fahr mit und spring zum nächsten Podest.');}
   }
-  const spring=p.ground&&(w.springs||[]).find(q=>Math.abs(p.y+p.h-q.y)<2&&p.x+p.w-5>q.x&&p.x+5<q.x+q.w);
+  updateCaramel(this);
+ const spring=p.ground&&(w.springs||[]).find(q=>q.caramelState!=='down'&&Math.abs(p.y+p.h-q.y)<2&&p.x+p.w-5>q.x&&p.x+5<q.x+q.w);
   for(const q of w.springs||[]){
    q.springFlash=Math.max(0,(q.springFlash||0)-dt);
    if(spring===q&&!q.springReady){q.springReady=true;this.msg('Sprungkissen bereit! Jetzt SPRUNG drücken und zur hohen Zutat lenken.');}else if(spring!==q)q.springReady=false;
@@ -600,7 +631,7 @@ class Game {
    if(q.opened){q.h=Math.max(0,q.h-420*dt);q.y=GROUND-q.h;}
    else if(!q.noticed&&Math.abs(p.x+p.w/2-(q.x+q.w/2))<220){q.noticed=true;this.msg('Mehlsperre: ANGRIFF oder X auf das goldene Schloss. Oder nimm den hohen Weg!');}
   }
-  const blockers=[...w.floor,...w.platforms,...w.ferries,...(w.shutters||[]).filter(q=>q.h>2),...(w.stationGates||[]).filter(q=>q.h>2),...(w.crumbs||[]).filter(q=>q.state!=='down')],solids=blockers.filter(q=>!q.oneway);
+  const blockers=[...w.floor,...w.platforms.filter(q=>q.caramelState!=='down'),...w.ferries,...(w.shutters||[]).filter(q=>q.h>2),...(w.stationGates||[]).filter(q=>q.h>2),...(w.crumbs||[]).filter(q=>q.state!=='down')],solids=blockers.filter(q=>!q.oneway);
   // Gust cannot move a standing character, carry a rider or hurt them;
   // only the visible upper air rectangle changes horizontal velocity.
   const wind=!p.ground?(w.winds||[]).find(v=>v.active&&hit(p,v)):null;
@@ -617,6 +648,7 @@ class Game {
   if(p.vy>=0){
    const q=candidates.filter(q=>oldY+p.h<=q.y+7&&p.y+p.h>=q.y).sort((a,b)=>a.y-b.y)[0];
    if(q){p.y=q.y-p.h;p.vy=0;p.ground=true;
+    if(q.caramel&&q.caramelState==='solid'){q.caramelState='cracking';q.caramelUntil=this.clock+q.caramelHold;this.emit('caramelCrack',{x:q.x+q.w/2,y:q.y,route:q.route});}
     if(q.type==='crumb'&&q.state==='solid'){
      q.state='cracking';q.until=this.clock+q.hold;this.emit('crumbCrack',{x:q.x+q.w/2,y:q.y,part:q.part,id:q.routeId});
      const route=(w.crumbRoutes||[]).find(r=>r.id===q.routeId);
@@ -739,5 +771,5 @@ class Game {
  restart(){this.score=this.stageStartScore;this.startLevel(this.stage)}
  next(){if((this.mode==='clear'||this.mode==='recipe'&&this.completed)&&this.stage<LEVELS.length-1){this.startLevel(this.stage+1);return true}return false}
 }
-return {Game,LEVELS,NAMES,W,H,GROUND,SAVE,PLAYER,buildLevel,hit,isFinal,dronePose,migrateSave,hopperPose,ventPose,BOSS_LABELS,bossAttack,bossCap,liftPose,windPose,trayPose,addTrayGuards,removeTrayGuards,addCampaignMovement,addSpringRoutes,removeCampaignMovement,addPrepStations,stationPosition,stationRequirements,gliderPose,stepRoller,visibleTileStart,gateBarrierX,relocateBlockedCheckpoints};
+return {Game,createInputLatch,addCaramelRoutes,removeCaramelRoutes,LEVELS,NAMES,W,H,GROUND,SAVE,PLAYER,buildLevel,hit,isFinal,dronePose,migrateSave,hopperPose,ventPose,BOSS_LABELS,bossAttack,bossCap,liftPose,windPose,trayPose,addTrayGuards,removeTrayGuards,addCampaignMovement,addSpringRoutes,removeCampaignMovement,addPrepStations,stationPosition,stationRequirements,gliderPose,stepRoller,visibleTileStart,gateBarrierX,relocateBlockedCheckpoints};
 });

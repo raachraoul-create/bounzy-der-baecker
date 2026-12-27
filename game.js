@@ -1,18 +1,25 @@
 'use strict';
 (()=>{
-const {Game,LEVELS,NAMES,GROUND,SAVE,isFinal,migrateSave,BOSS_LABELS,dronePose,trayPose,stationPosition,removeTrayGuards,removeCampaignMovement,visibleTileStart,gateBarrierX}=window.BounzyEngine;const FB=window.BounzyFeedback,MR=window.BounzyMaster,SC=window.BounzySchool,PR=window.BounzyProgress,WS=window.BounzyWorkshop,DR=window.BounzyDelivery,PU=window.BounzyPuzzles;
+const {Game,createInputLatch,LEVELS,NAMES,GROUND,SAVE,isFinal,migrateSave,BOSS_LABELS,dronePose,trayPose,stationPosition,removeTrayGuards,removeCampaignMovement,visibleTileStart,gateBarrierX}=window.BounzyEngine;const FB=window.BounzyFeedback,MR=window.BounzyMaster,SC=window.BounzySchool,PR=window.BounzyProgress,WS=window.BounzyWorkshop,DR=window.BounzyDelivery,PU=window.BounzyPuzzles;
 const $=id=>document.getElementById(id);
 const canvas=$('canvas'),ctx=canvas.getContext('2d',{alpha:false});let W=1280,H=720,worldOffset=0,portrait=false;
-let redrawDirty=true;const art={};const names=['chef-idle','chef-run','chef-jump','chef-run1','chef-run2','chef-run3','chef-air1','chef-air2','chef-win','milk','egg','butter','flour','oven','pastry','ground','crate','sign','flowers','bridge','portal','sugar','salt','yeast','heart','feather','shield','star','stone-depth','brioche','swirl','checkpoint','dough-roll','ferry','village','farm','mill','castle','bakery','chocolate-market','chocolate','butter-lane','chocolate-arena','arena-paving','choco-boss-closed','choco-boss-open','mill-waterwheel','mill-interior','wafer-step','pretzel-medal','tray-guard-closed','tray-guard-open','delivery-station','puzzle-lever','roller-bun','spring-cushion','brioche-hills','brioche-market','water','starch','vanilla','cream','eclair','station-kettle','station-mix','station-finish','eclair-boss-closed','eclair-boss-open','eclair-kettle','eclair-mix','eclair-salon','eclair-arena'];
-const backgrounds=new Set(['village','farm','mill','castle','bakery','chocolate-market','butter-lane','chocolate-arena','arena-paving','mill-waterwheel','mill-interior','brioche-hills','brioche-market','eclair-kettle','eclair-mix','eclair-salon','eclair-arena']);
+let redrawDirty=true;const art={};const names=['chef-idle','chef-run','chef-jump','chef-run1','chef-run2','chef-run3','chef-air1','chef-air2','chef-win','milk','egg','butter','flour','oven','pastry','ground','crate','sign','flowers','bridge','portal','sugar','salt','yeast','heart','feather','shield','star','stone-depth','brioche','swirl','checkpoint','dough-roll','ferry','village','farm','mill','castle','bakery','chocolate-market','chocolate','butter-lane','chocolate-arena','arena-paving','choco-boss-closed','choco-boss-open','mill-waterwheel','mill-interior','wafer-step','pretzel-medal','tray-guard-closed','tray-guard-open','delivery-station','puzzle-lever','roller-bun','spring-cushion','brioche-hills','brioche-market','water','starch','vanilla','cream','eclair','station-kettle','station-mix','station-finish','eclair-boss-closed','eclair-boss-open','eclair-kettle','eclair-mix','eclair-salon','eclair-arena','eclair-oven-room','eclair-piping-room','eclair-glaze-room','caramel-whole','caramel-cracked'];
+const backgrounds=new Set(['village','farm','mill','castle','bakery','chocolate-market','butter-lane','chocolate-arena','arena-paving','mill-waterwheel','mill-interior','brioche-hills','brioche-market','eclair-kettle','eclair-mix','eclair-salon','eclair-arena','eclair-oven-room','eclair-piping-room','eclair-glaze-room']);
 // The fourth chapter is cached offline but its large decoded textures do not
 // compete with startup of the existing first fourteen worlds.
-const laterArt=new Set(['water','starch','vanilla','cream','eclair','station-kettle','station-mix','station-finish','eclair-boss-closed','eclair-boss-open','eclair-kettle','eclair-mix','eclair-salon','eclair-arena']);let laterLoaded=false;
+const laterArt=new Set(['water','starch','vanilla','cream','eclair','station-kettle','station-mix','station-finish','eclair-boss-closed','eclair-boss-open','eclair-kettle','eclair-mix','eclair-salon','eclair-arena','eclair-oven-room','eclair-piping-room','eclair-glaze-room','caramel-whole','caramel-cracked']);
+const chapterBackgrounds={14:['eclair-kettle','eclair-oven-room'],15:['eclair-mix','eclair-piping-room'],16:['eclair-salon','eclair-glaze-room'],17:['eclair-arena']};const lateBackgrounds=new Set(Object.values(chapterBackgrounds).flat());let loadedChapter=-1;
 function loadArt(k){if(art[k])return;const im=new Image;im.onload=()=>{redrawDirty=true};im.onerror=()=>{redrawDirty=true};im.src='assets/'+k+(backgrounds.has(k)?'.webp':'.png');art[k]=im;}
 for(const k of names)if(!laterArt.has(k))loadArt(k);
-function loadChapterArt(n){if(n<14||laterLoaded)return;laterLoaded=true;for(const k of laterArt)loadArt(k);}
+function loadChapterArt(n){
+ // Only decode the two districts of this long level (or one arena). Previous
+ // chapter references can be reclaimed; all assets remain in the offline cache.
+ if(n===loadedChapter)return;loadedChapter=n;const wanted=new Set(chapterBackgrounds[n]||[]);
+ for(const k of lateBackgrounds)if(!wanted.has(k)&&art[k])delete art[k];
+ if(n>=14)for(const k of laterArt)if(!lateBackgrounds.has(k)||wanted.has(k))loadArt(k);
+}
 const ready=k=>art[k]&&art[k].complete&&art[k].naturalWidth>0;
-const state={left:false,right:false,jump:false,act:false},contacts=new Map(),keysDown=new Set();
+const state={left:false,right:false,jump:false,act:false},contacts=new Map(),keysDown=new Set(),inputLatch=createInputLatch();
 let game=new Game(),paused=true,mode='menu',last=performance.now(),accumulator=0,frame=0,lastHUD='',particles=[],messageUntil=0,lastSaved='',audio=null,muted=false,helpReturn='menu',masterRun=null,training=null,workSession=null,workshopReturn='menu',deliveryRun=null,puzzleRun=null;
 function readSave(){try{return migrateSave(JSON.parse(localStorage.getItem(SAVE)||'null'));}catch(e){return null}}
 const BOOK='bounzy.book.v1';
@@ -61,7 +68,7 @@ function sfx(kind){if(muted||!audio||audio.state!=='running')return;try{
  osc.type=kind==='hurt'?'triangle':'sine';osc.frequency.setValueAtTime(f,now);osc.frequency.exponentialRampToValueAtTime(kind==='collect'?1100:kind==='jump'?480:kind==='hurt'?78:f*.65,now+.11);
  gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.045,now+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+.16);osc.connect(gain);gain.connect(audio.destination);osc.start(now);osc.stop(now+.18);
  }catch(e){}}
-function clearInput(){if(game?.world?.stations)game.cancelStationInput();contacts.clear();keysDown.clear();for(const k in state)state[k]=false;for(const b of document.querySelectorAll('.pressed'))b.classList.remove('pressed')}
+function clearInput(){game?.cancelControls();inputLatch.clear();contacts.clear();keysDown.clear();for(const k in state)state[k]=false;for(const b of document.querySelectorAll('.pressed'))b.classList.remove('pressed')}
 const workshopHiddenState=new Map();
 function workshopA11y(active){for(const id of ['canvas','hud','controls','objective','progress','mission','bossbar','protection']){const el=$(id);if(!el)continue;
  if(active&&!workshopHiddenState.has(id)){workshopHiddenState.set(id,{aria:el.getAttribute('aria-hidden'),inert:el.inert});el.inert=true;el.setAttribute('aria-hidden','true');}
@@ -72,7 +79,7 @@ function closeCard(){workshopA11y(false);redrawDirty=true;$('dialog').hidden=tru
 const badge=(icon,label)=>'<span class="badge"><img src="assets/'+icon+'.png" alt="">'+label+'</span>';
 function menu(){
  if(deliveryRun||puzzleRun){game=new Game(0,0);lastHUD='';}masterRun=null;training=null;workSession=null;deliveryRun=null;puzzleRun=null;mode='menu';paused=true;const save=readSave(),passport=readBook();redrawDirty=true;
- openCard('<div class="eyebrow">EIN KLEINES ABENTEUER IN LUXEMBURG</div><h1>Bounzy der Bäcker</h1><p>Vier echte Backabenteuer! <span class="version">4.0</span></p><div class="levels">'+badge('milk','1 Milch')+badge('egg','2 Eier')+badge('butter','3 Butter')+badge('flour','4 Mehl')+badge('yeast','5 Backzauber')+badge('pastry','6 Croissants')+badge('flour','7–9 Brioche')+badge('swirl','10 Brioche-Finale')+badge('chocolate','11–14 Schokobrötchen')+badge('eclair','15–18 Éclairs')+'</div><p>18 Welten, vier echte Rezepte und vier Ofenwächter. <b>Neu:</b> Die Konditorei mit echten Kupferkessel-, Knet- und Creme-Stationen und dem Éclairwächter. Deine bisherigen Rezepte und Fortschritte bleiben erhalten.</p><button class="start" data-command="start">'+(save&&!save.complete?'Weiterspielen · Level '+(save.stage+1):'Abenteuer starten')+'</button> '+(save?'<button class="secondary" data-command="new">Neues Spiel</button>':'')+(passport.unlocked?' <button class="secondary" data-command="recipe">Croissant-Rezept</button>':'')+(passport.unlocked2?' <button class="secondary" data-command="recipe2">Brioche-Rezept</button>':'')+(passport.unlocked3?' <button class="secondary" data-command="recipe3">Schokobrötchen-Rezept</button>':'')+(passport.unlocked4?' <button class="secondary" data-command="recipe4">Éclair-Rezept</button>':'')+' <button class="secondary master-entry" data-command="masterMenu">🏅 Meisterlauf</button> <button class="secondary school-entry" data-command="schoolMenu">🎓 Backschule</button> <button class="secondary workshop-entry" data-command="workshopMenu">🥐 Backwerkstatt</button> <button class="secondary delivery-entry" data-command="deliveryMenu">🧺 Lieferdienst</button> <button class="secondary puzzle-entry" data-command="puzzleMenu">🔑 Rätselwerkstatt</button> <button class="secondary progress-entry" data-command="progress">📊 Mein Fortschritt</button> <button class="secondary passport-button" data-command="book">📖 Backpass</button>'+' <button class="secondary" data-command="help">Steuerung</button> <button class="secondary feedback-entry" data-command="feedback">💬 Feedback geben</button> <button class="secondary" id="installApp">App installieren</button><p class="mini">Pfeile oder A/D = laufen · Leertaste = springen · X = Mehl-Angriff. Drücke ? für Hilfe.</p>');
+ openCard('<div class="eyebrow">EIN KLEINES ABENTEUER IN LUXEMBURG</div><h1>Bounzy der Bäcker</h1><p>Vier echte Backabenteuer! <span class="version">4.1</span></p><div class="levels">'+badge('milk','1 Milch')+badge('egg','2 Eier')+badge('butter','3 Butter')+badge('flour','4 Mehl')+badge('yeast','5 Backzauber')+badge('pastry','6 Croissants')+badge('flour','7–9 Brioche')+badge('swirl','10 Brioche-Finale')+badge('chocolate','11–14 Schokobrötchen')+badge('eclair','15–18 Éclairs')+'</div><p>18 Welten, vier echte Rezepte und vier Ofenwächter. <b>Neu:</b> Die Konditorei mit neuen Ofen-, Spritz- und Glasurräumen, brüchigen Karamell-Wegen und noch schnelleren Touch-Tasten. Deine bisherigen Rezepte und Fortschritte bleiben erhalten.</p><button class="start" data-command="start">'+(save&&!save.complete?'Weiterspielen · Level '+(save.stage+1):'Abenteuer starten')+'</button> '+(save?'<button class="secondary" data-command="new">Neues Spiel</button>':'')+(passport.unlocked?' <button class="secondary" data-command="recipe">Croissant-Rezept</button>':'')+(passport.unlocked2?' <button class="secondary" data-command="recipe2">Brioche-Rezept</button>':'')+(passport.unlocked3?' <button class="secondary" data-command="recipe3">Schokobrötchen-Rezept</button>':'')+(passport.unlocked4?' <button class="secondary" data-command="recipe4">Éclair-Rezept</button>':'')+' <button class="secondary master-entry" data-command="masterMenu">🏅 Meisterlauf</button> <button class="secondary school-entry" data-command="schoolMenu">🎓 Backschule</button> <button class="secondary workshop-entry" data-command="workshopMenu">🥐 Backwerkstatt</button> <button class="secondary delivery-entry" data-command="deliveryMenu">🧺 Lieferdienst</button> <button class="secondary puzzle-entry" data-command="puzzleMenu">🔑 Rätselwerkstatt</button> <button class="secondary progress-entry" data-command="progress">📊 Mein Fortschritt</button> <button class="secondary passport-button" data-command="book">📖 Backpass</button>'+' <button class="secondary" data-command="help">Steuerung</button> <button class="secondary feedback-entry" data-command="feedback">💬 Feedback geben</button> <button class="secondary" id="installApp">App installieren</button><p class="mini">Pfeile oder A/D = laufen · Leertaste = springen · X = Mehl-Angriff. Drücke ? für Hilfe.</p>');
 }
 function start(fresh=false){
  masterRun=null;training=null;deliveryRun=null;puzzleRun=null;const save=fresh?null:readSave();try{localStorage.setItem(BOOK,JSON.stringify(readBook()))}catch(e){}if(fresh)clearSave();
@@ -171,6 +178,7 @@ function intro(){mode='intro';paused=true;const l=game.world;loadChapterArt(game
  if(l.final){cues.push('Gelbe Bodenrolle: springen. Blaues Fluggebäck: am Boden bleiben. Dampf: raus aus der Markierung.','Nur im goldenen Konterfenster Mehl-Angriff halten. Zutaten bleiben bei einer Niederlage gespeichert.');if(l.boss?.eclair)cues.push('Doppeldampf: beide gelb markierten Säulen zur freien Seite verlassen. Dann im goldenen Fenster angreifen.');}
  else{
   cues.push('Sammle alle Zutaten. Goldener Pfeil zeigt den Weg. Leuchtende Wegmarken speichern den Fortschritt.');
+  if(l.caramelPlatforms?.length)cues.push('Karamell-Waffeln: nach dem Landen sofort weiter SPRINGEN. Die Waffel bricht wirklich, kommt aber nach gut zwei Sekunden zurück. Sicher auf dem unteren Weg neu versuchen.');
   if(l.stations?.length)cues.push('Konditorei: '+l.stations.length+' echte Backstationen. Zutaten davor sammeln und am Tisch anhalten. '+(l.stations.some(q=>q.type==='heat')?'ANGRIFF halten und bei Grün loslassen. ':'')+(l.stations.some(q=>q.type==='rhythm')?'Bei Grün kurz ANGRIFF tippen. ':'')+'Das Tor öffnet wirklich nach der Aufgabe.');
   if(l.springs?.length)cues.push('↑ Sprungkissen: erst auf dem Kissen landen, dann SPRUNG drücken, um die besonders hohe Zutat zu erreichen.');
   if(l.gliders?.length)cues.push('↔ Backblech: auf den bewegten Schlitten springen und zum nächsten Steinpodest mitfahren.');
@@ -310,6 +318,7 @@ $('help').addEventListener('click',()=>{if(mode!=='help')help()});$('pause').add
 const keymap={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',KeyW:'jump',Space:'jump',KeyX:'act',KeyF:'act'};
 function syncInput(){
  for(const k in state){state[k]=[...keysDown].some(code=>keymap[code]===k)||[...contacts.values()].includes(k);document.querySelector('[data-key="'+k+'"]').classList.toggle('pressed',state[k]);}
+ inputLatch.update(state);
 }
 window.addEventListener('keydown',e=>{const k=keymap[e.code];if(k&&mode==='play'){e.preventDefault();keysDown.add(e.code);syncInput();}if(mode==='workshop'&&e.code==='Space'&&!e.repeat&&['rhythm','bake'].includes(WS.current(workSession)?.type)){e.preventDefault();workshopAction();return;}if(e.code==='Escape'){e.preventDefault();if(mode==='workshop')workshopPause();else if(mode==='workshopMenu'||mode==='deliveryMenu'||mode==='puzzleMenu')menu();else if(mode==='play')pause();else if(mode==='pause')play();else if(mode==='feedback')feedbackBack();else if(mode==='progress')progressBack()}if(e.code==='Enter'&&mode==='intro'){e.preventDefault();play()}});
 window.addEventListener('keyup',e=>{const k=keymap[e.code];if(k&&mode==='play'){keysDown.delete(e.code);syncInput();e.preventDefault()}});
@@ -324,13 +333,13 @@ for(const button of controls.querySelectorAll('[data-key]')){
    if(k==='left'||k==='right'){contacts.set(e.pointerId,k);syncInput();}
   }
  });
- const end=e=>{contacts.delete(e.pointerId);syncInput();if(e?.cancelable)e.preventDefault()};
+ const end=e=>{const k=contacts.get(e.pointerId);contacts.delete(e.pointerId);syncInput();if(k&&!state[k]&&(e.type==='pointercancel'||e.type==='lostpointercapture')){inputLatch.cancel(k);if(k==='act')game.cancelStationInput();if(k==='jump'){game.prevJump=false;game.jumpBuffer=0;}}if(e?.cancelable)e.preventDefault()};
  button.addEventListener('pointerup',end);button.addEventListener('pointercancel',end);button.addEventListener('lostpointercapture',end);
 }
 window.addEventListener('blur',()=>{clearInput();if(mode==='play')pause();else if(mode==='workshop'&&workSession?.active&&!workSession.paused)workshopPause()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')pause();else if(document.hidden&&mode==='workshop'&&workSession?.active&&!workSession.paused)workshopPause()});
 function showMessage(s,seconds=3){$('mission').textContent=s;messageUntil=game.clock+seconds}
 function burst(x,y,c='#fbd17b',n=15){for(let i=0;i<n;i++){let ang=Math.random()*Math.PI*2,v=40+Math.random()*180;particles.push({x,y,vx:Math.cos(ang)*v,vy:Math.sin(ang)*v-40,life:.45+Math.random()*.38,color:c,r:2+Math.random()*5})}}
-function process(){
+function process(input=state){
  let needsSave=false;
  for(const e of game.events.splice(0)){
   if(masterRun&&e.type==='hurt')masterRun.damage++;if(training)SC.observe(training,e);if(deliveryRun)DR.observe(deliveryRun,e);if(puzzleRun)PU.observe(puzzleRun,e);
@@ -351,6 +360,8 @@ function process(){
   if(e.type==='bossHit'){sfx('bossHit');burst(e.x+65,e.y,'#ffb968',22)}
   if(e.type==='bossWin'){sfx('win');burst(game.world.boss.x+75,GROUND-125,'#ffd77b',34)}
   if(e.type==='stun'){burst(e.x+30,e.y+30,'#f9e3b2',9);if(e.guard){sfx('collect');showMessage('Blech-Brioche gestoppt! Jetzt vorbei.',2.0)}}
+  if(e.type==='caramelCrack'){sfx('tray');burst(e.x,e.y,'#ffcb71',11);showMessage('Karamell knackt! Jetzt weiter springen!',1.35);}
+  if(e.type==='caramelBreak'){burst(e.x,e.y,'#ffbf68',17);if(e.fell)showMessage('Waffel kommt gleich zurück. Auf sicherem Boden neu versuchen!',2.25);}
   if(e.type==='stationComplete'){needsSave=true;sfx('win');burst(e.x,e.y,'#b2f6aa',28);showMessage('✓ '+e.title+' fertig! +160 Punkte',3);}
   if(e.type==='stationBeat'){sfx('collect');showMessage('✓ '+e.title+' · '+e.progress+'/'+e.total,1.8);}
   if(e.type==='stationMiss'){sfx('tray');showMessage(e.reason,2.1);}
@@ -358,7 +369,7 @@ function process(){
   if(e.type==='shield')burst(e.x,e.y,'#a4d5e0',6);
   if(e.type==='lost'){if(puzzleRun)puzzleLost();else if(deliveryRun)deliveryLost();else if(training)schoolLost();else if(masterRun)masterLost();else{if(!game.world.final){game.checkpointSave=game.snapshot();writeSave()}lost()}}if(e.type==='clear'){if(puzzleRun){/* Puzzle goals separate. */}else if(deliveryRun){/* Delivery goals handled separately. */}else if(training){/* Tutorial goal is checked from real control events. */}else if(masterRun)masterFinish();else clear()}if(e.type==='recipe'){if(puzzleRun){/* No campaign recipe in this mode. */}else if(deliveryRun){/* No campaign recipe in this mode. */}else if(training){/* Tutorial victory handled at end of event loop. */}else if(masterRun)masterFinish();else{writeSave(game.stage,true);if(e.recipe==='eclair')recipe4();else if(e.recipe==='chocolate')recipe3();else if(e.recipe==='brioche')recipe2();else recipe()}}
  }
- if(puzzleRun&&mode==='play'){PU.update(puzzleRun,state);for(const d of puzzleRun.events.splice(0)){if(d.type==='wrong'){sfx('tray');burst(d.x,d.y-30,'#ffd3a0',10);showMessage('Falscher Hebel. Zuerst '+d.wanted+'!',2.4);}if(d.type==='lever'){sfx('collect');burst(d.x,d.y-40,'#b2f6aa',25);showMessage('✓ '+d.label+' aktiv · '+d.next+'/'+d.total+' Hebel',2.2);}if(d.type==='timerReset'){sfx('tray');showMessage('Zeitfenster vorbei. Hefe erneut betätigen; Brücke und Aufzug bleiben offen.',3.7);}}if(puzzleRun.failed){puzzleLost();return;}if(puzzleRun.finished){sfx('win');puzzleFinish();return;}}if(deliveryRun&&mode==='play'){DR.update(deliveryRun,1/60);for(const d of deliveryRun.events.splice(0)){if(d.type==='penalty')showMessage('−1 Herz · +4 Sekunden',2);if(d.type==='drop'){sfx('collect');burst(d.station.x,d.station.y-48,'#a9f6ad',28);showMessage('✓ Bestellung '+d.done+'/'+deliveryRun.stations.length+' ausgeliefert!',1.8);}}if(deliveryRun.failed){deliveryLost();return;}if(deliveryRun.finished){sfx('win');deliveryFinish();return;}}if(training&&training.finished&&mode==='play'){schoolFinish();return;}if(needsSave&&game.mode==='play')writeSave();
+ if(puzzleRun&&mode==='play'){PU.update(puzzleRun,input);for(const d of puzzleRun.events.splice(0)){if(d.type==='wrong'){sfx('tray');burst(d.x,d.y-30,'#ffd3a0',10);showMessage('Falscher Hebel. Zuerst '+d.wanted+'!',2.4);}if(d.type==='lever'){sfx('collect');burst(d.x,d.y-40,'#b2f6aa',25);showMessage('✓ '+d.label+' aktiv · '+d.next+'/'+d.total+' Hebel',2.2);}if(d.type==='timerReset'){sfx('tray');showMessage('Zeitfenster vorbei. Hefe erneut betätigen; Brücke und Aufzug bleiben offen.',3.7);}}if(puzzleRun.failed){puzzleLost();return;}if(puzzleRun.finished){sfx('win');puzzleFinish();return;}}if(deliveryRun&&mode==='play'){DR.update(deliveryRun,1/60);for(const d of deliveryRun.events.splice(0)){if(d.type==='penalty')showMessage('−1 Herz · +4 Sekunden',2);if(d.type==='drop'){sfx('collect');burst(d.station.x,d.station.y-48,'#a9f6ad',28);showMessage('✓ Bestellung '+d.done+'/'+deliveryRun.stations.length+' ausgeliefert!',1.8);}}if(deliveryRun.failed){deliveryLost();return;}if(deliveryRun.finished){sfx('win');deliveryFinish();return;}}if(training&&training.finished&&mode==='play'){schoolFinish();return;}if(needsSave&&game.mode==='play')writeSave();
 }
 // Stable HUD fields do not need to be rewritten each animation frame. This
 // also avoids repeating live-region announcements on assistive devices.
@@ -366,8 +377,10 @@ const setText=(el,value)=>{if(el&&el.textContent!==value)el.textContent=value;};
 const setHidden=(el,value)=>{if(el&&el.hidden!==!!value)el.hidden=!!value;};
 const setWidth=(el,value)=>{if(!el)return;const text=(Math.round((Number.isFinite(value)?value:0)*100)/100)+'%';if(el.style.width!==text)el.style.width=text;};
 function updateStationTiming(){
- const hud=$('stationTiming'),s=mode==='play'&&!masterRun&&!training&&!deliveryRun&&!puzzleRun?game.world.stations?.find(q=>q.near&&q.available&&!q.done):null;
- setHidden(hud,!s);if(!s)return;
+ const hud=$('stationTiming'),playing=mode==='play'&&!masterRun&&!training&&!deliveryRun&&!puzzleRun,p=game.player,s=playing?game.world.stations?.find(q=>q.near&&q.available&&!q.done):null;
+ const wafer=!s&&playing&&p.ground?game.world.caramelPlatforms?.find(q=>q.caramelState==='cracking'&&Math.abs(p.y+p.h-q.y)<3&&p.x+p.w-5>q.x&&p.x+5<q.x+q.w):null;
+ setHidden(hud,!s&&!wafer);hud.classList.toggle('caramel',!!wafer);if(!s&&!wafer)return;
+ if(wafer){const left=Math.max(0,wafer.caramelUntil-game.clock);hud.classList.remove('ready');if(hud.dataset.phase!=='caramel')hud.dataset.phase='caramel';setText($('stationCue'),'⚠ JETZT SPRINGEN!');setText($('stationHint'),(wafer.type==='spring'?'Karamell-Sprungkissen':'Karamell-Waffel')+' · '+Math.max(.1,left).toFixed(1)+' s');const field=$('stationGreen'),mark=$('stationMarker');if(field.style.left!=='0%')field.style.left='0%';if(field.style.width!=='100%')field.style.width='100%';const pos=(clamp(left/wafer.caramelHold,0,1)*100).toFixed(2)+'%';if(mark.style.left!==pos)mark.style.left=pos;return;}
  const q=stationPosition(s,game.clock),green=q.inside&&(s.type==='heat'?s.heating:q.beat!==s.lastBeat),phase=s.type==='heat'?(green?'release':s.heating?'hold':'start'):(green?'tap':'wait');
  const cue=phase==='release'?'✓ JETZT LOSLASSEN!':phase==='hold'?'✦ WEITER HALTEN':phase==='start'?'✦ ANGRIFF HALTEN':phase==='tap'?'✓ JETZT TIPPEN!':'● WARTE AUF GRÜN';
  setText($('stationCue'),cue);setText($('stationHint'),s.title+' · '+(s.type==='heat'?'Im grünen Feld loslassen':s.progress+' / '+s.hits+' Treffer · ANGRIFF'));
@@ -404,9 +417,9 @@ function updateHUD(){
  if(objective){const targetX=target?.x??game.world.gate,dx=targetX-p.x,vertical=target&&target.y+80<p.y;
   setHidden(objective,mode!=='play'||!!(b?.active&&!b?.done)||!!(training&&!target));
   if(!objective.hidden){const label=target?(target.key==='station'?target.title:NAMES[target.key]):(game.world.final?'Ofenwächter':'Goldener Ofen');const text=(Math.abs(dx)<88?vertical?'↑':'◆':dx<0?'←':'→')+' '+label+(vertical?' · oben':'');setText(objective,text);}}
- const key=[training?training.index+1:0,!!masterRun,masterRun?Math.floor(game.clock):0,game.stage,p.hearts,amount,tokens,game.score,game.mode,b?.hp,b?.phase,p.powers.feather,p.powers.shield,p.powers.star].join('/');
+ const key=[portrait,training?training.index+1:0,!!masterRun,masterRun?Math.floor(game.clock):0,game.stage,p.hearts,amount,tokens,game.score,game.mode,b?.hp,b?.phase,p.powers.feather,p.powers.shield,p.powers.star].join('/');
  if(lastHUD!==key){
-  lastHUD=key;$('modeLabel').textContent=training?'ÜBUNG':'WELT';$('stageNum').textContent=training?(training.index+1)+'/4':(game.stage+1)+'/'+LEVELS.length;$('stageName').textContent=game.world.name;$('hearts').textContent='♥ '.repeat(p.hearts)+'♡ '.repeat(3-p.hearts);$('count').textContent=training&&training.index===1?(training.stunned?'✓':'0 / 1'):game.world.final?'✓':amount+' / '+total;
+  lastHUD=key;$('modeLabel').textContent=training?'ÜBUNG':'WELT';$('stageNum').textContent=training?(training.index+1)+'/4':(game.stage+1)+'/'+LEVELS.length;$('stageName').textContent=portrait?game.world.name.replace(/^(Éclairs|Schoko|Brioche) – /,''):game.world.name;$('stageName').title=game.world.name;$('hearts').textContent='♥ '.repeat(p.hearts)+'♡ '.repeat(3-p.hearts);$('count').textContent=training&&training.index===1?(training.stunned?'✓':'0 / 1'):game.world.final?'✓':amount+' / '+total;
   const next=game.world.target.find(([k,n])=>game.gathered[k]<n)?.[0]??game.world.target[0]?.[0]??'flour';$('ingredientName').textContent=training&&training.index===1?'Mehl-Treffer':game.world.final?'Zutaten gesichert':game.world.target.length>1?'Backzutaten':NAMES[next];$('ingredientIcon').src='assets/'+next+'.png';$('scoreLabel').textContent=training?'BACKSCHULE':masterRun?'MEISTERZEIT':'PUNKTE';$('points').textContent=training?(training.finished?'✓':'ÜBEN'):masterRun?MR.format(game.clock):String(game.score).padStart(6,'0');$('tokenHud').hidden=game.world.final||!!training;$('tokenHud').textContent='✦ '+tokens+'/'+game.tokenTotal;
   $('pFeather').classList.toggle('active',p.powers.feather);$('pShield').classList.toggle('active',p.powers.shield);$('pStar').classList.toggle('active',p.powers.star);
  }
@@ -424,7 +437,7 @@ function sprite(k,x,y,h,opts={}){
 function shadow(x,y,w=90,a=.27){ctx.save();ctx.fillStyle='rgba(20,33,19,'+a+')';ctx.beginPath();ctx.ellipse(x,y,w*.55,Math.max(4,w*.11),0,0,Math.PI*2);ctx.fill();ctx.restore()}
 // Late chapters travel through distinct districts without changing any physics.
 function backdropChoice(stage,x,w){const old=({morning:'village',sunny:'farm',river:'mill',castle:'castle',golden:'bakery',final:'bakery',chocolate:'chocolate-market',kettle:'eclair-kettle',mix:'eclair-mix',salon:'eclair-salon'})[w.theme]||'village';if(stage===13)return ['chocolate-arena',null,0];if(stage===17)return ['eclair-arena',null,0];
- const districts=stage===7?[[0,'brioche-hills'],[.60,'castle']]:stage===8?[[0,'brioche-market'],[.48,'butter-lane'],[.73,'brioche-market']]:stage===10?[[0,'mill-waterwheel'],[.30,'mill-interior'],[.58,'mill-waterwheel']]:stage===11?[[0,'butter-lane'],[.47,'farm'],[.72,'butter-lane']]:stage===12?[[0,'chocolate-market'],[.45,'castle'],[.73,'chocolate-market']]:null;if(!districts)return[old,null,0];
+ const districts=stage===7?[[0,'brioche-hills'],[.60,'castle']]:stage===8?[[0,'brioche-market'],[.48,'butter-lane'],[.73,'brioche-market']]:stage===10?[[0,'mill-waterwheel'],[.30,'mill-interior'],[.58,'mill-waterwheel']]:stage===11?[[0,'butter-lane'],[.47,'farm'],[.72,'butter-lane']]:stage===12?[[0,'chocolate-market'],[.45,'castle'],[.73,'chocolate-market']]:stage===14?[[0,'eclair-kettle'],[.50,'eclair-oven-room']]:stage===15?[[0,'eclair-mix'],[.47,'eclair-piping-room']]:stage===16?[[0,'eclair-salon'],[.43,'eclair-glaze-room']]:null;if(!districts)return[old,null,0];
  const progress=clamp(x/w.length,0,1),fade=420/w.length;let i=0;while(i+1<districts.length&&progress>=districts[i+1][0])i++;if(i>0&&progress<districts[i][0]+fade){const u=clamp((progress-districts[i][0])/fade,0,1);return[districts[i-1][1],districts[i][1],u*u*(3-2*u)];}return[districts[i][1],null,0];
 }
 function paintBackdrop(k,alpha=1){k=ready(k)?k:'village';if(!ready(k))return;
@@ -504,6 +517,7 @@ function terrain(p,cam){
 }
 function signs(cam){
  const district=training?'BACKSCHULE':game.stage===14?'BRANDTEIGKÜCHE':game.stage===15?'KNETWERK':game.stage===16?'VANILLECREME':game.stage===17?'ÉCLAIRHALLE':game.stage===7?'HÖHENWEG':game.stage===8?'MORGENMARKT':game.stage===10?'TEIGMÜHLE':game.stage===11?'BUTTERGASSE':game.stage===12?'KAKAOMARKT':game.stage===13?'SCHOKOHALLE':'BECKERICH';const list=[{x:230,text:district,sub:game.world.final?'OFENFINALE':'ZUTATEN SAMMELN'},{x:game.world.length-670,text:'ZUM OFEN',sub:game.world.final?'ENDGEGNER':'NÄCHSTE WELT'}];
+ const second=game.stage===14?[.50,'OFENRAUM']:game.stage===15?[.47,'SPRITZATELIER']:game.stage===16?[.43,'GLASURRAUM']:null;if(second){const w=game.world,at=w.length*second[0],bank=w.floor.find(q=>q.x+q.w-145>at&&q.w>320);if(bank)list.push({x:Math.min(bank.x+bank.w-145,Math.max(bank.x+145,at)),text:second[1],sub:'KONDITOREI'});}
  for(const p of list){let x=p.x-cam;if(x<-100||x>W+100)continue;sprite('sign',x,GROUND-5,110);ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#57320e';ctx.font='900 11px system-ui';ctx.fillText(p.text,x,GROUND-86);ctx.font='bold 8px system-ui';ctx.fillText(p.sub,x,GROUND-69);ctx.restore()}
 }
 function landmarks(cam){
@@ -647,6 +661,19 @@ function drawPrepStation(s,cam){
  }else if(!s.done&&!s.available&&Math.abs(game.player.x-s.center)<200){ctx.fillStyle='#ffdfab';ctx.strokeText('ZUTATEN FEHLEN',x,y-145);ctx.fillText('ZUTATEN FEHLEN',x,y-145);}
  ctx.restore();
 }
+function drawCaramel(q,cam){
+ const x=q.x-cam,y=q.y,c=x+q.w/2,down=q.caramelState==='down',warn=q.caramelState==='cracking',left=Math.max(0,q.caramelUntil-game.clock),spring=q.type==='spring';
+ const h=Math.min(q.h,22+q.w*.15),color=down?'#e4d1aa':warn?'#ffdc6b':'#f6dfab';
+ ctx.save();
+ if(down){ctx.strokeStyle='#e7cda580';ctx.lineWidth=2;ctx.setLineDash([6,6]);ctx.strokeRect(x+2,y+2,q.w-4,h-4);ctx.setLineDash([]);}
+ else{if(spring&&ready('spring-cushion'))ctx.drawImage(art['spring-cushion'],x-1,y+h*.38,q.w+2,q.h-h*.38);if(ready(warn?'caramel-cracked':'caramel-whole'))ctx.drawImage(art[warn?'caramel-cracked':'caramel-whole'],x-2,y,q.w+4,h);else{ctx.fillStyle='#dca054';ctx.fillRect(x,y,q.w,h);}
+  ctx.strokeStyle=warn?'#ffde6e':'#f0dfab';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(x+3,y+1);ctx.lineTo(x+q.w-3,y+1);ctx.stroke();
+  if(warn){ctx.fillStyle='#193b3cdb';ctx.fillRect(x+2,y-9,q.w-4,6);ctx.fillStyle='#ffcb59';ctx.fillRect(x+3,y-8,(q.w-6)*clamp(left/q.caramelHold,0,1),4);}
+ }
+ ctx.font='900 15px system-ui';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#492e22';ctx.fillStyle=color;
+ const label=down?'↻ '+Math.ceil(left)+' s':warn?'! SPRUNG! '+Math.max(.1,left).toFixed(1)+' s':spring?'↑ KARAMELL-SPRUNG':'KARAMELL-WAFFEL';
+ ctx.strokeText(label,c,y-15);ctx.fillText(label,c,y-15);ctx.restore();
+}
 function drawSpring(q,cam){
  const x=q.x-cam,y=q.y,c=x+q.w/2,standing=game.player.ground&&Math.abs(game.player.y+game.player.h-y)<2&&game.player.x+game.player.w-5>q.x&&game.player.x+5<q.x+q.w;
  ctx.save();shadow(c,y+q.h,q.w,.28);if(ready('spring-cushion'))ctx.drawImage(art['spring-cushion'],x-4,y,q.w+8,q.h);else{ctx.fillStyle='#d5a34c';ctx.fillRect(x,y,q.w,q.h);}
@@ -686,7 +713,7 @@ function draw(target){
  // Decorative golden motes are atmospheric, independent of collision physics.
  ctx.save();ctx.fillStyle='rgba(255,237,157,.54)';for(let i=0;i<18;i++){const xx=(i*173+game.clock*(i%3+3))%(W+80)-40,yy=140+(i*91)%420+Math.sin(i+game.clock*.55)*7;ctx.beginPath();ctx.arc(xx,yy,1.3+(i%3)*.65,0,Math.PI*2);ctx.fill()}ctx.restore();
  if(game.stage===2){ctx.save();ctx.globalAlpha=.20;ctx.strokeStyle='#f6ffff';ctx.lineWidth=1;for(let i=0;i<5;i++){let xx=(i*293+game.clock*8)%(W+80)-40,yy=GROUND-10+(i%3)*7;ctx.beginPath();ctx.moveTo(xx,yy);ctx.quadraticCurveTo(xx+12,yy-3,xx+29,yy);ctx.stroke()}ctx.restore()}
- for(const a of w.platforms){if(a.x-cam>W+150||a.x+a.w-cam<-150)continue;if(a.type==='puzzleGate')continue;if(a.type==='lift'){drawLift(a,cam);continue}if(a.type==='glider'){drawGlider(a,cam);continue}if(a.type==='spring'){drawSpring(a,cam);continue}if(a.puzzleBridge){drawPuzzleBridge(a,cam);continue}if(a.type==='bridge'){sprite('bridge',a.x+a.w/2-cam,a.y+44,46,{w:a.w+14});continue}if(a.type==='crate'){sprite('crate',a.x+a.w/2-cam,a.y+a.h,a.h,{w:a.w});continue}shadow(a.x+a.w/2-cam,a.y+58,a.w,.2);terrain(a,cam)}
+ for(const a of w.platforms){if(a.x-cam>W+150||a.x+a.w-cam<-150)continue;if(a.type==='puzzleGate')continue;if(a.type==='lift'){drawLift(a,cam);continue}if(a.type==='glider'){drawGlider(a,cam);continue}if(a.caramel){drawCaramel(a,cam);continue}if(a.type==='spring'){drawSpring(a,cam);continue}if(a.puzzleBridge){drawPuzzleBridge(a,cam);continue}if(a.type==='bridge'){sprite('bridge',a.x+a.w/2-cam,a.y+44,46,{w:a.w+14});continue}if(a.type==='crate'){sprite('crate',a.x+a.w/2-cam,a.y+a.h,a.h,{w:a.w});continue}shadow(a.x+a.w/2-cam,a.y+58,a.w,.2);terrain(a,cam)}
  for(const a of w.floor)terrain(a,cam);for(const c of w.conveyors)drawConveyor(c,cam);for(const f of w.ferries)ferry(f,cam);decoration(cam);signs(cam);landmarks(cam);for(const q of w.shutters||[])drawShutter(q,cam);for(const v of w.winds||[])drawWind(v,cam);for(const q of w.crumbs||[])drawCrumb(q,cam);for(const r of w.crumbRoutes||[])drawCrumbMedal(r,cam);
  for(const s of w.stations||[])drawPrepStation(s,cam);for(const q of w.stationGates||[])drawPrepGate(q,cam);
  if(puzzleRun){for(const m of puzzleRun.mechanisms)drawPuzzleMechanism(m,cam);for(const l of puzzleRun.levers)drawPuzzleLever(l,cam);const ex=puzzleRun.def.exit-cam;if(ex>-140&&ex<W+140){const unlocked=puzzleRun.next===puzzleRun.levers.length;ctx.save();if(unlocked){ctx.shadowColor='#ffd15b';ctx.shadowBlur=25;}sprite('portal',ex,GROUND,142,{alpha:unlocked?1:.45});ctx.shadowBlur=0;ctx.font='900 16px system-ui';ctx.textAlign='center';ctx.fillStyle=unlocked?'#d1ffb6':'#ffe19a';ctx.strokeStyle='#3d2c19';ctx.lineWidth=4;const label=unlocked?'✓ AUSGANG':'AUSGANG GESPERRT';ctx.strokeText(label,ex,GROUND-156);ctx.fillText(label,ex,GROUND-156);ctx.restore();}}
@@ -765,7 +792,7 @@ window.addEventListener('resize',resize,{passive:true});new ResizeObserver(resiz
 function tick(t){game.viewW=W;game.portrait=portrait;
  const elapsed=Math.min(.09,Math.max(0,(t-last)/1000));last=t;
  if(mode==='workshop'&&workSession&&!document.hidden){if(WS.tick(workSession,elapsed))renderWorkshop();else updateWorkshop();}
- if(!paused){accumulator+=elapsed;while(accumulator>=1/60){game.step(state,1/60);process();accumulator-=1/60;if(paused){accumulator=0;break}}}
+ if(!paused){accumulator+=elapsed;while(accumulator>=1/60){const input=inputLatch.sample();game.step(input,1/60);process(input);accumulator-=1/60;if(paused){accumulator=0;break}}}
  else accumulator=0;
  particles=particles.filter(a=>a.life>0);for(const a of particles){a.life-=elapsed;a.x+=a.vx*elapsed;a.y+=a.vy*elapsed;a.vy+=220*elapsed}
  if(!paused||redrawDirty){const objective=updateHUD();draw(objective);redrawDirty=false}requestAnimationFrame(tick);
