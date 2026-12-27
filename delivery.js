@@ -15,7 +15,7 @@ function read(storage){const records={};try{const v=JSON.parse(storage.getItem(K
 function available(records,index){return Number.isInteger(index)&&index>=0&&index<ROUTES.length&&(index===0||!!records[index-1]);}
 function create(index){
  if(!Number.isInteger(index)||index<0||index>=ROUTES.length)throw Error('invalid delivery route');
- const def=ROUTES[index],game=new E.Game(def.stage,0),w=game.world;
+ const def=ROUTES[index],game=new E.Game(def.stage,0),w=game.world;E.removeCampaignMovement(w);
  const stations=def.ids.map((id,i)=>{const item=w.items.find(q=>q.id===id);if(!item)throw Error('delivery station missing');const support=item.route===null?w.floor.find(f=>f.x<=item.x&&f.x+f.w>item.x):w.routes[item.route][item.tier];if(!support)throw Error('delivery station unsupported');
   return {id,index:i,label:def.labels[i],x:item.x+item.w/2,y:support.y,route:item.route,tier:item.tier,high:item.route!==null,support};});
  // Preserve all actual parts/enemies/traversal, never collect campaign

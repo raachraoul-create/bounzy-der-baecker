@@ -297,6 +297,44 @@ function addTrayGuards(w,n){if(![7,8,10,11,12].includes(n))return;
  for(const [j,e] of ordinary.entries())if(j%2===0){e.trayGuard=true;e.guardPhase=(j*1.17+n*.31)%4.8;e.guardState='closed';e.guardNotice=false;}
 }
 function removeTrayGuards(w){for(const e of w.enemies){delete e.trayGuard;delete e.guardPhase;delete e.guardState;delete e.guardNotice;}}
+// New campaign-only movement: one real moving rung and a deliberately
+// telegraphed dough roller per selected advanced ingredient world.
+const ACTIVE_MECHANICS=[3,4,6,7,8,10,11,12];
+function gliderPose(q,t){return q.baseX+Math.sin(t*2*Math.PI/q.period)*q.travel;}
+function addCampaignMovement(w,n){
+ if(!ACTIVE_MECHANICS.includes(n))return;
+ const q=w.routes[0][1];if(q?.type==='platform'&&!w.items.some(i=>i.route===0&&i.tier===1)){
+  Object.assign(q,{type:'glider',oneway:true,baseX:q.x,travel:n<5?28:n<10?40:48,period:n<5?4.8:n<10?4.4:4,gliderNotice:false});w.gliders=[q];
+ }
+ const e=w.enemies.find(e=>e.kind==='swirl'&&!e.hopper&&!e.trayGuard&&e.right-e.left>=200);
+ if(e)Object.assign(e,{roller:true,rollState:'patrol',rollClock:1.55,rollStart:e.x,rollTarget:e.x,rollNotice:false});
+}
+function removeCampaignMovement(w){
+ for(const q of w.gliders||[]){q.x=q.baseX;q.type='platform';delete q.oneway;delete q.baseX;delete q.travel;delete q.period;delete q.gliderNotice;}
+ delete w.gliders;
+ for(const e of w.enemies){delete e.roller;delete e.rollState;delete e.rollClock;delete e.rollStart;delete e.rollTarget;delete e.rollNotice;}
+}
+function stepRoller(e,p,right,dt){
+ if(e.rollState==='patrol'){
+  e.rollClock=Math.max(0,e.rollClock-dt);
+  if(e.rollClock<=0&&Math.abs(p.x+p.w/2-(e.x+e.w/2))<385){
+   const forward=e.dir>0?right-e.x:e.x-e.left,back=e.dir>0?e.x-e.left:right-e.x;if(forward<145&&back>forward)e.dir*=-1;
+   e.rollStart=e.x;e.rollTarget=clamp(e.x+e.dir*190,e.left,right);
+   e.rollClock=0;e.rollState='warning';
+  }else{
+   e.x+=e.dir*Math.min(100,e.speed)*.72*dt;
+   if(e.x<e.left||e.x>right){e.x=clamp(e.x,e.left,right);e.dir*=-1;}
+  }
+ }else if(e.rollState==='warning'){
+  e.rollClock+=dt;if(e.rollClock>=1.12){e.rollState='dash';e.rollClock=0;}
+ }else if(e.rollState==='dash'){
+  e.rollClock+=dt;const fraction=Math.min(1,e.rollClock/.68);
+  e.x=clamp(e.rollStart+(e.rollTarget-e.rollStart)*fraction,e.left,right);
+  if(fraction>=1){e.rollState='recover';e.rollClock=0;}
+ }else if(e.rollState==='recover'){
+  e.rollClock+=dt;if(e.rollClock>=1.42){e.rollState='patrol';e.rollClock=1.75;}
+ }
+}
 function windPose(v,t){const c=((t+v.phase)%5.2+5.2)%5.2;return c>=1.15&&c<2.2?'warning':c>=2.2&&c<3.8?'gust':'calm';}
 function ventPose(v,t){const c=((t+v.phase)%4.5+4.5)%4.5;return c>=2.2&&c<3.2?'warning':c>=3.2&&c<3.92?'burst':'cool';}
 const BOSS_LABELS={roll:'TEIGROLLE · SPRINGEN',air:'FLUGGEBÄCK · AM BODEN BLEIBEN',steam:'DAMPF · AUS DER MARKIERUNG',double:'DOPPELROLLE · ZWEIMAL AUFPASSEN'};
@@ -306,7 +344,7 @@ function bossCap(b){return b.ultimate&&b.hp<=5||b.master&&b.hp<=3?1:2;}
 class Game {
  constructor(stage=0,score=0){this.stage=clamp(Number(stage)||0,0,LEVELS.length-1);this.score=Number(score)||0;this.completed=false;this.startLevel(this.stage)}
  startLevel(stage){
-  this.stage=stage;this.stageStartScore=this.score;this.world=buildLevel(stage);relocateBlockedCheckpoints(this.world);addTrayGuards(this.world,stage);
+  this.stage=stage;this.stageStartScore=this.score;this.world=buildLevel(stage);relocateBlockedCheckpoints(this.world);addTrayGuards(this.world,stage);addCampaignMovement(this.world,stage);
   this.player={x:105,y:GROUND-PLAYER.h,w:PLAYER.w,h:PLAYER.h,vx:0,vy:0,ground:true,coyote:.12,extraJump:false,facing:1,inv:0,hearts:3,checkpoint:105,powers:{feather:false,shield:false,star:false}};
   this.gathered={};this.tokenBonus=false;this.world.target.forEach(([k])=>this.gathered[k]=0);
   this.camera=0;this.cameraY=0;this.clock=0;this.mode='play';this.pulses=[];this.hazards=[];this.events=[];this.cool=0;this.prevJump=false;this.prevAct=false;this.jumpBuffer=0;this.lastCheckpoint=-1;this.checkpointSave=null;this.lastMessage='';this.gateTip=false;this.ferryHint=false;this.liftHint=false;this.beltHint=false;this.completed=false;
@@ -404,6 +442,12 @@ class Game {
    }else l.ridingFrom=null;
    if(!this.liftHint&&Math.abs(center-l.x-l.w/2)<185){this.liftHint=true;this.msg('Backkorb-Aufzug: Auf die untere Plattform springen, mitfahren und oben abspringen!');}
   }
+  // Horizontal moving decks use the same physical top as visible artwork.
+  for(const q of w.gliders||[]){
+   const previous=q.x,aboard=p.ground&&Math.abs(p.y+p.h-q.y)<2&&p.x+p.w-5>previous&&p.x+5<previous+q.w;
+   q.x=gliderPose(q,this.clock);if(aboard)p.x+=q.x-previous;
+   if(!q.gliderNotice&&Math.abs(p.x+p.w/2-q.x-q.w/2)<190){q.gliderNotice=true;this.msg('Backblech-Schlitten: Spring auf das bewegte Backblech, fahr mit und spring zum nächsten Podest.');}
+  }
   const groundedOnFloor=p.ground&&Math.abs(p.y+p.h-GROUND)<2;
   const belt=groundedOnFloor?w.conveyors.find(c=>p.x+p.w/2>=c.x&&p.x+p.w/2<=c.x+c.w):null;
   if(belt&&!this.beltHint){this.beltHint=true;this.msg('Förderband: Es zieht dich mit. Springen stoppt den Schub!');}
@@ -499,15 +543,16 @@ class Game {
    if(item.key==='heart')p.hearts=Math.min(3,p.hearts+1);else{p.powers[item.key]=true;if(item.key==='feather')p.extraJump=true;}
    if(!w.final)this.checkpointSave=this.snapshot();this.emit('power',{key:item.key,x:item.x+item.w/2,y:item.y});
   }
-  for(const e of w.enemies){e.stun=Math.max(0,e.stun-dt);if(e.stun){if(e.hopper){e.y=e.baseY;e.flight='stun';}continue;}
+  for(const e of w.enemies){e.stun=Math.max(0,e.stun-dt);if(e.stun){if(e.roller){e.rollState='recover';e.rollClock=0;}if(e.hopper){e.y=e.baseY;e.flight='stun';}continue;}
    const q=e.hopper?hopperPose(e,this.clock):null;if(q){e.y=e.baseY-q.height;e.flight=q.phase;
     if(!e.warned&&Math.abs(p.x-e.x)<290){e.warned=true;this.msg('Sprunggebäck: GELB = Anlauf, dann springt es! Mehlangriff stoppt es.');}}
    const guard=e.trayGuard?trayPose(e,this.clock):null;
    if(guard){e.guardState=guard.phase;if(!e.guardNotice&&Math.abs(p.x-e.x)<290){e.guardNotice=true;this.msg('Blech-Brioche: GELB = gleich offen, GRÜN = Mehlangriff! Von hinten oder von oben geht immer.');}}
    let right=e.right;
    for(const lock of w.shutters||[])if(lock.h>12&&e.left<lock.x&&e.right+e.w>lock.x)right=Math.min(right,lock.x-e.w-2);
-   e.x+=e.dir*e.speed*dt*(guard?.speedFactor??q?.speedFactor??1);if(e.x<e.left||e.x>right){e.x=clamp(e.x,e.left,right);e.dir*=-1}
-   if(hit(p,e)){if(p.vy>0&&oldY+p.h<=e.y+24){e.stun=4;p.vy=-420;this.score+=40;this.emit('stun',{x:e.x,y:e.y,source:'stomp',guard:!!e.trayGuard})}else this.hurt('pastry')}}
+   if(e.roller){stepRoller(e,p,right,dt);if(!e.rollNotice&&Math.abs(p.x-e.x)<390){e.rollNotice=true;this.msg('Teigroller: GELB = Anlauf, ROT = rollen. Spring über die Markierung oder nutze Mehl. GRÜN = sicher vorbei!');}}
+   else{e.x+=e.dir*e.speed*dt*(guard?.speedFactor??q?.speedFactor??1);if(e.x<e.left||e.x>right){e.x=clamp(e.x,e.left,right);e.dir*=-1}}
+   if(hit(p,e)){if(p.vy>0&&oldY+p.h<=e.y+24){e.stun=4;p.vy=-420;this.score+=40;this.emit('stun',{x:e.x,y:e.y,source:'stomp',guard:!!e.trayGuard})}else if(!e.roller||e.rollState!=='recover')this.hurt('pastry')}}
   for(const v of w.vents){v.flight=ventPose(v,this.clock);v.danger=v.flight==='burst';if(!v.noticed&&Math.abs(p.x-v.x)<280){v.noticed=true;this.msg('Dampf-Ofen: Bei GELB warten, erst bei GRÜN weiter!');}}
   for(const d of w.drones){d.stun=Math.max(0,d.stun-dt);const pose=dronePose(d,this.clock);Object.assign(d,{x:pose.x,y:pose.y,flight:pose.phase,danger:pose.danger});
    if(!d.noticed&&Math.abs(p.x-d.baseX)<310){d.noticed=true;this.msg('Flugofen: Bei GELB warten, bei ROT ausweichen oder Mehl-Angriff!');}
@@ -577,5 +622,5 @@ class Game {
  restart(){this.score=this.stageStartScore;this.startLevel(this.stage)}
  next(){if((this.mode==='clear'||this.mode==='recipe'&&this.completed)&&this.stage<LEVELS.length-1){this.startLevel(this.stage+1);return true}return false}
 }
-return {Game,LEVELS,NAMES,W,H,GROUND,SAVE,PLAYER,buildLevel,hit,isFinal,dronePose,migrateSave,hopperPose,ventPose,BOSS_LABELS,bossAttack,bossCap,liftPose,windPose,trayPose,addTrayGuards,removeTrayGuards,visibleTileStart,gateBarrierX,relocateBlockedCheckpoints};
+return {Game,LEVELS,NAMES,W,H,GROUND,SAVE,PLAYER,buildLevel,hit,isFinal,dronePose,migrateSave,hopperPose,ventPose,BOSS_LABELS,bossAttack,bossCap,liftPose,windPose,trayPose,addTrayGuards,removeTrayGuards,addCampaignMovement,removeCampaignMovement,gliderPose,stepRoller,visibleTileStart,gateBarrierX,relocateBlockedCheckpoints};
 });

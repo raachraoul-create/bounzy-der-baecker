@@ -21,7 +21,7 @@ function read(storage){const records={};try{const v=JSON.parse(storage.getItem(K
 function available(records,index){return Number.isInteger(index)&&index>=0&&index<ROOMS.length&&(index===0||!!records[index-1]);}
 function create(index){
  if(!Number.isInteger(index)||index<0||index>=ROOMS.length)throw Error('invalid puzzle room');
- const def=ROOMS[index],game=new E.Game(def.stage,0),w=game.world;const floor=[];let x=0;
+ const def=ROOMS[index],game=new E.Game(def.stage,0),w=game.world;E.removeCampaignMovement(w);const floor=[];let x=0;
  for(const [a,b] of def.gaps){floor.push({x,y:G,w:a-x,h:231,type:'ground'});x=b;}floor.push({x,y:G,w:def.length-x,h:231,type:'ground'});
  const platforms=def.platforms.map(p=>({...p,type:'platform'}));
  const mechanisms=def.mechanisms.map(v=>{const m={...v,open:false,body:null};if(m.kind==='gate'){m.body={x:m.x,y:m.y,w:m.w,h:m.h,type:'puzzleGate',id:m.id};platforms.push(m.body);}return m;});
