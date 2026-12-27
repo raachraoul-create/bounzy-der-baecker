@@ -171,3 +171,23 @@ canvas{width:100%;height:100%}
 #stationTiming{position:absolute;z-index:5;pointer-events:none;top:max(86px,22%);left:50%;transform:translateX(-50%);width:clamp(210px,32vw,340px);padding:7px 12px 8px;display:grid;gap:4px;text-align:center;border-radius:12px;background:linear-gradient(155deg,#123b3af7,#102b37f5);border:2px solid #efcc84;box-shadow:0 6px 16px #13252c99;color:#ffe7b0;font-size:clamp(12px,1.8vw,19px);font-weight:900}#stationTiming[hidden]{display:none}#stationTiming.ready{border-color:#72df92;color:#d4ffda;background:linear-gradient(155deg,#154d38f9,#163e37f5)}#stationCue{line-height:1.13}#stationTrack{height:17px;border-radius:8px;position:relative;background:#855c43;border:1px solid #ecd6ac;overflow:hidden}#stationGreen{position:absolute;top:0;bottom:0;background:#83dc99;border-left:2px solid #e4ffe5;border-right:2px solid #e4ffe5}#stationMarker{position:absolute;top:0;bottom:0;width:6px;transform:translateX(-50%);background:#fff1b3;box-shadow:0 0 3px #24170d}#stationTiming.ready #stationMarker{background:#fff}#stationHint{font-size:.77em;font-weight:750;color:#eae0ca;line-height:1.15}@media(orientation:portrait){#stationTiming{top:max(225px,calc(env(safe-area-inset-top) + 225px));width:min(88%,320px);font-size:17px;padding:8px 12px}#stationTrack{height:21px}}@media(max-height:500px) and (orientation:landscape){#stationTiming{top:max(92px,24%);width:min(37%,310px);font-size:13px;padding:5px 10px}#stationTrack{height:15px}}@media print{#stationTiming{display:none!important}}
 
 #stationTiming.caramel{border-color:#ffbf59;background:linear-gradient(155deg,#6b3f26fa,#3b3127f5);color:#fff2c4}#stationTiming.caramel #stationGreen{background:#9e6d3a;border-color:#ffc86b}#stationTiming.caramel #stationMarker{background:#ffdf72;width:8px}#stationTiming.caramel #stationHint{color:#ffebbe}
+
+/* Fourth real workshop: clearer four-recipe selection and original pastry props. */
+.ws-recipes{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ws-eclair-visual{background-image:url('assets/eclair-kettle.webp');background-position:center 65%}
+.ws-scene-eclair-raw,.ws-scene-eclair-oven,.ws-scene-shells{background-image:url('assets/eclair-oven-room.webp')}
+.ws-scene-creme,.ws-scene-fill{background-image:url('assets/eclair-piping-room.webp')}
+.ws-scene-glaze,.ws-scene-eclair-finished,.ws-scene-result.ws-eclair-visual{background-image:url('assets/eclair-glaze-room.webp')}
+.ws-eclair-visual .ws-prop{width:63%;max-height:58%;right:5%;bottom:13%}
+.ws-eclair-visual .ws-chef{left:3%;z-index:4}
+.ws-eclair-visual .ws-shell-under{width:44%;right:26%;bottom:12%;opacity:.94}
+.ws-scene-fill .ws-prop:not(.ws-shell-under){width:43%;right:3%;bottom:20%}
+.ws-eclair-picked{position:absolute;z-index:5;display:flex;gap:3px;right:4%;bottom:10%;max-width:65%;padding:5px 6px;border-radius:12px;background:#193b34e8;border:1px solid #efcc81}
+.ws-eclair-picked img{width:clamp(20px,4vw,36px);height:32px;object-fit:contain}
+.ws-oven-phases{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.ws-oven-phases span{display:block;text-align:center;padding:5px;border-radius:7px;border:1px solid #597c6c;background:#213a32;font-weight:800;font-size:12px;line-height:1.15}
+.ws-oven-phases .ws-phase-active{color:#fff2c7;border-color:#ffc967;background:#69421f;box-shadow:inset 0 0 7px #de9b4277}
+.ws-oven-phases .ws-phase-done{color:#d7f0b3;border-color:#98bc64;background:#35563e}
+.ws-phase-cue{color:#ffdc94;font-weight:900;text-align:center;font-size:.84em}
+@media(orientation:portrait){.ws-recipes{grid-template-columns:repeat(2,minmax(0,1fr))}.ws-eclair-visual .ws-prop{max-height:64%}.ws-eclair-picked img{height:25px}.ws-oven-phases span{padding:5px}}
+@media(max-height:500px) and (orientation:landscape){.ws-oven-phases span{padding:3px;font-size:10px}.ws-phase-cue{font-size:10px}.ws-eclair-picked img{height:23px}.ws-recipes{grid-template-columns:repeat(4,minmax(0,1fr))}}

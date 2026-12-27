@@ -43,28 +43,66 @@ const R=[
   rhythm('Schokobrötchen formen','12 gleich große Stücke (etwa 90 g) abteilen, rund formen und mit Abstand auf ein Blech setzen.','rolls','Rund formen',4,1.95,.42,.67),
   proof('Die Schokobrötchen abgedeckt gehen lassen.','45–60 Minuten','rolls'),
   wash(true),temp(180),oven(180,'etwa 18–22 Minuten',5.0)
+ ]},
+ {name:'Schokoladen-Éclairs',icon:'eclair',baked:'ws-eclair-finished',unlock:'unlocked4',pieces:12,steps:[
+  {type:'collect',title:'Brandteig: Flüssigkeit abwiegen',body:'Wähle die fünf Zutaten, die ZUERST gemeinsam in den Topf kommen. Mehl und Eier brauchen wir gleich danach.',scene:'kettle',options:[
+   option('water','water','Wasser','125 ml'),option('milk','milk','Vollmilch','125 ml'),option('butter','butter','Butter','100 g'),option('salt','salt','Salz','2 g'),option('sugar','sugar','Zucker','5 g'),
+   option('flour','flour','Weizenmehl','150 g · später','Das Mehl erst auf einmal in die kochende Flüssigkeit einrühren.'),option('egg','egg','Eier','4 · später','Eier erst nach dem Abkühlen nach und nach einarbeiten.')],correct:['water','milk','butter','salt','sugar'],tip:'Wasser, Milch, Butter, Salz und Zucker zuerst gemeinsam in den Topf.'},
+  choice('Die Flüssigkeit aufkochen','Die Butter soll vollständig schmelzen. Was passiert vor dem Mehl?','kettle',[option('boil','oven','Aufkochen','Butter vollständig schmelzen'),option('cold','milk','Kalt lassen'),option('eggs','egg','Eier dazugeben')],'boil','Wasser, Milch, Butter, Salz und Zucker gemeinsam aufkochen.'),
+  choice('Mehl in einem Zug','Die Flüssigkeit kocht. Wie gibst du 150 g Mehl Type 550 hinein?','brandteig',[option('all','flour','Alles auf einmal','Sofort kräftig rühren'),option('egg','egg','Mit rohen Eiern'),option('none','water','Ohne Mehl')],'all','Das gesamte Mehl sofort auf einmal einrühren.'),
+  rhythm('Brandteig abbrennen','Auf mittlerer Hitze 1–2 Minuten kräftig rühren, bis ein glatter Ballen und ein dünner Belag am Topfboden entstehen. Vier gute Rührbewegungen.','brandteig','Abbrennen',4,2.1,.38,.72),
+  choice('Den Teig abkühlen','Gib den Teig in eine Schüssel, damit die Eier nicht im heißen Teig stocken.','brandteig',[option('hot','oven','Sofort Eier hinein'),option('cool','butter','5–10 Minuten abkühlen'),option('long','water','Eine Nacht stehen lassen')],'cool','Teig etwa 5–10 Minuten abkühlen lassen.'),
+  rhythm('Eier nach und nach','Vier verquirlte Eier (ca. 200 g ohne Schale) stehen bereit. Jeden Anteil zuerst vollständig einarbeiten; nur so viel verwenden, wie der Teig braucht. Vier gute Rührbewegungen.','brandteig','Einarbeiten',4,2.0,.39,.69),
+  choice('Die V-Probe','Ist der Brandteig schon bereit zum Spritzen? Wähle das richtige Zeichen.','brandteig',[option('liquid','water','Wie Wasser vom Löffel'),option('dry','flour','Trocken und bröselig'),option('v','egg','Glänzend, dickes V','Vom Löffel fallend')],'v','Der Teig glänzt und fällt in einem dicken V vom Löffel. Dann kein weiteres Ei hinzugeben.'),
+  rhythm('Éclairs aufs Blech spritzen','Mit einer großen Sterntülle zwölf Stangen von 10–12 cm Länge auf ein Backblech spritzen. Vier Spielbewegungen stehen für das ganze Blech.','eclair-raw','Spritzen',4,1.95,.40,.70),
+  choice('Ofen für Brandteig vorheizen','Welche Temperatur braucht der erste Backabschnitt?','eclair-raw',[option('150','oven','150 °C'),option('190','oven','190 °C'),option('230','oven','230 °C')],'190','190 °C Ober-/Unterhitze vorheizen.'),
+  {type:'dualBake',title:'Brandteig in zwei Phasen backen',body:'Echt: 15 Minuten bei 190 °C, dann 20–25 Minuten bei 170 °C. Ofen in den ersten 25 Minuten nicht öffnen. Im Spiel senkst du erst die Temperatur und holst später das Blech heraus.',scene:'eclair-oven',phases:[
+    {temp:190,period:4.7,lo:.65,hi:.90,verb:'Auf 170 °C stellen',cue:'Nur Temperatur senken · Tür geschlossen'},
+    {temp:170,period:5.7,lo:.65,hi:.90,verb:'Blech herausnehmen',cue:'Erst goldbraun und stabil herausnehmen'}],hits:2},
+  choice('Schalen vollständig abkühlen','Die ausgebackenen Schalen sind goldbraun. Bevor du sie füllst:','shells',[option('hot','oven','Heiß füllen'),option('cool','butter','Auf einem Gitter auskühlen'),option('wet','water','Mit Wasser besprühen')],'cool','Auf einem Gitter vollständig auskühlen lassen.'),
+  {type:'collect',title:'Milch und Vanille erhitzen',body:'Wähle, was zuerst gemeinsam im Topf erhitzt wird. Die Creme entsteht in zwei Schritten.',scene:'kettle',options:[option('milk','milk','Vollmilch','500 ml'),option('vanilla','vanilla','Vanille','1 Schote oder 1 TL Extrakt'),option('yolk','egg','Eigelb','4 · später','Eigelb separat mit Zucker und Stärke glattrühren.'),option('starch','starch','Maisstärke','40 g · später','Stärke separat mit Eigelb und Zucker mischen.')],correct:['milk','vanilla'],tip:'500 ml Milch mit Vanille erhitzen.'},
+  {type:'collect',title:'Creme getrennt glattrühren',body:'Wähle die drei Zutaten für die separate Schüssel. Hier wird noch keine heiße Milch hineingegossen.',scene:'creme',options:[option('yolk','egg','Eigelb','4 Eigelb'),option('sugar','sugar','Zucker','80 g'),option('starch','starch','Maisstärke','40 g'),option('butter','butter','Butter','nicht für diese Creme'),option('chocolate','chocolate','Schokolade','für die Glasur')],correct:['yolk','sugar','starch'],tip:'Die vier Eigelb, 80 g Zucker und 40 g Maisstärke getrennt glattrühren.'},
+  choice('Heiße Milch einarbeiten','Wie wird aus der Eigelb-Mischung eine glatte Creme ohne Klümpchen?','creme',[option('fast','milk','Alles auf einmal hineingießen'),option('slow','milk','Heiße Milch langsam einrühren','Dann zurück in den Topf'),option('raw','egg','Roh in Schalen füllen')],'slow','Heiße Milch langsam einrühren und die Mischung zurück in den Topf geben.'),
+  rhythm('Vanillecreme kochen','Unter ständigem Rühren aufkochen und etwa eine Minute kochen. Vier Rührbewegungen im richtigen Takt!','creme','Rühren',4,1.9,.40,.68),
+  choice('Creme kalt stellen','Die Creme ist fertig gekocht. Was kommt als Nächstes?','creme',[option('warm','oven','Warm stehen lassen'),option('cool','milk','Flach einfüllen, direkt abdecken','Rasch abkühlen, kalt stellen'),option('freeze','water','Mit Eiswasser verdünnen')],'cool','Die Creme in eine flache Schale füllen, direkt abdecken, rasch abkühlen und kalt stellen.'),
+  rhythm('Éclairs füllen','Vollständig abgekühlte Schalen mit der kalten Creme füllen. Vier Spielbewegungen stehen für zwölf Éclairs.','fill','Füllen',4,1.95,.39,.70),
+  {type:'collect',title:'Schokoladenglasur abwiegen',body:'Wähle die zwei Zutaten für die Glasur.',scene:'glaze',options:[option('choc','chocolate','Zartbitterschokolade','120 g'),option('cream','cream','Sahne','80 g'),option('water','water','Wasser','nicht benötigt'),option('egg','egg','Eigelb','nicht benötigt')],correct:['choc','cream'],tip:'120 g Zartbitterschokolade und 80 g Sahne.'},
+  choice('Glasur glattrühren','Wie wird die Schokoladenglasur hergestellt?','glaze',[option('raw','chocolate','Ganze kalte Schokolade'),option('good','cream','Heiße Sahne über gehackte Schokolade','Dann glattrühren'),option('oven','oven','Schokolade direkt aufkochen')],'good','Schokolade fein hacken, Sahne erhitzen, darüber gießen und glattrühren.'),
+  rhythm('Oberseiten glasieren','Die gefüllten Éclairs mit der Oberseite in die Glasur tauchen. Drei Spielbewegungen – kurz fest werden lassen.','glaze','Glasieren',3,1.85,.40,.70),
+  choice('Frisch genießen','Die Éclairs sind mit Vanillecreme gefüllt. Wie werden sie aufbewahrt?','eclair-finished',[option('warm','oven','Warm über Nacht'),option('fridge','milk','Im Kühlschrank','Am selben Tag genießen'),option('sun','water','In der Sonne')],'fridge','Gefüllte Éclairs im Kühlschrank lagern und am selben Tag genießen. Kinder backen mit Hilfe eines Erwachsenen.')
  ]}
 ];
 function available(book,index){return Number.isInteger(index)&&index>=0&&index<R.length&&book?.[R[index].unlock]===true;}
-function create(index){if(!Number.isInteger(index)||!R[index])return null;return {index,step:0,correct:[],hits:0,errors:0,elapsed:0,active:false,paused:false,message:'',tone:'neutral',done:false,flash:null};}
+function create(index){if(!Number.isInteger(index)||!R[index])return null;return {index,step:0,correct:[],hits:0,errors:0,elapsed:0,active:false,paused:false,message:'',tone:'neutral',done:false,flash:null, ...(index===3?{ovenPhase:0}:{})};}
 function current(s){return s&&!s.done?R[s.index]?.steps[s.step]||null:null;}
-function advance(s){s.step++;s.correct=[];s.hits=0;s.elapsed=0;s.active=false;s.paused=false;s.flash=null;s.done=s.step>=R[s.index].steps.length;return true;}
+function advance(s){if(s.index===3)s.ovenPhase=0;s.step++;s.correct=[];s.hits=0;s.elapsed=0;s.active=false;s.paused=false;s.flash=null;s.done=s.step>=R[s.index].steps.length;return true;}
 function choose(s,id){const st=current(s);if(!st||s.paused||!['collect','choice'].includes(st.type))return false;
  const opt=st.options.find(o=>o.id===id);if(!opt)return false;
  if(st.type==='collect'&&s.correct.includes(id))return false;
- if(st.type==='collect'&&st.correct.includes(id)){s.correct.push(id);s.flash=opt.icon;s.tone='good';s.message=opt.label+' ist in der Schüssel.';if(s.correct.length===st.correct.length){advance(s);s.message='Grundteig vollständig!';}return true;}
+ if(st.type==='collect'&&st.correct.includes(id)){s.correct.push(id);s.flash=opt.icon;s.tone='good';s.message=opt.label+(s.index===3?' ist bereit.':' ist in der Schüssel.');if(s.correct.length===st.correct.length){advance(s);s.message=s.index===3?'Alle Zutaten für diesen Schritt bereit!':'Grundteig vollständig!';}return true;}
  if(st.type==='choice'&&st.correct===id){advance(s);s.tone='good';s.message=st.tip;return true;}
  s.errors++;s.tone='bad';s.message=opt.tip||st.tip||'Nochmal überlegen!';s.flash=null;return true;}
-function position(s){const st=current(s);if(!st||!['rhythm','bake'].includes(st.type))return 0;
- const v=s.elapsed/st.period;return st.type==='bake'?clamp(v,0,1):1-Math.abs((v%2)-1);}
-function inZone(s){const st=current(s);if(!st)return false;const p=position(s);return s.active&&!s.paused&&p>=st.lo&&p<=st.hi;}
-function action(s){const st=current(s);if(!st||s.paused||!['rhythm','bake'].includes(st.type))return false;
+const timed=st=>!!st&&['rhythm','bake','dualBake'].includes(st.type);
+function timing(s){const st=current(s);return st?.type==='dualBake'?st.phases[s.ovenPhase||0]:st;}
+function position(s){const st=current(s);if(!timed(st))return 0;
+ const t=timing(s),v=s.elapsed/t.period;return st.type!=='rhythm'?clamp(v,0,1):1-Math.abs((v%2)-1);}
+function inZone(s){const st=current(s);if(!st)return false;const p=position(s),t=timing(s);return !!t&&s.active&&!s.paused&&p>=t.lo&&p<=t.hi;}
+function action(s){const st=current(s);if(!timed(st)||s.paused)return false;
+ if(st.type==='dualBake')return dualAction(s,st);
  if(!s.active){s.active=true;s.elapsed=0;s.tone='neutral';s.message=st.type==='bake'?'Backvorgang läuft. Warte auf GOLD.':'Warte auf GRÜN, dann antippen.';return true;}
  if(inZone(s)){s.hits++;s.tone='good';s.message=st.type==='bake'?'Goldbraun und fertig!':'Guter Rhythmus! '+s.hits+'/'+st.hits;s.elapsed=0;if(s.hits>=st.hits){advance(s);}return true;}
  s.errors++;s.tone='bad';s.message=st.type==='bake'?'Zu früh herausgenommen. Versuche diese Backphase erneut.':'Knapp daneben! Warte auf die grüne Zone.';s.elapsed=0;if(st.type==='bake')s.active=false;return true;}
-function tick(s,dt){const st=current(s);if(!st||!s.active||s.paused||!['rhythm','bake'].includes(st.type)||!Number.isFinite(dt)||dt<=0)return false;s.elapsed+=Math.min(.1,dt);
- if(st.type==='bake'&&s.elapsed>=st.period){s.errors++;s.active=false;s.elapsed=0;s.message='Zu lange im Spielofen! Noch einmal versuchen.';s.tone='bad';return true;}return false;}
+function dualAction(s,st){
+ if(!s.active){s.active=true;s.elapsed=0;s.tone='neutral';s.message='Ofen bei '+timing(s).temp+' °C läuft. Warte auf GOLD.';return true;}
+ if(inZone(s)){
+  if(s.ovenPhase===0){s.ovenPhase=1;s.hits=1;s.elapsed=0;s.tone='good';s.message='190 → 170 °C. Ofentür bleibt geschlossen!';return true;}
+  s.tone='good';s.message='Goldbraun und stabil – jetzt auskühlen lassen!';advance(s);return true;
+ }
+ s.errors++;s.tone='bad';s.message=s.ovenPhase===0?'Temperatur nicht zu früh senken. Ersten Backabschnitt erneut versuchen.':'Noch zu früh herausgenommen. Den zweiten Spielabschnitt erneut versuchen.';s.active=false;s.elapsed=0;return true;
+}
+function tick(s,dt){const st=current(s);if(!timed(st)||!s.active||s.paused||!Number.isFinite(dt)||dt<=0)return false;s.elapsed+=Math.min(.1,dt);
+ if(st.type!=='rhythm'&&s.elapsed>=timing(s).period){s.errors++;s.active=false;s.elapsed=0;s.message=st.type==='dualBake'?'Zeitfenster verpasst. Nur diesen Spiel-Backabschnitt erneut versuchen.':'Zu lange im Spielofen! Noch einmal versuchen.';s.tone='bad';return true;}return false;}
 function pause(s,yes){if(!s||s.done)return false;s.paused=!!yes;return true;}
 function grade(s){if(!s?.done)return null;return s.errors===0?'Gold':s.errors<=3?'Silber':'Bronze';}
-return {RECIPES:R,available,create,current,choose,position,inZone,action,tick,pause,grade};
+return {RECIPES:R,available,create,current,choose,position,inZone,timing,action,tick,pause,grade};
 });
