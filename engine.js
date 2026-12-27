@@ -332,7 +332,30 @@ function addSpringRoutes(w,n){
   (w.springs||=[]).push(q);
  }
 }
+// Four original Croissant districts now have a real optional upper route.
+// First level is untouched. Earlier ingredient geometry and the original three
+// Goldähren IDs stay identical; the optional third token moves to the new deck.
+// The unaltered ground/ingredient route remains open and safe after any fall.
+const EARLY_ROOFS={
+ 1:{name:'Heuboden',art:'hay-deck',steps:[[168,216,145,0,0]]},
+ 2:{name:'Molkerei-Höhenweg',art:'dairy-deck',steps:[[168,216,118,28,4.2],[327,126,126,0,0]]},
+ 3:{name:'Mehllager-Galerie',art:'grain-deck',steps:[[168,216,116,0,0],[312,120,99,0,0],[418,205,96,0,0]]},
+ 4:{name:'Backblech-Galerie',art:'oven-deck',steps:[[162,216,116,25,3.8],[313,126,99,22,3.1],[437,205,96,0,0]]}
+};
+function addEarlyRoof(w,n){const d=EARLY_ROOFS[n],t=w.tokens.find(q=>q.id===2),r=w.routes.at(-1),start=r?.at(-1);if(!d||!t||!start)return;
+ const roof={name:d.name,art:d.art,tokenId:t.id,oldToken:{x:t.x,y:t.y},stages:[],notice:false,removedGlider:!w.gliders};
+ for(const [i,[dx,y,width,travel,period]] of d.steps.entries()){
+  const q={x:start.x+dx,y,w:width,h:32,type:travel?'glider':'roof',oneway:true,earlyRoof:true,roofIndex:i,roofArt:d.art};
+  if(travel){Object.assign(q,{baseX:q.x,travel,period,gliderNotice:false});(w.gliders||=[]).push(q);}
+  w.platforms.push(q);roof.stages.push(q);
+ }
+ const last=roof.stages.at(-1);t.x=last.x+last.w/2-t.w/2;t.y=last.y-49;w.earlyRoof=roof;
+}
+function removeEarlyRoof(w){const r=w.earlyRoof;if(!r)return;const t=w.tokens.find(q=>q.id===r.tokenId);if(t){t.x=r.oldToken.x;t.y=r.oldToken.y;}
+ w.platforms=w.platforms.filter(q=>!q.earlyRoof);if(w.gliders){w.gliders=w.gliders.filter(q=>!q.earlyRoof);if(r.removedGlider&&!w.gliders.length)delete w.gliders;}delete w.earlyRoof;
+}
 function removeCampaignMovement(w){
+ removeEarlyRoof(w);
  removeCaramelRoutes(w);removePressureLifts(w);
  for(const q of w.springs||[]){
   const r=w.routes[q.route],top=r[2],item=w.items.find(i=>i.route===q.route&&i.tier===2);
@@ -494,7 +517,7 @@ function updateCaramel(g){const p=g.player;for(const q of g.world.caramelPlatfor
 class Game {
  constructor(stage=0,score=0){this.stage=clamp(Number(stage)||0,0,LEVELS.length-1);this.score=Number(score)||0;this.completed=false;this.startLevel(this.stage)}
  startLevel(stage){
-  this.stage=stage;this.stageStartScore=this.score;this.world=buildLevel(stage);relocateBlockedCheckpoints(this.world);addTrayGuards(this.world,stage);addCampaignMovement(this.world,stage);addSpringRoutes(this.world,stage);addPrepStations(this.world,stage);addCaramelRoutes(this.world,stage);addPressureLifts(this.world,stage);
+  this.stage=stage;this.stageStartScore=this.score;this.world=buildLevel(stage);relocateBlockedCheckpoints(this.world);addTrayGuards(this.world,stage);addCampaignMovement(this.world,stage);addSpringRoutes(this.world,stage);addPrepStations(this.world,stage);addCaramelRoutes(this.world,stage);addPressureLifts(this.world,stage);addEarlyRoof(this.world,stage);
   this.player={x:105,y:GROUND-PLAYER.h,w:PLAYER.w,h:PLAYER.h,vx:0,vy:0,ground:true,coyote:.12,extraJump:false,facing:1,inv:0,hearts:3,checkpoint:105,powers:{feather:false,shield:false,star:false}};
   this.gathered={};this.tokenBonus=false;this.world.target.forEach(([k])=>this.gathered[k]=0);
   this.camera=0;this.cameraY=0;this.clock=0;this.mode='play';this.pulses=[];this.hazards=[];this.events=[];this.cool=0;this.prevJump=false;this.prevAct=false;this.jumpBuffer=0;this.lastCheckpoint=-1;this.checkpointSave=null;this.lastMessage='';this.gateTip=false;this.ferryHint=false;this.liftHint=false;this.beltHint=false;this.pressureSuppress=false;this.completed=false;
@@ -610,8 +633,9 @@ class Game {
   for(const q of w.gliders||[]){
    const previous=q.x,aboard=p.ground&&Math.abs(p.y+p.h-q.y)<2&&p.x+p.w-5>previous&&p.x+5<previous+q.w;
    q.x=gliderPose(q,this.clock);if(aboard)p.x+=q.x-previous;
-   if(!q.gliderNotice&&Math.abs(p.x+p.w/2-q.x-q.w/2)<190){q.gliderNotice=true;this.msg('Backblech-Schlitten: Spring auf das bewegte Backblech, fahr mit und spring zum nächsten Podest.');}
+   if(!q.gliderNotice&&Math.abs(p.x+p.w/2-q.x-q.w/2)<190&&(!q.earlyRoof||Math.abs(p.y+p.h-q.y)<215)){q.gliderNotice=true;this.msg(q.earlyRoof?'Höhenweg: warte auf den Schlitten, spring darauf und fahre mit!':'Backblech-Schlitten: Spring auf das bewegte Backblech, fahr mit und spring zum nächsten Podest.');}
   }
+  if(w.earlyRoof&&!w.earlyRoof.notice){const q=w.earlyRoof.stages[0];if(p.x+p.w/2>q.x-340&&p.x<q.x+q.w+180){w.earlyRoof.notice=true;this.msg(w.earlyRoof.name+': freiwilliger Höhenweg zur dritten Goldähre!');}}
   updateCaramel(this);
  const spring=p.ground&&(w.springs||[]).find(q=>q.caramelState!=='down'&&Math.abs(p.y+p.h-q.y)<2&&p.x+p.w-5>q.x&&p.x+5<q.x+q.w);
   for(const q of w.springs||[]){
@@ -807,5 +831,5 @@ class Game {
  restart(){this.score=this.stageStartScore;this.startLevel(this.stage)}
  next(){if((this.mode==='clear'||this.mode==='recipe'&&this.completed)&&this.stage<LEVELS.length-1){this.startLevel(this.stage+1);return true}return false}
 }
-return {Game,createInputLatch,addCaramelRoutes,removeCaramelRoutes,addPressureLifts,removePressureLifts,pressureProgress,LEVELS,NAMES,W,H,GROUND,SAVE,PLAYER,buildLevel,hit,isFinal,dronePose,migrateSave,hopperPose,ventPose,BOSS_LABELS,bossAttack,bossCap,liftPose,windPose,trayPose,addTrayGuards,removeTrayGuards,addCampaignMovement,addSpringRoutes,removeCampaignMovement,addPrepStations,stationPosition,stationRequirements,gliderPose,stepRoller,visibleTileStart,gateBarrierX,relocateBlockedCheckpoints};
+return {Game,addEarlyRoof,removeEarlyRoof,createInputLatch,addCaramelRoutes,removeCaramelRoutes,addPressureLifts,removePressureLifts,pressureProgress,LEVELS,NAMES,W,H,GROUND,SAVE,PLAYER,buildLevel,hit,isFinal,dronePose,migrateSave,hopperPose,ventPose,BOSS_LABELS,bossAttack,bossCap,liftPose,windPose,trayPose,addTrayGuards,removeTrayGuards,addCampaignMovement,addSpringRoutes,removeCampaignMovement,addPrepStations,stationPosition,stationRequirements,gliderPose,stepRoller,visibleTileStart,gateBarrierX,relocateBlockedCheckpoints};
 });
