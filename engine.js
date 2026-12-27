@@ -24,8 +24,12 @@ const LEVELS=[
  {name:'Quetschentaart – Sortierhof',area:'QUETSCHENTAART · SORTIERHALLE',target:[['flour',5],['butter',5],['egg',5],['sugar',5]],length:7450,gaps:[[1390,1580],[2520,2710],[3720,3910],[4900,5100],[5990,6190],[6830,7030]],theme:'market',chapter:5},
  {name:'Quetschentaart – Tartebackstube',area:'QUETSCHENTAART · MÜRBETEIG UND FRUCHT',target:[['plum',5],['flour',3],['butter',3],['egg',2],['sugar',2],['salt',1],['starch',2]],length:8100,gaps:[[1400,1590],[2550,2750],[3730,3930],[4910,5120],[6050,6240],[6900,7100],[7560,7760]],theme:'tart-kitchen',chapter:5},
  {name:'Der Quetschenwächter',area:'QUETSCHENTAART · GROSSES MEISTERFINALE',target:[],length:3280,gaps:[],theme:'tart-arena',boss:14,recipe:'tart',chapter:5},
+ {name:'Zimtschnecken – Gewürzmarkt',area:'ZIMTSCHNECKEN · GEWÜRZMARKT',target:[['flour',6],['milk',5],['yeast',3],['cinnamon',5]],length:7900,gaps:[[1390,1580],[2520,2710],[3720,3910],[4900,5100],[5990,6190],[6830,7030],[7300,7490]],theme:'cinnamon-market',chapter:6},
+ {name:'Zimtschnecken – Teiggalerie',area:'ZIMTSCHNECKEN · TEIGGALERIE',target:[['egg',5],['butter',6],['sugar',5],['salt',2],['flour',4]],length:8450,gaps:[[1390,1580],[2520,2710],[3720,3910],[4900,5100],[5990,6190],[6830,7030],[7580,7780]],theme:'cinnamon-dough',chapter:6},
+ {name:'Zimtschnecken – Goldene Spiralen',area:'ZIMTSCHNECKEN · SPIRALBACKSTUBE',target:[['cinnamon',8],['sugar',7],['butter',6],['milk',4]],length:9200,gaps:[[1390,1580],[2520,2710],[3720,3910],[4900,5100],[5990,6190],[6830,7030],[7580,7780],[8310,8510]],theme:'cinnamon-bake',chapter:6},
+ {name:'Der Zimtwirbel-Wächter',area:'ZIMTSCHNECKEN · GROSSES MEISTERFINALE',target:[],length:3480,gaps:[],theme:'cinnamon-arena',boss:16,recipe:'cinnamonroll',chapter:6},
 ];
-const NAMES={plum:'Zwetschgen',tart:'Quetschentaart',milk:'Milch',egg:'Eier',butter:'Butter',flour:'Mehl',sugar:'Zucker',yeast:'Hefe',salt:'Salz',chocolate:'Schokolade',water:'Wasser',starch:'Speisestärke',vanilla:'Vanille',cream:'Sahne',station:'Backstation',heart:'Herz',feather:'Doppelsprung',shield:'Schutzschild',star:'Sternmehl'};
+const NAMES={cinnamon:'Zimt',cinnamonroll:'Zimtschnecken',plum:'Zwetschgen',tart:'Quetschentaart',milk:'Milch',egg:'Eier',butter:'Butter',flour:'Mehl',sugar:'Zucker',yeast:'Hefe',salt:'Salz',chocolate:'Schokolade',water:'Wasser',starch:'Speisestärke',vanilla:'Vanille',cream:'Sahne',station:'Backstation',heart:'Herz',feather:'Doppelsprung',shield:'Schutzschild',star:'Sternmehl'};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // Index of the first potentially visible tile. Keep all partly visible edges.
 const visibleTileStart=(origin,size,step,viewMin=0)=>Math.max(0,Math.ceil((viewMin-origin-size)/step));
@@ -38,9 +42,12 @@ const isFinal=n=>!!LEVELS[n]?.boss;
 const gateBarrierX=w=>w.gate-(w.expansion?5:65);
 // Legacy complete means the first recipe was earned; continue at the next chapter.
 function migrateSave(s){
- if(!s||![1,2,3,4,5,6,7,8,9].includes(s.version)||!Number.isInteger(s.stage)||s.stage<0||s.stage>=LEVELS.length)return null;
+ if(!s||![1,2,3,4,5,6,7,8,9,10].includes(s.version)||!Number.isInteger(s.stage)||s.stage<0||s.stage>=LEVELS.length)return null;
  // A previously completed Éclair finale is an earned entitlement, not a reset.
  if(s.version===8&&s.complete&&s.stage===17)return {...s,version:9,stage:18,complete:false,mid:null,croissant:true,brioche:true,chocolate:true,eclair:true,tart:false};
+ if(s.version===9&&s.complete&&s.stage===21)return {...s,version:10,stage:22,complete:false,mid:null,croissant:true,brioche:true,chocolate:true,eclair:true,tart:true,cinnamonroll:false};
+ if(s.version===10&&s.stage>=22)return {...s,version:10,croissant:true,brioche:true,chocolate:true,eclair:true,tart:true,cinnamonroll:!!s.cinnamonroll||!!(s.complete&&s.stage===25),complete:!!(s.complete&&s.stage===25)};
+ if(s.version===9&&s.stage>=22)return null;
  if(s.version===9&&s.stage>=18)return {...s,version:9,croissant:true,brioche:true,chocolate:true,eclair:true,tart:!!s.tart||!!(s.complete&&s.stage===21),complete:!!(s.complete&&s.stage===21)};
  if(s.stage>=18)return null;
  // Legacy completed recipes keep their entitlement and resume the next chapter.
@@ -120,7 +127,7 @@ function buildLevel(n){
    const clear=x2=>x2>f.x+70&&x2<f.x+f.w-85&&!platforms.some(p=>safeOverlap(x2,90,p))&&!items.some(p=>Math.abs(p.x-x2)<130)&&!powerups.some(p=>Math.abs(p.x-x2)<110);
    const cs=[x,x+110,x-110,x+230,x-210];x=cs.find(clear);if(x===undefined)continue;
    let left=Math.max(f.x+35,x-105),right=Math.min(f.x+f.w-80,x+125);
-   enemies.push({kind:n===0?'pastry':(n<=2?'brioche':'swirl'),id:i,x,y:GROUND-58,w:70,h:58,left,right,dir:i%2?1:-1,speed:45+11*n,stun:0});
+   enemies.push({kind:n===0?'pastry':(n<=2?'brioche':'swirl'),id:i,x,y:GROUND-58,w:70,h:58,left,right,dir:i%2?1:-1,speed:45+11*Math.min(n,21),stun:0});
   }
   if(n>=3){drones.push({baseX:1210,baseY:242,x:1210,y:242,w:58,h:52,phase:0,stun:0,flight:'hover',danger:false,noticed:false});
   if(n>=7){const f=floor.find((p,i)=>i===2&&p.w>=600);if(f)drones.push({baseX:f.x+f.w*.67,baseY:238,x:f.x+f.w*.67,y:238,w:58,h:52,phase:1.5,stun:0,flight:'hover',danger:false,noticed:false});}}
@@ -177,13 +184,13 @@ function buildLevel(n){
   const q=ranges.find(([l,r])=>r-l>=100);if(!q){enemies.splice(i,1);continue;}
   e.left=clamp(e.x-105,q[0],q[1]-100);e.right=Math.min(q[1],e.left+230);e.x=clamp(e.x,e.left,e.right);
  }
- const boss=isFinal(n)?{x:1990,y:GROUND-154,w:174,h:154,hp:d.boss,max:d.boss,clock:0,phase:'closed',phaseClock:0,open:false,stun:0,active:false,done:false,round:0,attackKind:'roll',warningX:0,openHits:0,openCap:2,master:n>=9,...(n===13?{ultimate:true}:n===17?{ultimate:true,eclair:true,warningX2:0}:n===21?{ultimate:true,tart:true,warningX2:0}:{})}:null;
+ const boss=isFinal(n)?{x:1990,y:GROUND-154,w:174,h:154,hp:d.boss,max:d.boss,clock:0,phase:'closed',phaseClock:0,open:false,stun:0,active:false,done:false,round:0,attackKind:'roll',warningX:0,openHits:0,openCap:2,master:n>=9,...(n===25?{ultimate:true,cinnamon:true}:n===13?{ultimate:true}:n===17?{ultimate:true,eclair:true,warningX2:0}:n===21?{ultimate:true,tart:true,warningX2:0}:{})}:null;
  return expandWorld({...d,floor,platforms,routes,items,powerups,enemies,drones,tokens,ferries,checkpoints,boss,vents:[],lifts:[],conveyors:[],gate:d.length-100,final:isFinal(n)},n);
 }
 
 // Every pre-existing item, route, checkpoint and pickup retains its position and ID.
 // Expanded sections begin strictly after the former finish, even for mid-level saves.
-const EXTRA_SECTIONS=[0,2,2,3,3,0,3,4,4,0,5,5,6,0,4,5,6,0,4,5,6,0];
+const EXTRA_SECTIONS=[0,2,2,3,3,0,3,4,4,0,5,5,6,0,4,5,6,0,4,5,6,0,5,6,7,0];
 function expandWorld(w,n){
  const sections=EXTRA_SECTIONS[n]||0;if(!sections)return w;
  const initialLength=w.length,keys=w.target.map(v=>v[0]),counts=new Map(w.target);w.target=w.target.map(a=>[...a]);let end=initialLength;
@@ -224,7 +231,7 @@ function expandWorld(w,n){
   // Later chapters add a second lower-lane opponent. The upper staircase is
   // a deliberate alternative route, so the two opponents never trap the landing.
   if(n>=3){const left2=b+365,right2=b+500;
-   w.enemies.push({kind:'brioche',id:2000+ci,x:left2+15,y:base,w:62,h:58,left:left2,right:right2,dir:j%2?1:-1,speed:70+n*5,stun:0});
+   w.enemies.push({kind:'brioche',id:2000+ci,x:left2+15,y:base,w:62,h:58,left:left2,right:right2,dir:j%2?1:-1,speed:70+Math.min(n,21)*5,stun:0});
   }
   if(n>=3&&j%2===0){
    // Hovering over the far half of the route, never over the arrival checkpoint.
@@ -316,7 +323,7 @@ function addTrayGuards(w,n){if(![7,8,10,11,12,15,16].includes(n))return;
 function removeTrayGuards(w){for(const e of w.enemies){delete e.trayGuard;delete e.guardPhase;delete e.guardState;delete e.guardNotice;}}
 // New campaign-only movement: one real moving rung and a deliberately
 // telegraphed dough roller per selected advanced ingredient world.
-const ACTIVE_MECHANICS=[3,4,6,7,8,10,11,12,14,15,16];
+const ACTIVE_MECHANICS=[3,4,6,7,8,10,11,12,14,15,16,22,23,24];
 function gliderPose(q,t){return q.baseX+Math.sin(t*2*Math.PI/q.period)*q.travel;}
 function addCampaignMovement(w,n){
  if(!ACTIVE_MECHANICS.includes(n))return;
@@ -329,7 +336,7 @@ function addCampaignMovement(w,n){
 // Higher routes in later chapters now have a real bakery springboard.
 // A normal grounded jump on the cushion is stronger; no automatic launch
 // and no compulsory feather. Existing ingredient IDs and save schema remain stable.
-const SPRING_ROUTES={7:[1],8:[2],10:[1],11:[2],12:[1,2],14:[1],15:[1,2],16:[1,2]};
+const SPRING_ROUTES={7:[1],8:[2],10:[1],11:[2],12:[1,2],14:[1],15:[1,2],16:[1,2],22:[1],23:[1,2],24:[1,2]};
 function addSpringRoutes(w,n){
  const routes=SPRING_ROUTES[n];if(!routes)return;
  for(const ri of routes){
@@ -536,7 +543,8 @@ function addQuetschHarvest(w,n){if(n!==18)return;const fruit=w.items.filter(i=>i
 function sortBinX(s,index){return s.center+(index-1)*108;}
 function sortSelected(s,p){const center=p.x+p.w/2;let best=-1,dist=Infinity;for(let i=0;i<3;i++){const d=Math.abs(center-sortBinX(s,i));if(d<dist){dist=d;best=i;}}return dist<=47?best:-1;}
 function stationNear(p,s){return !!(p.ground&&Math.abs(p.y+p.h-GROUND)<4&&Math.abs(p.x+p.w/2-s.center)<=(s.type==='sort'?166:100)&&Math.abs(p.vx)<=135);}
-function holdStation(s){return s.type==='heat'||s.type==='rollDough';}
+function holdStation(s){return s.type==='heat'||s.type==='rollDough'||s.type==='portion';}
+function portionDefinition(bank,title,period,windows){return {bank,title,art:'tart-rolling',type:'portion',tart:true,period,windows,lo:windows[0][0],hi:windows[0][1],hits:windows.length};}
 function sortDefinition(bank,title,bins,queue,limit=0){return {bank,title,art:'sort-crate',type:'sort',tart:true,bins,queue,hits:queue.length,limit,period:1,lo:0,hi:1};}
 // Éclair chapter: actual in-world preparation tasks, not another menu.
 // Earlier fourteen worlds contain none of these objects or save fields.
@@ -550,6 +558,9 @@ const PREP_STAGES={
      {bank:4,title:'Creme mit Vanille rühren',art:'station-finish',type:'rhythm',period:1.32,lo:.44,hi:.75,hits:4},
      {bank:-1,title:'Schokoladenglasur',art:'station-finish',type:'heat',period:1.25,lo:.63,hi:.90,hits:1}],
  19:[sortDefinition(2,'Mehl, Butter, Ei sortieren',['flour','butter','egg'],[0,2,1,0,2]),sortDefinition(6,'Vorratskisten ordnen',['sugar','flour','butter'],[1,2,0,1,0,2],20),sortDefinition(10,'Backwaren-Lieferung sortieren',['egg','sugar','butter'],[0,2,1,2,0,1,2],17)],
+ 22:[sortDefinition(2,'Mehl, Milch, Hefe bereitstellen',['flour','milk','yeast'],[0,1,2,0,1,2]),portionDefinition(5,'Teig glatt kneten',1.45,[[.28,.49],[.48,.69],[.66,.86]]),{bank:-1,title:'Teig vorbereiten',art:'station-mix',type:'rhythm',tart:true,period:1.55,lo:.42,hi:.76,hits:4}],
+ 23:[portionDefinition(2,'Teig in Portionen teilen',1.50,[[.36,.55],[.55,.73],[.72,.89]]),sortDefinition(6,'Butter, Zucker, Ei sortieren',['butter','sugar','egg'],[0,2,1,0,1,2,0],21),portionDefinition(10,'Teig gleichmäßig ausrollen',1.42,[[.25,.44],[.47,.66],[.68,.87]]),{bank:-1,title:'Teigplatten bereitstellen',art:'tart-rolling',type:'rhythm',tart:true,period:1.45,lo:.41,hi:.70,hits:5}],
+ 24:[portionDefinition(2,'Zimtfüllung verteilen',1.55,[[.33,.50],[.53,.70],[.72,.89]]),sortDefinition(6,'Füllung vorbereiten',['cinnamon','sugar','butter'],[0,1,2,0,1,2,1,0],22),portionDefinition(10,'Spiralen abteilen',1.40,[[.30,.48],[.50,.68],[.73,.91]]),portionDefinition(-1,'Schnecken aufrollen',1.45,[[.31,.48],[.53,.70],[.72,.89]])],
  20:[{bank:2,title:'Mürbeteig ausrollen',art:'tart-rolling',type:'rollDough',tart:true,period:1.65,lo:.70,hi:.87,hits:1},sortDefinition(6,'Fruchtbelag vorbereiten',['plum','sugar','starch'],[0,1,2,0,2,1,0],17),{bank:10,title:'Zwetschgen auflegen',art:'tart-rolling',type:'rhythm',tart:true,period:1.38,lo:.40,hi:.72,hits:5},{bank:-1,title:'Tarterand formen',art:'tart-rolling',type:'rollDough',tart:true,period:1.45,lo:.69,hi:.86,hits:1}]
 };
 function addPrepStations(w,n){
@@ -600,13 +611,13 @@ function updateStations(g,input,edge,release,dt){
    s.noticed=false;continue;
   }
   if(!s.available){if(edge){let missing=s.required.filter(id=>!stationItem(w,id)?.taken).length;g.msg(s.title+': Es fehlen '+missing+' Zutaten auf diesem Weg.');}continue;}
-  if(!s.noticed){s.noticed=true;g.msg(s.type==='sort'?s.title+': Zur passenden Kiste gehen, stehen bleiben, ANGRIFF kurz tippen.':s.type==='rollDough'?s.title+': ANGRIFF halten und im grünen Bereich LOSLASSEN.':s.type==='heat'?s.title+': ANGRIFF halten und im grünen Bereich LOSLASSEN.':s.title+': ANGRIFF im grünen Bereich kurz TIPPEN ('+s.hits+' Treffer).');}
+  if(!s.noticed){s.noticed=true;g.msg(s.type==='sort'?s.title+': Zur passenden Kiste gehen, stehen bleiben, ANGRIFF kurz tippen.':s.type==='portion'?s.title+': Jede Portion: ANGRIFF halten und bei Grün loslassen. Die grüne Zone wechselt.':s.type==='rollDough'?s.title+': ANGRIFF halten und im grünen Bereich LOSLASSEN.':s.type==='heat'?s.title+': ANGRIFF halten und im grünen Bereich LOSLASSEN.':s.title+': ANGRIFF im grünen Bereich kurz TIPPEN ('+s.hits+' Treffer).');}
   if(s.type==='sort'){
    if(edge){const selected=sortSelected(s,p),want=s.queue[s.progress];if(selected===want){if(s.progress===0&&s.limit)s.deadline=g.clock+s.limit;s.progress++;g.emit('stationBeat',{id:s.id,title:s.title,progress:s.progress,total:s.hits,sorted:true,key:s.bins[want]});if(s.progress>=s.hits)stationDone(g,s);}else g.emit('stationMiss',{id:s.id,title:s.title,reason:'Zur Kiste '+NAMES[s.bins[want]]+' gehen, kurz stoppen und ANGRIFF tippen.'});}
   }else if(holdStation(s)){
    if(edge){s.heating=true;s.heat=0;}
-   if(s.heating&&input.act){s.heat+=dt/s.period;if(s.heat>1.08){s.heating=false;s.heat=0;g.emit('stationMiss',{id:s.id,title:s.title,reason:s.type==='rollDough'?'Zu dünn ausgerollt – erneut versuchen.':'Zu heiß – neu versuchen.'});}}
-   if(s.heating&&release){const ok=stationPosition(s,g.clock).inside;s.heating=false;if(ok)stationDone(g,s);else{s.heat=0;g.emit('stationMiss',{id:s.id,title:s.title,reason:s.type==='rollDough'?'Rand noch nicht passend – im grünen Feld loslassen.':'Zu früh oder zu spät – neu versuchen.'});}}
+   if(s.heating&&input.act){s.heat+=dt/s.period;if(s.heat>1.08){s.heating=false;s.heat=0;g.emit('stationMiss',{id:s.id,title:s.title,reason:s.type==='portion'?'Zu weit – letzte Portion wiederholen.':s.type==='rollDough'?'Zu dünn ausgerollt – erneut versuchen.':'Zu heiß – neu versuchen.'});}}
+   if(s.heating&&release){const ok=stationPosition(s,g.clock).inside;s.heating=false;if(ok&&s.type==='portion'){s.progress++;s.heat=0;g.emit('stationBeat',{id:s.id,title:s.title,progress:s.progress,total:s.hits});if(s.progress>=s.hits)stationDone(g,s);else [s.lo,s.hi]=s.windows[s.progress];}else if(ok)stationDone(g,s);else{s.heat=0;g.emit('stationMiss',{id:s.id,title:s.title,reason:s.type==='portion'?'Portion noch nicht passend – bei Grün loslassen.':s.type==='rollDough'?'Rand noch nicht passend – im grünen Feld loslassen.':'Zu früh oder zu spät – neu versuchen.'});}}
   }else{
    if(s.timingStart===null)s.timingStart=g.clock;
    if(edge){const q=stationPosition(s,g.clock);if(q.inside&&q.beat!==s.lastBeat){s.lastBeat=q.beat;s.progress++;g.emit('stationBeat',{id:s.id,title:s.title,progress:s.progress,total:s.hits});if(s.progress>=s.hits)stationDone(g,s);}
@@ -616,8 +627,8 @@ function updateStations(g,input,edge,release,dt){
 }
 function windPose(v,t){const c=((t+v.phase)%5.2+5.2)%5.2;return c>=1.15&&c<2.2?'warning':c>=2.2&&c<3.8?'gust':'calm';}
 function ventPose(v,t){const c=((t+v.phase)%4.5+4.5)%4.5;return c>=2.2&&c<3.2?'warning':c>=3.2&&c<3.92?'burst':'cool';}
-const BOSS_LABELS={roll:'TEIGROLLE · SPRINGEN',air:'FLUGGEBÄCK · AM BODEN BLEIBEN',steam:'DAMPF · AUS DER MARKIERUNG',double:'DOPPELROLLE · ZWEIMAL AUFPASSEN',steamPair:'DOPPELDAMPF · ZUR FREIEN SEITE',glaze:'GLASURWALZE · MEHL ODER SPRUNG',fruitDrop:'ZWETSCHGENREGEN · MARKIERUNG VERLASSEN'};
-function bossAttack(b){const seq=b.tart?['fruitDrop','air','double','fruitDrop','steam','roll']:b.eclair?['steamPair','glaze','air','double','steamPair','glaze']:b.ultimate?['steam','double','air','roll','steam','double']:b.master?['roll','air','steam','double']:b.hp<=3?['roll','air','steam']:['roll','air','roll'];return seq[b.round%seq.length];}
+const BOSS_LABELS={spiral:'ZIMTWIRBEL · ERST SPRUNG, DANN BODEN',roll:'TEIGROLLE · SPRINGEN',air:'FLUGGEBÄCK · AM BODEN BLEIBEN',steam:'DAMPF · AUS DER MARKIERUNG',double:'DOPPELROLLE · ZWEIMAL AUFPASSEN',steamPair:'DOPPELDAMPF · ZUR FREIEN SEITE',glaze:'GLASURWALZE · MEHL ODER SPRUNG',fruitDrop:'ZWETSCHGENREGEN · MARKIERUNG VERLASSEN'};
+function bossAttack(b){const seq=b.cinnamon?['spiral','steam','double','spiral','air','roll']:b.tart?['fruitDrop','air','double','fruitDrop','steam','roll']:b.eclair?['steamPair','glaze','air','double','steamPair','glaze']:b.ultimate?['steam','double','air','roll','steam','double']:b.master?['roll','air','steam','double']:b.hp<=3?['roll','air','steam']:['roll','air','roll'];return seq[b.round%seq.length];}
 function bossWarning(b,p){b.phase='warning';b.phaseClock=0;b.attackKind=bossAttack(b);b.warningX=clamp(Math.round((p.x+p.w/2-52)/20)*20,b.x-650,b.x-116);if(b.eclair&&b.attackKind==='steamPair'){b.warningX2=b.warningX+158<=b.x-116?b.warningX+158:b.warningX-158;}if(b.tart&&b.attackKind==='fruitDrop'){b.warningX2=b.warningX+170<=b.x-116?b.warningX+170:b.warningX-170;}b.open=false;}
 function bossCap(b){return b.ultimate&&b.hp<=5||b.master&&b.hp<=3?1:2;}
 // Front-end sampled input preserves actual short down/up pairs across rendering
@@ -805,7 +816,7 @@ class Game {
    for(const r of w.crumbRoutes||[]){r.done=crumbsDone.has(r.id);r.next=0;r.deadline=0;r.steps.forEach(q=>{q.state='solid';q.until=0;});}
    if(w.stations){
     const done=new Set(Array.isArray(saved.finishedStations)?saved.finishedStations.filter(Number.isInteger):[]);
-    for(const s of w.stations){s.done=done.has(s.id)&&stationRequirements(w,s);s.progress=s.done?s.hits:0;const q=w.stationGates.find(q=>q.id===s.id);if(q&&s.done){q.opened=true;q.travel=1;q.h=0;}}
+    for(const s of w.stations){s.done=done.has(s.id)&&stationRequirements(w,s);s.progress=s.done?s.hits:0;if(s.type==='portion'){[s.lo,s.hi]=s.windows[s.done?s.hits-1:0];s.heat=0;s.heating=false;}const q=w.stationGates.find(q=>q.id===s.id);if(q&&s.done){q.opened=true;q.travel=1;q.h=0;}}
     const closed=w.stationGates.find(q=>!q.opened);if(closed&&w.checkpoints[this.lastCheckpoint]?.x>closed.x)this.lastCheckpoint=w.checkpoints.filter(c=>c.x<closed.x).at(-1)?.id??-1;
    }
    const scaleDone=new Set(Array.isArray(saved.scaleDone)?saved.scaleDone.filter(Number.isInteger):[]);for(const q of w.scaleRoutes||[]){q.done=scaleDone.has(q.id);q.active=false;q.phase='idle';q.armed=true;q.until=0;q.deck.y=q.low;q.pads.forEach(a=>a.chosen=false);}
@@ -1022,11 +1033,12 @@ class Game {
   if(b&&(b.active||p.x>b.x-650)&&!b.done){
    if(!b.active){b.active=true;bossWarning(b,p);this.msg('Finale: Warnung lesen, ausweichen und im goldenen Fenster mit Mehl angreifen!');this.emit('boss')}
    b.clock+=dt;b.phaseClock+=dt;b.stun=Math.max(0,b.stun-dt);const fast=b.hp<=3;
-   const span=b.phase==='warning'?(b.attackKind==='steamPair'?1.35:b.attackKind==='glaze'?1.48:b.attackKind==='fruitDrop'?1.5:b.ultimate?1.06:b.master?1.12:1.28):b.phase==='attack'?(b.attackKind==='steamPair'?1.18:b.attackKind==='glaze'?(b.hp<=5?1.45:1.14):b.attackKind==='fruitDrop'?(b.hp<=6?1.6:1.26):b.attackKind==='steam'?.82:b.attackKind==='double'?.92:.65):b.phase==='open'?(fast?1.42:1.72):.64;
+   const span=b.phase==='warning'?(b.attackKind==='steamPair'?1.35:b.attackKind==='glaze'?1.48:b.attackKind==='fruitDrop'?1.5:b.attackKind==='spiral'?1.58:b.ultimate?1.06:b.master?1.12:1.28):b.phase==='attack'?(b.attackKind==='steamPair'?1.18:b.attackKind==='glaze'?(b.hp<=5?1.45:1.14):b.attackKind==='fruitDrop'?(b.hp<=6?1.6:1.26):b.attackKind==='spiral'?1.42:b.attackKind==='steam'?.82:b.attackKind==='double'?.92:.65):b.phase==='open'?(fast?1.42:1.72):.64;
    if(b.phaseClock>=span){b.phaseClock=0;
     if(b.phase==='warning'){
      b.phase='attack';b.round++;const speed=b.ultimate?(fast?285:250):fast?265:b.master?235:205;
      if(b.attackKind==='steamPair'){this.hazards.push({kind:'steam',x:b.warningX,y:GROUND-154,w:104,h:154,age:0,life:.82});this.hazards.push({kind:'steam',x:b.warningX2,y:GROUND-154,w:104,h:154,age:-.32,life:.82});}
+     else if(b.attackKind==='spiral'){this.hazards.push({kind:'roll',cinnamon:true,x:b.x-12,y:GROUND-30,vx:-speed,age:0,r:23});this.hazards.push({kind:'air',cinnamon:true,x:b.x-12,y:GROUND-172,vx:-speed,age:-.95,r:27});}
      else if(b.attackKind==='fruitDrop'){this.hazards.push({kind:'fruitDrop',x:b.warningX+52,y:GROUND-440,vx:0,vy:430,age:0,r:31,life:1.28});if(b.hp<=6)this.hazards.push({kind:'fruitDrop',x:b.warningX2+52,y:GROUND-440,vx:0,vy:430,age:-.32,r:31,life:1.28});}
      else if(b.attackKind==='steam')this.hazards.push({kind:'steam',x:b.warningX,y:GROUND-154,w:104,h:154,age:0,life:.82});
      else if(b.attackKind==='glaze'){

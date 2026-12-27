@@ -1,6 +1,6 @@
 (function(root,factory){const e=factory();if(typeof module==='object')module.exports=e;else root.BounzyProgress=e})(typeof globalThis!=='undefined'?globalThis:this,function(){
 'use strict';
-const SCHOOL='bounzy.school.v1',COUNT=22,MASTER_COUNT=14;
+const SCHOOL='bounzy.school.v1',COUNT=26,MASTER_COUNT=14;
 function integer(value,max){return Number.isFinite(value)?Math.min(max,Math.max(0,Math.floor(value))):0}
 function sanitizeSchool(list){return Array.isArray(list)?[...new Set(list.filter(n=>Number.isInteger(n)&&n>=0&&n<4))].sort((a,b)=>a-b):[];}
 function readSchool(storage){try{let x=JSON.parse(storage.getItem(SCHOOL)||'null');return x?.version===1?sanitizeSchool(x.done):[]}catch(_){return []}}
@@ -12,6 +12,7 @@ function derive(book={},save=null,records={},school=[],world=null){
   {name:'Schokobrötchen',icon:'chocolate',total:4,ingredients:3,from:10,done:integer(book.highest3,3),earned:book.unlocked3===true},
   {name:'Éclairs',icon:'eclair',total:4,ingredients:3,from:14,done:integer(book.highest4,3),earned:book.unlocked4===true},
   {name:'Quetschentaart',icon:'tart',total:4,ingredients:3,from:18,done:integer(book.highest5,3),earned:book.unlocked5===true},
+  {name:'Zimtschnecken',icon:'cinnamonroll',total:4,ingredients:3,from:22,done:integer(book.highest6,3),earned:book.unlocked6===true},
  ].map(x=>{const ingredientDone=x.earned?x.ingredients:x.done,done=ingredientDone+(x.earned?1:0);let wheat=0;
   for(let n=x.from;n<x.from+ingredientDone;n++)wheat+=integer(book.stamps?.[n],3);
   return {...x,done,wheat,wheatMax:x.ingredients*3};});
