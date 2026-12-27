@@ -1,6 +1,6 @@
 'use strict';
 (()=>{
-const {Game,LEVELS,NAMES,GROUND,SAVE,isFinal,migrateSave,BOSS_LABELS,dronePose,trayPose,removeTrayGuards}=window.BounzyEngine;const FB=window.BounzyFeedback,MR=window.BounzyMaster,SC=window.BounzySchool,PR=window.BounzyProgress,WS=window.BounzyWorkshop;
+const {Game,LEVELS,NAMES,GROUND,SAVE,isFinal,migrateSave,BOSS_LABELS,dronePose,trayPose,removeTrayGuards,visibleTileStart,gateBarrierX}=window.BounzyEngine;const FB=window.BounzyFeedback,MR=window.BounzyMaster,SC=window.BounzySchool,PR=window.BounzyProgress,WS=window.BounzyWorkshop;
 const $=id=>document.getElementById(id);
 const canvas=$('canvas'),ctx=canvas.getContext('2d',{alpha:false});let W=1280,H=720,worldOffset=0,portrait=false;
 let redrawDirty=true;const art={};const names=['chef-idle','chef-run','chef-jump','chef-run1','chef-run2','chef-run3','chef-air1','chef-air2','chef-win','milk','egg','butter','flour','oven','pastry','ground','crate','sign','flowers','bridge','portal','sugar','salt','yeast','heart','feather','shield','star','stone-depth','brioche','swirl','checkpoint','dough-roll','ferry','village','farm','mill','castle','bakery','chocolate-market','chocolate','butter-lane','chocolate-arena','arena-paving','choco-boss-closed','choco-boss-open','mill-waterwheel','mill-interior','wafer-step','pretzel-medal','tray-guard-closed','tray-guard-open'];
@@ -63,7 +63,7 @@ function closeCard(){workshopA11y(false);redrawDirty=true;$('dialog').hidden=tru
 const badge=(icon,label)=>'<span class="badge"><img src="assets/'+icon+'.png" alt="">'+label+'</span>';
 function menu(){
  masterRun=null;training=null;workSession=null;mode='menu';paused=true;const save=readSave(),passport=readBook();redrawDirty=true;
- openCard('<div class="eyebrow">EIN KLEINES ABENTEUER IN LUXEMBURG</div><h1>Bounzy der Bäcker</h1><p>Drei echte Backabenteuer! <span class="version">2.8</span></p><div class="levels">'+badge('milk','1 Milch')+badge('egg','2 Eier')+badge('butter','3 Butter')+badge('flour','4 Mehl')+badge('yeast','5 Backzauber')+badge('pastry','6 Croissants')+badge('flour','7–9 Brioche')+badge('swirl','10 Brioche-Finale')+badge('chocolate','11–14 Schokobrötchen')+'</div><p>Vierzehn Level, drei Rezepte! Ein sanfter Einstieg, dann lange, schwierige Backwelten mit hohen Wegen, Aufzügen, Förderbändern, Sprunggebäck, Dampf-Fallen und drei Ofenwächtern. Hol dir das echte Schokobrötchen-Rezept. Neu: Deine interaktive Backwerkstatt! Zutaten wählen, kneten, formen und goldbraun backen – drei echte Rezepte als Spiel. Blech-Brioche mit Schutzblech und Konterfenstern. Knusperpfade: drei bröckelnde Waffeln in Reihenfolge, dann die goldene Brezelmarke! Die Teigmühle hat Windböen und deinen lokalen Fortschritt.  Probiere die interaktive Backschule oder den Meisterlauf!</p><button class="start" data-command="start">'+(save&&!save.complete?'Weiterspielen · Level '+(save.stage+1):'Abenteuer starten')+'</button> '+(save?'<button class="secondary" data-command="new">Neues Spiel</button>':'')+(passport.unlocked?' <button class="secondary" data-command="recipe">Croissant-Rezept</button>':'')+(passport.unlocked2?' <button class="secondary" data-command="recipe2">Brioche-Rezept</button>':'')+(passport.unlocked3?' <button class="secondary" data-command="recipe3">Schokobrötchen-Rezept</button>':'')+' <button class="secondary master-entry" data-command="masterMenu">🏅 Meisterlauf</button> <button class="secondary school-entry" data-command="schoolMenu">🎓 Backschule</button> <button class="secondary workshop-entry" data-command="workshopMenu">🥐 Backwerkstatt</button> <button class="secondary progress-entry" data-command="progress">📊 Mein Fortschritt</button> <button class="secondary passport-button" data-command="book">📖 Backpass</button>'+' <button class="secondary" data-command="help">Steuerung</button> <button class="secondary feedback-entry" data-command="feedback">💬 Feedback geben</button> <button class="secondary" id="installApp">App installieren</button><p class="mini">Pfeile oder A/D = laufen · Leertaste = springen · X = Mehl-Angriff. Drücke ? für Hilfe.</p>');
+ openCard('<div class="eyebrow">EIN KLEINES ABENTEUER IN LUXEMBURG</div><h1>Bounzy der Bäcker</h1><p>Drei echte Backabenteuer! <span class="version">2.9</span></p><div class="levels">'+badge('milk','1 Milch')+badge('egg','2 Eier')+badge('butter','3 Butter')+badge('flour','4 Mehl')+badge('yeast','5 Backzauber')+badge('pastry','6 Croissants')+badge('flour','7–9 Brioche')+badge('swirl','10 Brioche-Finale')+badge('chocolate','11–14 Schokobrötchen')+'</div><p>Vierzehn Level, drei Rezepte! Ein sanfter Einstieg, dann lange, schwierige Backwelten mit hohen Wegen, Aufzügen, Förderbändern, Sprunggebäck, Dampf-Fallen und drei Ofenwächtern. Hol dir das echte Schokobrötchen-Rezept. Optimierte Spielgrafik, korrigierte Speicherpunkte und erreichbare letzte Zutaten in den langen Welten. Deine interaktive Backwerkstatt! Zutaten wählen, kneten, formen und goldbraun backen – drei echte Rezepte als Spiel. Blech-Brioche mit Schutzblech und Konterfenstern. Knusperpfade: drei bröckelnde Waffeln in Reihenfolge, dann die goldene Brezelmarke! Die Teigmühle hat Windböen und deinen lokalen Fortschritt.  Probiere die interaktive Backschule oder den Meisterlauf!</p><button class="start" data-command="start">'+(save&&!save.complete?'Weiterspielen · Level '+(save.stage+1):'Abenteuer starten')+'</button> '+(save?'<button class="secondary" data-command="new">Neues Spiel</button>':'')+(passport.unlocked?' <button class="secondary" data-command="recipe">Croissant-Rezept</button>':'')+(passport.unlocked2?' <button class="secondary" data-command="recipe2">Brioche-Rezept</button>':'')+(passport.unlocked3?' <button class="secondary" data-command="recipe3">Schokobrötchen-Rezept</button>':'')+' <button class="secondary master-entry" data-command="masterMenu">🏅 Meisterlauf</button> <button class="secondary school-entry" data-command="schoolMenu">🎓 Backschule</button> <button class="secondary workshop-entry" data-command="workshopMenu">🥐 Backwerkstatt</button> <button class="secondary progress-entry" data-command="progress">📊 Mein Fortschritt</button> <button class="secondary passport-button" data-command="book">📖 Backpass</button>'+' <button class="secondary" data-command="help">Steuerung</button> <button class="secondary feedback-entry" data-command="feedback">💬 Feedback geben</button> <button class="secondary" id="installApp">App installieren</button><p class="mini">Pfeile oder A/D = laufen · Leertaste = springen · X = Mehl-Angriff. Drücke ? für Hilfe.</p>');
 }
 function start(fresh=false){
  masterRun=null;training=null;const save=fresh?null:readSave();try{localStorage.setItem(BOOK,JSON.stringify(readBook()))}catch(e){}if(fresh)clearSave();
@@ -294,23 +294,29 @@ function process(){
  }
  if(training&&training.finished&&mode==='play'){schoolFinish();return;}if(needsSave&&game.mode==='play')writeSave();
 }
+// Stable HUD fields do not need to be rewritten each animation frame. This
+// also avoids repeating live-region announcements on assistive devices.
+const setText=(el,value)=>{if(el&&el.textContent!==value)el.textContent=value;};
+const setHidden=(el,value)=>{if(el&&el.hidden!==!!value)el.hidden=!!value;};
+const setWidth=(el,value)=>{if(!el)return;const text=(Math.round((Number.isFinite(value)?value:0)*100)/100)+'%';if(el.style.width!==text)el.style.width=text;};
 function updateHUD(){
- const b=game.world.boss,p=game.player;const protection=$('protection');if(protection){protection.hidden=mode!=='play'||p.inv<=0;const label='Kurz geschützt · '+Math.ceil(p.inv)+' s';if(protection.textContent!==label)protection.textContent=label;}
+ const b=game.world.boss,p=game.player,amount=game.amount,total=game.total,tokens=game.tokenCount;
+ const protection=$('protection');setHidden(protection,mode!=='play'||p.inv<=0);setText(protection,'Kurz geschützt · '+Math.ceil(p.inv)+' s');
  const progress=$('progressfill'),objective=$('objective'),target=game.nextObjective;
- if(progress)progress.style.width=((game.world.final?((b?.max-b?.hp)/b?.max):(game.amount/game.total))*100||0)+'%';
+ setWidth(progress,(game.world.final?((b?.max-b?.hp)/b?.max):(amount/total))*100||0);
  if(objective){const targetX=target?.x??game.world.gate,dx=targetX-p.x,vertical=target&&target.y+80<p.y;
-  objective.hidden=mode!=='play'||!!(b?.active&&!b?.done)||!!(training&&!target);
-  if(!objective.hidden){const label=target?NAMES[target.key]:(game.world.final?'Ofenwächter':'Goldener Ofen');const text=(Math.abs(dx)<88?vertical?'↑':'◆':dx<0?'←':'→')+' '+label+(vertical?' · oben':'');if(objective.textContent!==text)objective.textContent=text;}}
- 
- const key=[training?training.index+1:0,!!masterRun,masterRun?Math.floor(game.clock):0,game.stage,p.hearts,game.amount,game.tokenCount,game.score,game.mode,b?.hp,b?.phase,p.powers.feather,p.powers.shield,p.powers.star].join('/');
+  setHidden(objective,mode!=='play'||!!(b?.active&&!b?.done)||!!(training&&!target));
+  if(!objective.hidden){const label=target?NAMES[target.key]:(game.world.final?'Ofenwächter':'Goldener Ofen');const text=(Math.abs(dx)<88?vertical?'↑':'◆':dx<0?'←':'→')+' '+label+(vertical?' · oben':'');setText(objective,text);}}
+ const key=[training?training.index+1:0,!!masterRun,masterRun?Math.floor(game.clock):0,game.stage,p.hearts,amount,tokens,game.score,game.mode,b?.hp,b?.phase,p.powers.feather,p.powers.shield,p.powers.star].join('/');
  if(lastHUD!==key){
-  lastHUD=key;$('modeLabel').textContent=training?'ÜBUNG':'WELT';$('stageNum').textContent=training?(training.index+1)+'/4':(game.stage+1)+'/'+LEVELS.length;$('stageName').textContent=game.world.name;$('hearts').textContent='♥ '.repeat(p.hearts)+'♡ '.repeat(3-p.hearts);$('count').textContent=training&&training.index===1?(training.stunned?'✓':'0 / 1'):game.world.final?'✓':game.amount+' / '+game.total;
-  const next=game.world.target.find(([k,n])=>game.gathered[k]<n)?.[0]??game.world.target[0]?.[0]??'flour';$('ingredientName').textContent=training&&training.index===1?'Mehl-Treffer':game.world.final?'Zutaten gesichert':game.world.target.length>1?'Backzutaten':NAMES[next];$('ingredientIcon').src='assets/'+next+'.png';$('scoreLabel').textContent=training?'BACKSCHULE':masterRun?'MEISTERZEIT':'PUNKTE';$('points').textContent=training?(training.finished?'✓':'ÜBEN'):masterRun?MR.format(game.clock):String(game.score).padStart(6,'0');$('tokenHud').hidden=game.world.final||!!training;$('tokenHud').textContent='✦ '+game.tokenCount+'/'+game.tokenTotal;
+  lastHUD=key;$('modeLabel').textContent=training?'ÜBUNG':'WELT';$('stageNum').textContent=training?(training.index+1)+'/4':(game.stage+1)+'/'+LEVELS.length;$('stageName').textContent=game.world.name;$('hearts').textContent='♥ '.repeat(p.hearts)+'♡ '.repeat(3-p.hearts);$('count').textContent=training&&training.index===1?(training.stunned?'✓':'0 / 1'):game.world.final?'✓':amount+' / '+total;
+  const next=game.world.target.find(([k,n])=>game.gathered[k]<n)?.[0]??game.world.target[0]?.[0]??'flour';$('ingredientName').textContent=training&&training.index===1?'Mehl-Treffer':game.world.final?'Zutaten gesichert':game.world.target.length>1?'Backzutaten':NAMES[next];$('ingredientIcon').src='assets/'+next+'.png';$('scoreLabel').textContent=training?'BACKSCHULE':masterRun?'MEISTERZEIT':'PUNKTE';$('points').textContent=training?(training.finished?'✓':'ÜBEN'):masterRun?MR.format(game.clock):String(game.score).padStart(6,'0');$('tokenHud').hidden=game.world.final||!!training;$('tokenHud').textContent='✦ '+tokens+'/'+game.tokenTotal;
   $('pFeather').classList.toggle('active',p.powers.feather);$('pShield').classList.toggle('active',p.powers.shield);$('pStar').classList.toggle('active',p.powers.star);
  }
- $('bossbar').hidden=!b||!b.active||b.done;$('game').classList.toggle('boss-active',!$('bossbar').hidden);
- if(b){$('bossfill').style.width=(b.hp/b.max*100)+'%';$('bosslabel').textContent=b.phase==='warning'?'⚠ '+(BOSS_LABELS[b.attackKind]||'WARNUNG'):b.phase==='attack'?(BOSS_LABELS[b.attackKind]||'AUSWEICHEN!'):b.open?'OFFEN · ANGRIFF! '+(b.openCap-b.openHits)+' TREFFER':b.phase==='open'?'ABWEHR · WARTE AUF LICHT':'WÄCHTER · WARTE AUF LICHT';}
- if(mode==='play'&&game.clock>messageUntil){$('mission').textContent=training?SC.instruction(training):b?(b.done?'Geschafft! Zur goldenen Backofen-Tür.':b.active?(b.phase==='warning'||b.phase==='attack'?BOSS_LABELS[b.attackKind]:b.open?'Jetzt ANGRIFF drücken (X)!':'Warte auf die goldene Öffnung.'): 'Sammle Fähigkeiten und laufe zum Endgegner.'):game.ready?'Alle Zutaten da! Zum goldenen Ofen!':'Sammle '+(game.total-game.amount)+' weitere Zutaten.'}
+ const bossbar=$('bossbar'),active=!!(b&&b.active&&!b.done);setHidden(bossbar,!active);const root=$('game');if(root.classList.contains('boss-active')!==active)root.classList.toggle('boss-active',active);
+ if(b){setWidth($('bossfill'),b.hp/b.max*100);setText($('bosslabel'),b.phase==='warning'?'⚠ '+(BOSS_LABELS[b.attackKind]||'WARNUNG'):b.phase==='attack'?(BOSS_LABELS[b.attackKind]||'AUSWEICHEN!'):b.open?'OFFEN · ANGRIFF! '+(b.openCap-b.openHits)+' TREFFER':b.phase==='open'?'ABWEHR · WARTE AUF LICHT':'WÄCHTER · WARTE AUF LICHT');}
+ if(mode==='play'&&game.clock>messageUntil)setText($('mission'),training?SC.instruction(training):b?(b.done?'Geschafft! Zur goldenen Backofen-Tür.':b.active?(b.phase==='warning'||b.phase==='attack'?BOSS_LABELS[b.attackKind]:b.open?'Jetzt ANGRIFF drücken (X)!':'Warte auf die goldene Öffnung.'): 'Sammle Fähigkeiten und laufe zum Endgegner.'):game.ready?'Alle Zutaten da! Zum goldenen Ofen!':'Sammle '+(total-amount)+' weitere Zutaten.');
+ return target;
 }
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function sprite(k,x,y,h,opts={}){
@@ -333,11 +339,12 @@ function background(){
  let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(9,46,74,.12)');g.addColorStop(.40,'rgba(16,54,39,0)');g.addColorStop(1,'rgba(5,32,28,.25)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
  if(game.stage===4){ctx.fillStyle='rgba(255,173,77,.10)';ctx.fillRect(0,0,W,H)}
 }
+function viewBottom(){return H-worldOffset+game.cameraY;}
 function water(gap,camera){
- let [a,b]=gap;let x=a-camera,ww=b-a,y=GROUND+12,depth=Math.max(155,H-worldOffset-y+35);if(b-camera<0||x>W)return;
+ let [a,b]=gap;let x=a-camera,ww=b-a,y=GROUND+12,depth=Math.max(155,H-worldOffset-y+35);if(b-camera<0||x>W||y>=viewBottom())return;
  ctx.save();ctx.beginPath();ctx.rect(x,y,ww,depth);ctx.clip();
  const g=ctx.createLinearGradient(0,y,0,y+depth);g.addColorStop(0,'#79d5dc');g.addColorStop(.12,'#339da8');g.addColorStop(.48,'#26758a');g.addColorStop(1,'#153f56');ctx.fillStyle=g;ctx.fillRect(x,y,ww,depth);
- for(let i=0;i<18;i++){const yy=y+9+i*16,ph=game.clock*(i%2?.8:1.6)+i*2.7;
+ for(let i=0;i<18;i++){const yy=y+9+i*16;if(yy-8>viewBottom())break;const ph=game.clock*(i%2?.8:1.6)+i*2.7;
   ctx.lineWidth=i<3?2.7:1.5;ctx.strokeStyle='rgba(224,253,230,'+(Math.max(.035,.48-i*.025))+')';ctx.beginPath();
   const off=(i*17+game.clock*12)%(ww*.45+1);for(let j=0;j<=ww;j+=7){const y2=yy+Math.sin(j*.065+ph)*2.5+Math.sin(j*.027-ph)*2;j?ctx.lineTo(x+j,y2):ctx.moveTo(x+j,y2)}ctx.stroke();
   ctx.strokeStyle='rgba(255,251,185,.24)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+off,yy+7);ctx.lineTo(x+off+ww*.25,yy+6);ctx.stroke();
@@ -381,7 +388,7 @@ function indoorTerrain(p,cam){
  const x=p.x-cam;if(x+p.w<0||x>W)return;const h=p.type==='ground'?155:p.h,depth=p.type==='ground'?Math.max(155,H-worldOffset-p.y+250):h,y=p.y;ctx.save();ctx.beginPath();ctx.rect(x,y,p.w,depth);ctx.clip();
  const g=ctx.createLinearGradient(0,y,0,y+Math.max(54,h));g.addColorStop(0,'#e6c19a');g.addColorStop(.12,'#ba8a55');g.addColorStop(.55,'#735140');g.addColorStop(1,'#42362c');ctx.fillStyle=g;ctx.fillRect(x,y,p.w,depth);
  if(ready('arena-paving')){const im=art['arena-paving'],tw=240,offset=Math.max(0,Math.floor((-x)/tw));ctx.globalAlpha=.91;for(let i=offset;i*tw<p.w&&x+i*tw<W;i++)ctx.drawImage(im,x+i*tw,y,tw,Math.max(48,h));ctx.globalAlpha=1;}
- if(p.type==='ground'){ctx.fillStyle='#3f3028';ctx.fillRect(x,y+h-5,p.w,depth-h+5);if(ready('stone-depth'))for(let j=0;j<3;j++)for(let xx=Math.max(x,x+Math.floor((-x)/150)*150);xx<x+p.w&&xx<W;xx+=150)ctx.drawImage(art['stone-depth'],xx,y+h-5+j*100,150,100);}
+ if(p.type==='ground'){ctx.fillStyle='#3f3028';ctx.fillRect(x,y+h-5,p.w,depth-h+5);if(ready('stone-depth'))for(let j=0;j<3&&y+h-5+j*100<viewBottom()+1;j++)for(let xx=Math.max(x,x+Math.floor((-x)/150)*150);xx<x+p.w&&xx<W;xx+=150)ctx.drawImage(art['stone-depth'],xx,y+h-5+j*100,150,100);}
  ctx.fillStyle='#f0d7b4';ctx.fillRect(x,y,p.w,4);ctx.fillStyle='#5b3826';ctx.fillRect(x,y+8,p.w,3);ctx.restore();
 }
 function terrain(p,cam){
@@ -389,12 +396,12 @@ function terrain(p,cam){
  const x=p.x-cam;if(x+p.w<0||x>W)return;
  const h=p.type==='ground'?155:p.type==='platform'?p.h+11:80;
  ctx.save();ctx.beginPath();ctx.rect(x,p.y-11,p.w,h+20);ctx.clip();
- if(ready('ground')){const im=art.ground,tw=h*im.naturalWidth/im.naturalHeight;if(p.type==='platform'){ctx.drawImage(im,x,p.y-11,p.w,h); }else{ctx.fillStyle='#594230';ctx.fillRect(x,p.y+22,p.w,h-12);ctx.fillStyle='#547c2b';ctx.fillRect(x,p.y+2,p.w,24);for(let j=-11;j<p.w;j+=tw-29)ctx.drawImage(im,x+j,p.y-13,tw,h)}}
+ if(ready('ground')){const im=art.ground,tw=h*im.naturalWidth/im.naturalHeight;if(p.type==='platform'){ctx.drawImage(im,x,p.y-11,p.w,h); }else{ctx.fillStyle='#594230';ctx.fillRect(x,p.y+22,p.w,h-12);ctx.fillStyle='#547c2b';ctx.fillRect(x,p.y+2,p.w,24);const step=tw-29,origin=x-11;for(let i=visibleTileStart(origin,tw,step);;i++){const j=-11+i*step;if(j>=p.w||x+j>=W)break;ctx.drawImage(im,x+j,p.y-13,tw,h)}}}
  else{ctx.fillStyle='#6b5140';ctx.fillRect(x,p.y,p.w,h);ctx.fillStyle='#599639';ctx.fillRect(x,p.y-5,p.w,17)}ctx.restore();
  if(p.type==='ground'&&h<H-p.y+12){
   const depth=H-p.y-h+34;ctx.save();ctx.beginPath();ctx.rect(x,p.y+h-14,p.w,depth);ctx.clip();
   ctx.fillStyle='#44362a';ctx.fillRect(x,p.y+h-14,p.w,depth);
-  if(ready('stone-depth')){const im=art['stone-depth'];for(let yy=p.y+h-18,row=0;yy<H+25;yy+=100,row++){for(let xx=x-150+(row%2)*75;xx<x+p.w;xx+=150)ctx.drawImage(im,xx,yy,150,100)}}
+  if(ready('stone-depth')){const im=art['stone-depth'];for(let yy=p.y+h-18,row=0;yy<Math.min(H+25,viewBottom()+1);yy+=100,row++){const origin=x-150+(row%2)*75;for(let i=visibleTileStart(origin,150,150);;i++){const xx=origin+i*150;if(xx>=x+p.w||xx>=W)break;ctx.drawImage(im,xx,yy,150,100)}}}
   const deep=ctx.createLinearGradient(0,p.y+h-20,0,p.y+h+250);deep.addColorStop(0,'rgba(24,33,23,0.12)');deep.addColorStop(1,'rgba(20,25,20,0.56)');ctx.fillStyle=deep;ctx.fillRect(x,p.y+h-18,p.w,depth);ctx.restore()
  }
 }
@@ -414,7 +421,7 @@ function landmarks(cam){
 }
 function decoration(cam){
  if(game.stage===13||game.stage===10&&game.player.x/game.world.length>=.318&&game.player.x/game.world.length<.598)return;
- for(const p of game.world.floor){for(let x=p.x+125;x<p.x+p.w-45;x+=205){if(x-cam>W+80||x-cam<-80)continue;sprite('flowers',x-cam,GROUND+1,36+(x%3)*3)}}
+ for(const p of game.world.floor){if(p.x+p.w<cam-80||p.x>cam+W+80)continue;const start=p.x+125,i0=Math.max(0,Math.ceil((cam-80-start)/205));for(let i=i0;;i++){const x=start+i*205;if(x>=p.x+p.w-45||x>cam+W+80)break;sprite('flowers',x-cam,GROUND+1,36+(x%3)*3)}}
  // Flowers and signs are scenery; all wooden crates are now physical objects.
 }
 function wheatToken(t,cam){
@@ -487,7 +494,7 @@ function drawShutter(q,cam){
  ctx.textAlign='center';ctx.font='900 15px system-ui';ctx.lineWidth=4;ctx.strokeStyle='#4b2d1b';ctx.fillStyle=q.opened?'#c2ffb7':'#ffe99b';
  const label=q.opened?'✓ OFFEN':'✦ MEHL!';ctx.strokeText(label,cx,GROUND-Math.max(q.h,18)-16);ctx.fillText(label,cx,GROUND-Math.max(q.h,18)-16);ctx.restore();
 }
-function draw(){
+function draw(target){
  frame++;const p=game.player,w=game.world,cam=game.camera;
  background();ctx.save();ctx.translate(0,worldOffset-game.cameraY);for(const gap of w.gaps)water(gap,cam);
  // Decorative golden motes are atmospheric, independent of collision physics.
@@ -497,7 +504,7 @@ function draw(){
  for(const a of w.floor)terrain(a,cam);for(const c of w.conveyors)drawConveyor(c,cam);for(const f of w.ferries)ferry(f,cam);decoration(cam);signs(cam);landmarks(cam);for(const q of w.shutters||[])drawShutter(q,cam);for(const v of w.winds||[])drawWind(v,cam);for(const q of w.crumbs||[])drawCrumb(q,cam);for(const r of w.crumbRoutes||[])drawCrumbMedal(r,cam);
  for(const t of w.tokens)if(!t.taken)wheatToken(t,cam);
  for(const i of w.items){if(i.taken||i.x-cam<-90||i.x-cam>W+80)continue;const y=i.y+i.h+Math.sin(game.clock*3+i.id)*5;ctx.save();ctx.shadowColor='#ffe18a';ctx.shadowBlur=15;ctx.globalAlpha=.95;sprite(i.key,i.x+i.w/2-cam,y,63);ctx.restore();ctx.strokeStyle='rgba(255,231,141,.30)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(i.x+i.w/2-cam,y-30,31,39,0,0,Math.PI*2);ctx.stroke()}
- const obj=game.nextObjective;if(obj&&!obj.taken){let xx=obj.x+obj.w/2-cam,yy=obj.y-15;if(xx>35&&xx<W-35&&Math.hypot(obj.x-p.x,obj.y-p.y)<300){ctx.save();ctx.translate(xx,yy+Math.sin(game.clock*5)*3);ctx.fillStyle='#ffe6a1';ctx.strokeStyle='#78511d';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-7,-8);ctx.lineTo(7,-8);ctx.lineTo(0,1);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}}
+ const obj=target;if(obj&&!obj.taken){let xx=obj.x+obj.w/2-cam,yy=obj.y-15;if(xx>35&&xx<W-35&&Math.hypot(obj.x-p.x,obj.y-p.y)<300){ctx.save();ctx.translate(xx,yy+Math.sin(game.clock*5)*3);ctx.fillStyle='#ffe6a1';ctx.strokeStyle='#78511d';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-7,-8);ctx.lineTo(7,-8);ctx.lineTo(0,1);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}}
  for(const e of w.enemies){if(e.x-cam<-100||e.x-cam>W+100)continue;const x=e.x+e.w/2-cam,y=e.y+e.h;shadow(x,GROUND-2,70,e.hopper&&e.flight==='jump'?.15:.27);
  if(e.hopper&&!e.stun&&e.flight==='warning'){const c=((game.clock+e.phase)%4.2+4.2)%4.2,u=clamp((c-1.15)/.95,0,1);ctx.save();ctx.strokeStyle='#ffdc62';ctx.fillStyle='#ffe2a34d';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(x,GROUND-3,46,9,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(x,GROUND-13);ctx.lineTo(x+e.dir*(24+u*30),GROUND-13);ctx.lineTo(x+e.dir*(16+u*30),GROUND-20);ctx.stroke();ctx.restore();}
  if(e.trayGuard){
@@ -538,7 +545,7 @@ function draw(){
  const bk=b.ultimate&&ready(b.open?'choco-boss-open':'choco-boss-closed')?(b.open?'choco-boss-open':'choco-boss-closed'):'oven';sprite(bk,x,GROUND+Math.sin(game.clock*3)*3,199,{filter:b.stun?'brightness(1.22)':undefined,flip:bk==='oven'});
  if(b.active){ctx.fillStyle=b.open?'#ffe09a':'#d6e5e5';ctx.textAlign='center';ctx.font='900 14px system-ui';ctx.strokeStyle='#4a271c';ctx.lineWidth=3;let label=b.phase==='warning'?'! '+({roll:'ROLLE',air:'FLUGGEBÄCK',steam:'DAMPF',double:'DOPPELROLLE'})[b.attackKind]:b.phase==='attack'?({roll:'SPRINGEN!',air:'AM BODEN!',steam:'AUSWEICHEN!',double:'SPRINGEN!'})[b.attackKind]:b.open?'OFFEN! MEHL!':'GESCHLOSSEN';const ly=b.ultimate?GROUND-211:b.y-20;ctx.strokeText(label,x,ly);ctx.fillText(label,x,ly)}
  }
- if(!w.final&&!game.ready){const gx=w.gate-65-cam;if(gx>=-20&&gx<W+20){ctx.save();ctx.strokeStyle='#fff3a788';ctx.lineWidth=4;ctx.setLineDash([8,10]);ctx.beginPath();ctx.moveTo(gx,GROUND-112);ctx.lineTo(gx,GROUND);ctx.stroke();ctx.restore()}}
+ if(!w.final&&!game.ready){const gx=gateBarrierX(w)-cam;if(gx>=-20&&gx<W+20){ctx.save();ctx.strokeStyle='#fff3a788';ctx.lineWidth=4;ctx.setLineDash([8,10]);ctx.beginPath();ctx.moveTo(gx,GROUND-112);ctx.lineTo(gx,GROUND);ctx.stroke();ctx.restore()}}
  const portalX=w.gate-cam;if(portalX>-130&&portalX<W+130){ctx.save();if(w.final?b?.done:game.ready){ctx.shadowColor='#ffd15b';ctx.shadowBlur=32;}sprite('portal',portalX,GROUND+1,145,{alpha:(w.final?b?.done:game.ready)?1:.57});ctx.restore()}
  for(const q of game.hazards){if(q.age<0)continue;
  if(q.kind==='steam'){ctx.save();const sx=q.x-cam;const g=ctx.createLinearGradient(0,GROUND,0,GROUND-q.h);g.addColorStop(0,'#ff815eae');g.addColorStop(.4,'#ffe9c9b8');g.addColorStop(1,'#fff6dd44');ctx.fillStyle=g;ctx.fillRect(sx,q.y,q.w,q.h);ctx.strokeStyle='#ff7655';ctx.lineWidth=3;ctx.strokeRect(sx,q.y,q.w,q.h);ctx.fillStyle='#ffe9c8b8';for(let i=0;i<8;i++){const u=(q.age*2+i*.15)%1;ctx.beginPath();ctx.ellipse(sx+q.w/2+Math.sin(i+q.age*7)*22,GROUND-17-u*(q.h-25),15+u*19,12+u*16,0,0,Math.PI*2);ctx.fill()}ctx.restore();continue;}
@@ -559,9 +566,9 @@ function draw(){
 function resize(){
  redrawDirty=true;const box=$('game').getBoundingClientRect();if(!box.width||!box.height)return;
  portrait=box.height>box.width;
- if(portrait){W=650;H=Math.round(W*box.height/box.width);worldOffset=Math.round(H*.76)-GROUND;}
+ if(portrait){W=650;H=Math.round(W*box.height/box.width);worldOffset=0;}
  else{H=720;W=Math.round(H*box.width/box.height);worldOffset=0;}
- W=Math.max(560,Math.min(W,1900));H=Math.max(500,Math.min(H,1700));
+ W=Math.max(560,Math.min(W,1900));H=Math.max(500,Math.min(H,1700));if(portrait)worldOffset=Math.round(H*.76)-GROUND;
  if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
  if(game){game.viewW=W;game.portrait=portrait;game.camera=Math.min(game.camera,Math.max(0,game.world.length-W));if(portrait)game.cameraY=0}
 }
@@ -572,7 +579,7 @@ function tick(t){game.viewW=W;game.portrait=portrait;
  if(!paused){accumulator+=elapsed;while(accumulator>=1/60){game.step(state,1/60);process();accumulator-=1/60;if(paused){accumulator=0;break}}}
  else accumulator=0;
  particles=particles.filter(a=>a.life>0);for(const a of particles){a.life-=elapsed;a.x+=a.vx*elapsed;a.y+=a.vy*elapsed;a.vy+=220*elapsed}
- if(!paused||redrawDirty){updateHUD();draw();redrawDirty=false}requestAnimationFrame(tick);
+ if(!paused||redrawDirty){const objective=updateHUD();draw(objective);redrawDirty=false}requestAnimationFrame(tick);
 }
 resize();menu();requestAnimationFrame(tick);
 })();

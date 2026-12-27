@@ -19,9 +19,15 @@ const LEVELS=[
 ];
 const NAMES={milk:'Milch',egg:'Eier',butter:'Butter',flour:'Mehl',sugar:'Zucker',yeast:'Hefe',salt:'Salz',chocolate:'Schokolade',heart:'Herz',feather:'Doppelsprung',shield:'Schutzschild',star:'Sternmehl'};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+// Index of the first potentially visible tile. Keep all partly visible edges.
+const visibleTileStart=(origin,size,step,viewMin=0)=>Math.max(0,Math.ceil((viewMin-origin-size)/step));
 const hit=(a,b)=>a.x+a.w>b.x&&a.x<b.x+b.w&&a.y+a.h>b.y&&a.y<b.y+b.h;
 const safeOverlap=(x,w,p)=>x+w>p.x-22&&x<p.x+p.w+22;
 const isFinal=n=>!!LEVELS[n]?.boss;
+// Expanded worlds end with a required pickup 25 px before the oven.
+// Stop at the actual portal trigger, not 65 px earlier, so the final pickup
+// is always inside the playable lane. Keep the introductory lane unchanged.
+const gateBarrierX=w=>w.gate-(w.expansion?5:65);
 // Legacy complete means the first recipe was earned; continue at the next chapter.
 function migrateSave(s){if(!s||![1,2,3,4,5,6,7].includes(s.version)||!Number.isInteger(s.stage)||s.stage<0||s.stage>=LEVELS.length)return null;
  if(s.version<6&&s.complete&&s.stage===5)return {...s,version:7,stage:6,complete:false,mid:null,croissant:true,brioche:false};
@@ -264,6 +270,27 @@ function trayPose(e,t){const cycle=((t+e.guardPhase)%4.8+4.8)%4.8;
  if(cycle<4.45)return {phase:'open',protected:false,speedFactor:.23};
  return {phase:'closing',protected:true,speedFactor:.5};
 }
+// Older checkpoint positions were occasionally inside a solid low rung. An
+// existing save stores the checkpoint ID, not coordinates, so move only the
+// blocked flags along the same bank to safe ground; retain IDs, layouts and
+// enemy patrol ranges. This also ensures a normal grounded player can reach it.
+function relocateBlockedCheckpoints(w){
+ const solids=w.platforms.filter(q=>!q.oneway&&q.type!=='lift');
+ for(const c of w.checkpoints){const body={x:c.x,w:PLAYER.w,y:GROUND-PLAYER.h,h:PLAYER.h};
+  const blocking=solids.filter(q=>hit(body,q));if(!blocking.length)continue;
+  const bank=w.floor.find(q=>c.x>=q.x&&c.x<q.x+q.w);if(!bank)continue;
+  const clear=x=>x>=bank.x+35&&x+c.w<=bank.x+bank.w-35&&
+   !solids.some(q=>hit({x:x-8,w:Math.max(c.w,PLAYER.w)+16,y:body.y,h:body.h},q))&&
+   !w.enemies.some(e=>x+c.w+155>e.left&&x-155<e.right+e.w);
+  // Prefer the safe arrival side, before the blocking rung, so the player
+  // naturally reaches the flag *before* tackling the staircase. If that
+  // side is truly unavailable, use the nearest other safe ground.
+  const before=Math.min(...blocking.map(q=>q.x))-c.w-8;
+  let nearest=null;for(let x=Math.min(c.x,before);x>=bank.x+35;x--)if(clear(x)){nearest=x;break;}
+  if(nearest===null)for(let dx=0;dx<=bank.w&&nearest===null;dx++)for(const x of [c.x-dx,c.x+dx])if(clear(x)){nearest=x;break;}
+  if(nearest!==null)c.x=nearest;
+ }
+}
 function addTrayGuards(w,n){if(![7,8,10,11,12].includes(n))return;
  const ordinary=w.enemies.filter(e=>e.id>=2000&&e.id<3000&&!e.hopper);
  // Two in the Brioche late worlds, three in the more advanced chocolate branch.
@@ -279,7 +306,7 @@ function bossCap(b){return b.ultimate&&b.hp<=5||b.master&&b.hp<=3?1:2;}
 class Game {
  constructor(stage=0,score=0){this.stage=clamp(Number(stage)||0,0,LEVELS.length-1);this.score=Number(score)||0;this.completed=false;this.startLevel(this.stage)}
  startLevel(stage){
-  this.stage=stage;this.stageStartScore=this.score;this.world=buildLevel(stage);addTrayGuards(this.world,stage);
+  this.stage=stage;this.stageStartScore=this.score;this.world=buildLevel(stage);relocateBlockedCheckpoints(this.world);addTrayGuards(this.world,stage);
   this.player={x:105,y:GROUND-PLAYER.h,w:PLAYER.w,h:PLAYER.h,vx:0,vy:0,ground:true,coyote:.12,extraJump:false,facing:1,inv:0,hearts:3,checkpoint:105,powers:{feather:false,shield:false,star:false}};
   this.gathered={};this.tokenBonus=false;this.world.target.forEach(([k])=>this.gathered[k]=0);
   this.camera=0;this.cameraY=0;this.clock=0;this.mode='play';this.pulses=[];this.hazards=[];this.events=[];this.cool=0;this.prevJump=false;this.prevAct=false;this.jumpBuffer=0;this.lastCheckpoint=-1;this.checkpointSave=null;this.lastMessage='';this.gateTip=false;this.ferryHint=false;this.liftHint=false;this.beltHint=false;this.completed=false;
@@ -290,7 +317,10 @@ class Game {
  get tokenTotal(){return this.world.tokens.length}
  get nextObjective(){
   if(this.world.final)return null;
-  const p=this.player;return this.world.items.filter(i=>!i.taken).sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0]||null;
+  const x=this.player.x;let best=null,min=Infinity;
+  // Stable first-on-tie selection, without allocating/sorting twice per frame.
+  for(const item of this.world.items)if(!item.taken){const distance=Math.abs(item.x-x);if(distance<min){min=distance;best=item;}}
+  return best;
  }
  snapshot(){
    const w=this.world,p=this.player;
@@ -484,7 +514,7 @@ class Game {
   }
   if(this.mode!=='play')return;
   const b=w.boss;
-  if(!w.final&&!this.ready&&p.x+p.w>w.gate-65){p.x=w.gate-65-p.w;p.vx=0;if(!this.gateTip){this.msg('Es fehlen noch Zutaten. Schau zurück!');this.gateTip=true}}
+  if(!w.final&&!this.ready&&p.x+p.w>gateBarrierX(w)){p.x=gateBarrierX(w)-p.w;p.vx=0;if(!this.gateTip){this.msg('Es fehlen noch Zutaten. Schau zurück!');this.gateTip=true}}
   if(b&&(b.active||p.x>b.x-650)&&!b.done){
    if(!b.active){b.active=true;bossWarning(b,p);this.msg('Finale: Warnung lesen, ausweichen und im goldenen Fenster mit Mehl angreifen!');this.emit('boss')}
    b.clock+=dt;b.phaseClock+=dt;b.stun=Math.max(0,b.stun-dt);const fast=b.hp<=3;
@@ -547,5 +577,5 @@ class Game {
  restart(){this.score=this.stageStartScore;this.startLevel(this.stage)}
  next(){if((this.mode==='clear'||this.mode==='recipe'&&this.completed)&&this.stage<LEVELS.length-1){this.startLevel(this.stage+1);return true}return false}
 }
-return {Game,LEVELS,NAMES,W,H,GROUND,SAVE,PLAYER,buildLevel,hit,isFinal,dronePose,migrateSave,hopperPose,ventPose,BOSS_LABELS,bossAttack,bossCap,liftPose,windPose,trayPose,addTrayGuards,removeTrayGuards};
+return {Game,LEVELS,NAMES,W,H,GROUND,SAVE,PLAYER,buildLevel,hit,isFinal,dronePose,migrateSave,hopperPose,ventPose,BOSS_LABELS,bossAttack,bossCap,liftPose,windPose,trayPose,addTrayGuards,removeTrayGuards,visibleTileStart,gateBarrierX,relocateBlockedCheckpoints};
 });
