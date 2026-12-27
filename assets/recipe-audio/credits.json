@@ -7,7 +7,7 @@
   "voice_model_card": "https://huggingface.co/rhasspy/piper-voices/blob/main/de/de_DE/thorsten/high/MODEL_CARD",
   "voice_repository": "https://huggingface.co/rhasspy/piper-voices",
   "voice_dataset_license": "CC0, see model card",
-  "note": "Own recipe wording for the ten existing Bounzy baking recipe cards; generated speech only, no music, no voice cloning or remote playback; Piper engine and model are not distributed with the game.",
+  "note": "Own recipe wording for the eleven existing Bounzy baking recipe cards; generated speech only, no music, no voice cloning or remote playback; Piper engine and model are not distributed with the game.",
   "clips": [
     {
       "id": "01-zutaten-teig",
@@ -1580,6 +1580,141 @@
       "duration": 19.68,
       "bytes": 137996,
       "sha256": "7d9e7cd2882408203701abdfc30afbf9a33d17119882be6e282c5c0db47784ea",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "01-zutaten",
+      "label": "Zutaten: Teig und Mandelcreme",
+      "text": "Luxemburger Dreikönigskuchen. Das ergibt ungefähr acht Stücke. Du brauchst zwei runde Blätterteigplatten mit etwa achtundzwanzig Zentimetern Durchmesser, gekühlt oder nach Packungsangabe aufgetaut. Einhundertzwanzig Gramm fein gemahlene Mandeln. Neunzig Gramm weiche Butter. Neunzig Gramm Zucker. Ein Ei für die Mandelcreme. Das Mark einer Vanilleschote.",
+      "file": "galette-01-zutaten.mp3",
+      "recipe": "galette",
+      "duration": 22.104,
+      "bytes": 154964,
+      "sha256": "a8c8c96f1db3e273f904057c0fb8f63d168d60e92ce0c43603969c9eefd1e000",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "02-zutaten",
+      "label": "Zutaten: Rand und Glanz",
+      "text": "Außerdem brauchst du ein weiteres Ei. Trenne dieses Ei in Eiweiß und Eigelb. Einen Teelöffel Wasser und Backpapier. Optional eine Papierkrone, die außerhalb des Kuchens getragen wird.",
+      "file": "galette-02-zutaten.mp3",
+      "recipe": "galette",
+      "duration": 11.76,
+      "bytes": 82556,
+      "sha256": "96976ae93bea5a9766522415d2da74494a3a0a83af00bc014ad42681257c9c82",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "03-schritt-1",
+      "label": "Schritt 1: Mandelcreme",
+      "text": "Schritt eins. Halte den Blätterteig kühl. Rühre Butter, Zucker und Vanille cremig. Rühre ein ganzes Ei gründlich unter. Gib die gemahlenen Mandeln dazu und mische alles zu einer gleichmäßigen Creme.",
+      "file": "galette-03-schritt-1.mp3",
+      "recipe": "galette",
+      "duration": 12.912,
+      "bytes": 90620,
+      "sha256": "a1274afc37f620aafb4be6decae169b4d46cba3209734d637fe6b573dba08367",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "04-schritt-2",
+      "label": "Schritt 2: Füllung verteilen",
+      "text": "Schritt zwei. Lege eine Teigplatte auf ein Blech mit Backpapier. Verteile die Mandelcreme. Lass ringsum drei bis vier Zentimeter Rand frei. In dieser Familienversion kommt keine Bohne, Figur oder sonstige Überraschung in den Kuchen.",
+      "file": "galette-04-schritt-2.mp3",
+      "recipe": "galette",
+      "duration": 14.472,
+      "bytes": 101540,
+      "sha256": "5e167e456e594543904490b6ea19ef561926237436788024efd37a1686d64484",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "05-schritt-3",
+      "label": "Schritt 3: Rand verschließen",
+      "text": "Schritt drei. Trenne das zweite Ei. Bestreiche den freien Rand der unteren Teigplatte sparsam mit Eiweiß. Lege die zweite Platte mittig auf. Streiche die Luft sanft heraus und drücke die Ränder gründlich aneinander.",
+      "file": "galette-05-schritt-3.mp3",
+      "recipe": "galette",
+      "duration": 13.536,
+      "bytes": 94988,
+      "sha256": "c486eeaad2b40af2dd52fa62267cda7a025ee1c8d48c7164e1f3a853de8da9e6",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "06-schritt-4",
+      "label": "Schritt 4: Muster und Glanz",
+      "text": "Schritt vier. Verrühre Eigelb mit einem Teelöffel Wasser und streiche es dünn auf die Oberfläche. Lass es nicht in die Schnittkanten laufen. Ritze mit einem Messer ein Sonnenmuster ein, ohne den Teig zu durchschneiden. Stich ein kleines Dampfloch in die Mitte. Stelle den Kuchen fünfzehn bis zwanzig Minuten kalt.",
+      "file": "galette-06-schritt-4.mp3",
+      "recipe": "galette",
+      "duration": 18.096,
+      "bytes": 126908,
+      "sha256": "8fa2243db71ddefdf8c354b14d4b4a9ec8c920716bc756a725ea4ece41aa7009",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "07-schritt-5",
+      "label": "Schritt 5: Zwei Backphasen",
+      "text": "Schritt fünf. Heize den Backofen auf zweihundert Grad Ober- und Unterhitze vor. Backe den Kuchen auf der mittleren Schiene ungefähr zwanzig Minuten. Stelle dann die Ofentemperatur auf einhundertachtzig Grad. Backe weitere zehn bis fünfzehn Minuten, bis der Kuchen goldbraun und durchgebacken ist.",
+      "file": "galette-07-schritt-5.mp3",
+      "recipe": "galette",
+      "duration": 18.816,
+      "bytes": 131948,
+      "sha256": "246a2cd6e462c020fdfac01f80d16b19bfb0e89127bbdf29f94b117c9074924f",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "08-schritt-6",
+      "label": "Schritt 6: Abkühlen und servieren",
+      "text": "Schritt sechs. Lass den Kuchen etwas abkühlen. Serviere ihn lauwarm oder kalt. Eine Papierkrone darf außerhalb des Kuchens getragen werden. Im Spiel hast du deine digitale Krone bereits gewonnen.",
+      "file": "galette-08-schritt-6.mp3",
+      "recipe": "galette",
+      "duration": 12.144,
+      "bytes": 85244,
+      "sha256": "360a05aa1f816d661075a5368b804102cfbd20a11421644b52b6fd276cbc11b1",
+      "codec": {
+        "codec_name": "mp3",
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    {
+      "id": "09-tipp",
+      "label": "Bäcker-Tipp",
+      "text": "Bäckertipp. Verarbeite Teig und Mandelcreme kühl. Drücke die Creme nicht bis zum Rand, damit keine Füllung ausläuft. In dieser Familienversion verzichten wir auf Alkohol und Gegenstände im Kuchen. Enthält Weizen, Ei, Milch und Mandeln. Kinder nutzen Messer und den heißen Ofen nur mit einem Erwachsenen.",
+      "file": "galette-09-tipp.mp3",
+      "recipe": "galette",
+      "duration": 19.8,
+      "bytes": 138836,
+      "sha256": "e2d9bd477ec9bea250ad3598ab9938f8ffd6a0029cfa4c9c056be7b7224b15aa",
       "codec": {
         "codec_name": "mp3",
         "sample_rate": "24000",

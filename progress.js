@@ -1,6 +1,6 @@
 (function(root,factory){const e=factory();if(typeof module==='object')module.exports=e;else root.BounzyProgress=e})(typeof globalThis!=='undefined'?globalThis:this,function(){
 'use strict';
-const SCHOOL='bounzy.school.v1',COUNT=42,MASTER_COUNT=14;
+const SCHOOL='bounzy.school.v1',COUNT=46,MASTER_COUNT=14;
 function integer(value,max){return Number.isFinite(value)?Math.min(max,Math.max(0,Math.floor(value))):0}
 function sanitizeSchool(list){return Array.isArray(list)?[...new Set(list.filter(n=>Number.isInteger(n)&&n>=0&&n<4))].sort((a,b)=>a-b):[];}
 function readSchool(storage){try{let x=JSON.parse(storage.getItem(SCHOOL)||'null');return x?.version===1?sanitizeSchool(x.done):[]}catch(_){return []}}
@@ -17,6 +17,7 @@ function derive(book={},save=null,records={},school=[],world=null){
   {name:'Macarons',icon:'macaron',total:4,ingredients:3,from:30,done:integer(book.highest8,3),earned:book.unlocked8===true},
   {name:'Sauerteigbrot',icon:'bread',total:4,ingredients:3,from:34,done:integer(book.highest9,3),earned:book.unlocked9===true},
   {name:'Schoko-Kirsch-Torte',icon:'cake',total:4,ingredients:3,from:38,done:integer(book.highest10,3),earned:book.unlocked10===true},
+  {name:'Dreikönigskuchen',icon:'galette',total:4,ingredients:3,from:42,done:integer(book.highest11,3),earned:book.unlocked11===true},
  ].map(x=>{const ingredientDone=x.earned?x.ingredients:x.done,done=ingredientDone+(x.earned?1:0);let wheat=0;
   for(let n=x.from;n<x.from+ingredientDone;n++)wheat+=integer(book.stamps?.[n],3);
   return {...x,done,wheat,wheatMax:x.ingredients*3};});
