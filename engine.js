@@ -706,7 +706,7 @@ function createWarningCue(){let world=null,seen=new Set(),last=-Infinity;return 
 // Selected late Konditorei routes now require authentic player-controlled lift
 // movement rather than passive waiting. The old deck, ID, support, ingredient,
 // checkpoint and one-time ride reward remain identical. Only six decks change.
-const PRESSURE_LIFTS={14:[{route:4,speed:115}],15:[{route:5,speed:115},{route:6,speed:105}],16:[{route:3,speed:115},{route:6,speed:100},{route:8,speed:95}]};
+const PRESSURE_LIFTS={14:[{route:4,speed:115}],15:[{route:5,speed:115},{route:6,speed:105}],16:[{route:3,speed:115},{route:6,speed:100},{route:8,speed:95}],22:[{route:4,speed:112},{route:6,speed:104}],23:[{route:4,speed:104},{route:6,speed:98}],24:[{route:4,speed:98},{route:6,speed:92},{route:8,speed:87}]};
 function addPressureLifts(w,n){
  const defs=PRESSURE_LIFTS[n];if(!defs)return;
  for(const d of defs){const l=w.lifts.find(q=>q.route===d.route);if(!l)continue;

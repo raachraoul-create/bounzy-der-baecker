@@ -87,12 +87,32 @@ const R=[
   {type:'arrange',title:'Quetschentaart belegen',body:'Ordne die Zwetschgen mit der Schnittseite nach oben dicht im Kreis an. Beginne außen, dann fülle die Mitte. 16 Spiel-Zwetschgen stehen für alle echten Früchte. Tippe auf den markierten goldenen Platz.',scene:'tart-arrange',outer:12,inner:4,slots:16},
   oven(180,'40–45 Minuten',6.5),
   choice('Quetschentaart abkühlen lassen','Der Rand ist goldbraun und das Obst weich. Was kommt vor dem Servieren?','tart-finished',[option('eat','oven','Sofort aus der heißen Form'),option('cool','tart','Etwa 15 Minuten in der Form abkühlen','Lauwarm oder kalt genießen'),option('wet','water','Mit Wasser abkühlen')],'cool','Etwa 15 Minuten in der Form abkühlen lassen. Lauwarm oder kalt servieren. Kinder backen mit Hilfe eines Erwachsenen.')
+ ]},
+ {name:'Zimtschnecken',icon:'cinnamonroll',baked:'ws-cinnamon-baked',unlock:'unlocked6',pieces:12,steps:[
+  mix([flour,milk(250,'lauwarm'),yeast(15),sugar,salt(8),egg(1),option('butter','butter','Weiche Butter','75 g später'),option('cinnamon','cinnamon','Zimt','10 g für Füllung')],['flour','milk','yeast','sugar','salt','egg']),
+  rhythm('Grundteig kneten','Knete den Grundteig, bis er glatt ist. Vier gute Spielbewegungen.','dough','Kneten',4,2.1,.37,.70),
+  butter(75),
+  rhythm('Butter einkneten','75 g weiche Butter in kleinen Portionen einkneten, bis der Teig elastisch ist.','dough','Einkneten',4,2.05,.40,.70),
+  choice('Erste Teigruhe','Abgedeckt gehen lassen, bis sichtbar luftig.','dough',[option('skip','oven','Direkt ausrollen'),option('wait','yeast','60–90 Minuten'),option('cold','milk','Eiswasser zugeben')],'wait','Abgedeckt 60–90 Minuten bei Raumtemperatur gehen lassen.'),
+  rhythm('Teig ausrollen','Rolle den Teig auf einer leicht bemehlten Fläche zu etwa 40 × 32 cm aus.','laminate','Rollen',4,2.0,.41,.69),
+  {type:'collect',title:'Zimtfüllung vorbereiten',body:'Wähle die drei Zutaten für die Füllung. Puderzucker und Milch kommen erst auf die gebackenen Schnecken.',scene:'cinnamon-fill',options:[option('butter','butter','Weiche Butter','75 g'),option('sugar','sugar','Brauner Zucker','90 g'),option('cinnamon','cinnamon','Zimt','10 g'),option('icing','sugar','Puderzucker','100 g · später'),option('milk','milk','Milch','15–20 ml · später')],correct:['butter','sugar','cinnamon'],tip:'75 g weiche Butter verstreichen, 90 g braunen Zucker und 10 g Zimt mischen und darüber verteilen.'},
+  rhythm('Füllung gleichmäßig verteilen','Butter aufstreichen, Zimtzucker darauf verteilen. Nicht schmelzen.','cinnamon-fill','Verstreichen',4,2.0,.42,.71),
+  choice('Richtig aufrollen','Von welcher Seite rollst du die Teigplatte auf?','cinnamon-fill',[option('short','workshop-dough','Kurze Seite'),option('long','ws-cinnamon-raw','Von der langen Seite eng aufrollen'),option('fold','workshop-dough','Nur falten')],'long','Von der langen Seite aufrollen, damit zwölf gleichmäßige Stücke entstehen.'),
+  rhythm('Zwölf Schnecken abteilen','Die Teigrolle in zwölf gleich große Scheiben schneiden. Vier Spielbewegungen stehen für die zwölf Schnitte. Kinder nutzen Messer nur mit Erwachsenen.','cinnamon-cut','Abteilen',4,1.9,.41,.69),
+  {type:'arrange',title:'Schnecken auf dem Blech verteilen',body:'Lege zwölf rohe Zimtschnecken mit Abstand in die gefettete Form. Tippe auf die goldenen markierten Plätze, Reihe für Reihe.',scene:'cinnamon-arrange',outer:12,inner:0,slots:12,columns:4,rows:3},
+  proof('Die geschnittenen Schnecken mit Abstand in die Form legen und abdecken.','45–60 Minuten','cinnamon-cut'),
+  temp(180),
+  oven(180,'etwa 22–26 Minuten',6.0),
+  choice('Abkühlen lassen','Die Schnecken sind goldbraun. Vor der Glasur kurz abkühlen lassen.','cinnamon-baked',[option('hot','oven','Sofort glasiert im heißen Ofen'),option('cool','cinnamonroll','Etwa 10 Minuten abkühlen'),option('water','water','Mit Wasser abkühlen')],'cool','Etwa 10 Minuten auf einem Gitter oder in der Form abkühlen lassen.'),
+  {type:'collect',title:'Glasur glattrühren',body:'Wähle die zwei Zutaten für die dickflüssige Zucker-Milch-Glasur.',scene:'cinnamon-baked',options:[option('icing','sugar','Puderzucker','100 g'),option('milk','milk','Milch','15–20 ml'),option('salt','salt','Salz','8 g'),option('yeast','yeast','Hefe','15 g')],correct:['icing','milk'],tip:'Puderzucker mit 15–20 ml Milch glatt rühren.'},
+  rhythm('Zimtschnecken glasieren','Die Glasur über die lauwarmen Schnecken geben. Drei gleichmäßige Spielbewegungen.','cinnamon-baked','Glasieren',3,1.9,.41,.70)
  ]}
+
 ];
 function available(book,index){return Number.isInteger(index)&&index>=0&&index<R.length&&book?.[R[index].unlock]===true;}
-function create(index){if(!Number.isInteger(index)||!R[index])return null;return {index,step:0,correct:[],hits:0,errors:0,elapsed:0,active:false,paused:false,message:'',tone:'neutral',done:false,flash:null, ...(index===3?{ovenPhase:0}:index===4?{placed:[]}:{})};}
+function create(index){if(!Number.isInteger(index)||!R[index])return null;return {index,step:0,correct:[],hits:0,errors:0,elapsed:0,active:false,paused:false,message:'',tone:'neutral',done:false,flash:null, ...(index===3?{ovenPhase:0}:index>=4?{placed:[]}:{})};}
 function current(s){return s&&!s.done?R[s.index]?.steps[s.step]||null:null;}
-function advance(s){if(s.index===3)s.ovenPhase=0;if(s.index===4)s.placed=[];s.step++;s.correct=[];s.hits=0;s.elapsed=0;s.active=false;s.paused=false;s.flash=null;s.done=s.step>=R[s.index].steps.length;return true;}
+function advance(s){if(s.index===3)s.ovenPhase=0;if(s.index>=4)s.placed=[];s.step++;s.correct=[];s.hits=0;s.elapsed=0;s.active=false;s.paused=false;s.flash=null;s.done=s.step>=R[s.index].steps.length;return true;}
 function choose(s,id){const st=current(s);if(!st||s.paused||!['collect','choice'].includes(st.type))return false;
  const opt=st.options.find(o=>o.id===id);if(!opt)return false;
  if(st.type==='collect'&&s.correct.includes(id))return false;
@@ -100,8 +120,8 @@ function choose(s,id){const st=current(s);if(!st||s.paused||!['collect','choice'
  if(st.type==='choice'&&st.correct===id){advance(s);s.tone='good';s.message=st.tip;return true;}
  s.errors++;s.tone='bad';s.message=opt.tip||st.tip||'Nochmal überlegen!';s.flash=null;return true;}
 function place(s,slot){const st=current(s);if(!st||st.type!=='arrange'||s.paused||!Number.isInteger(slot)||slot<0||slot>=st.slots||s.placed.includes(slot))return false;
- if(slot!==s.placed.length){s.errors++;s.tone='bad';s.message='Nimm zuerst den goldenen Platz. Deine bisherigen Früchte bleiben liegen.';return true;}
- s.placed.push(slot);s.tone='good';s.message='✓ Zwetschge platziert – '+s.placed.length+' / '+st.slots;if(s.placed.length===st.slots){advance(s);s.message='✓ Die Tarte ist belegt! Schnittseiten oben und schön dicht.';}return true;}
+ if(slot!==s.placed.length){s.errors++;s.tone='bad';s.message=s.index===5?'Nimm zuerst den goldenen Platz. Deine bisherigen Schnecken bleiben liegen.':'Nimm zuerst den goldenen Platz. Deine bisherigen Früchte bleiben liegen.';return true;}
+ s.placed.push(slot);s.tone='good';s.message=(s.index===5?'✓ Schnecke platziert – ':'✓ Zwetschge platziert – ')+s.placed.length+' / '+st.slots;if(s.placed.length===st.slots){advance(s);s.message=s.index===5?'✓ Zwölf Schnecken mit Abstand eingelegt!':'✓ Die Tarte ist belegt! Schnittseiten oben und schön dicht.';}return true;}
 const timed=st=>!!st&&['rhythm','bake','dualBake'].includes(st.type);
 function timing(s){const st=current(s);return st?.type==='dualBake'?st.phases[s.ovenPhase||0]:st;}
 function position(s){const st=current(s);if(!timed(st))return 0;

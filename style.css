@@ -242,3 +242,14 @@ canvas{width:100%;height:100%}
 @media(max-height:500px) and (orientation:landscape){.route-list{max-height:35vh}}
 
 @media(max-height:500px) and (orientation:landscape){.route-list{max-height:30vh}.route-panel>.mini{margin:3px 0;font-size:11px;line-height:1.15}.route-panel>[data-command="routeBack"]{min-height:33px;padding:5px 8px;margin:2px 0 0}.route-head .start{min-height:39px}}
+/* True rectangular cinnamon tray: twelve spatial, accessible targets; no random
+   placement, zoom or forced rotation. Reuse the familiar gold next-place cue. */
+.ws-cinnamon-visual,.ws-cinnamon-frame{background:linear-gradient(145deg,#41251c50,#1e172380),url('assets/cinnamon-dough.webp') center/cover}
+.ws-cinnamon-board{position:relative;width:min(100%,390px);aspect-ratio:4/3;isolation:isolate;filter:drop-shadow(0 6px 12px #160907b8);margin:auto}
+.ws-cinnamon-pan{display:block;width:100%;height:100%;object-fit:fill;position:absolute;inset:0;pointer-events:none}
+.ws-cinnamon-slot{width:18.8%;height:auto;aspect-ratio:1;min-width:0;min-height:0;border-radius:50%;transform:translate(-50%,-50%);padding:0;display:grid;place-items:center}
+.ws-cinnamon-slot.placed img{width:99%;height:99%;object-fit:contain}
+.ws-cinnamon-board-static{width:min(65%,280px);position:absolute;right:5%;bottom:8%;pointer-events:none}
+.ws-cinnamon-board-static .ws-cinnamon-slot.placed{opacity:1;border:0;background:transparent}
+@media (orientation:portrait){.ws-cinnamon-board{width:min(100%,310px)}}
+@media(max-height:500px) and (orientation:landscape){.ws-cinnamon-board{width:min(100%,270px,75vh)}.ws-cinnamon-slot{font-size:12px}}
