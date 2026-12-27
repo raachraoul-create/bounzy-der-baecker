@@ -333,7 +333,7 @@ function addSpringRoutes(w,n){
  }
 }
 function removeCampaignMovement(w){
- removeCaramelRoutes(w);
+ removeCaramelRoutes(w);removePressureLifts(w);
  for(const q of w.springs||[]){
   const r=w.routes[q.route],top=r[2],item=w.items.find(i=>i.route===q.route&&i.tier===2);
   q.x=q.originalX;q.w=q.originalW;q.type='platform';top.y=q.originalTopY;if(item)item.y=q.originalItemY;
@@ -451,6 +451,29 @@ function createInputLatch(){
  function clear(){for(const k of Object.keys(raw))cancel(k);}
  return {update,sample,cancel,clear};
 }
+// Selected late Konditorei routes now require authentic player-controlled lift
+// movement rather than passive waiting. The old deck, ID, support, ingredient,
+// checkpoint and one-time ride reward remain identical. Only six decks change.
+const PRESSURE_LIFTS={14:[{route:4,speed:115}],15:[{route:5,speed:115},{route:6,speed:105}],16:[{route:3,speed:115},{route:6,speed:100},{route:8,speed:95}]};
+function addPressureLifts(w,n){
+ const defs=PRESSURE_LIFTS[n];if(!defs)return;
+ for(const d of defs){const l=w.lifts.find(q=>q.route===d.route);if(!l)continue;
+  const bank=w.floor.find(f=>l.x-100>=f.x&&l.x+l.w+100<=f.x+f.w);
+  if(!bank||w.enemies.some(e=>e.left<l.x+l.w+5&&e.right+e.w>l.x-5&&(e.hopper||e.y<l.low))||w.vents.some(v=>v.x<l.x+l.w+50&&v.x+v.w>l.x-50)||w.drones.some(v=>Math.abs(v.baseX-l.x-l.w/2)<240))continue;
+  Object.assign(l,{pressureLift:true,pressureSpeed:d.speed,pressureBaseY:l.y,pressureHoldUntil:0,pressureState:'low',pressureNotice:false,y:l.low});
+  (w.pressureLifts||=[]).push(l);
+ }
+}
+function removePressureLifts(w){for(const l of w.pressureLifts||[]){l.y=l.pressureBaseY;for(const k of ['pressureLift','pressureSpeed','pressureBaseY','pressureHoldUntil','pressureState','pressureNotice'])delete l[k];}delete w.pressureLifts;}
+function pressureProgress(l){return clamp((l.low-l.y)/(l.low-l.high),0,1)}
+function pressurePose(l,g,aboard,act,dt){
+ // Act has a single purpose while operating the hoist. Release gives
+ // 0.62 seconds of grace (enough for one-thumb jumping), then lowers slowly.
+ if(aboard&&act){l.y=Math.max(l.high,l.y-l.pressureSpeed*dt);if(l.y-l.high<1e-6)l.y=l.high;l.pressureHoldUntil=g.clock+.62;l.pressureState=l.y<=l.high+.001?'top':'raising';}
+ else if(g.clock<l.pressureHoldUntil){l.pressureState=l.y<=l.high+.001?'top':'holding';}
+ else{l.y=Math.min(l.low,l.y+68*dt);if(l.low-l.y<1e-6)l.y=l.low;l.pressureState=l.y>=l.low-.001?'low':'lowering';}
+ return l.y;
+}
 // Four genuine unstable mid-route platforms, only in the new Konditorei.
 // A spring still gives the existing boost during its visible usable window;
 // when the caramel crumbles it is physically absent, then reforms. No damage,
@@ -471,10 +494,10 @@ function updateCaramel(g){const p=g.player;for(const q of g.world.caramelPlatfor
 class Game {
  constructor(stage=0,score=0){this.stage=clamp(Number(stage)||0,0,LEVELS.length-1);this.score=Number(score)||0;this.completed=false;this.startLevel(this.stage)}
  startLevel(stage){
-  this.stage=stage;this.stageStartScore=this.score;this.world=buildLevel(stage);relocateBlockedCheckpoints(this.world);addTrayGuards(this.world,stage);addCampaignMovement(this.world,stage);addSpringRoutes(this.world,stage);addPrepStations(this.world,stage);addCaramelRoutes(this.world,stage);
+  this.stage=stage;this.stageStartScore=this.score;this.world=buildLevel(stage);relocateBlockedCheckpoints(this.world);addTrayGuards(this.world,stage);addCampaignMovement(this.world,stage);addSpringRoutes(this.world,stage);addPrepStations(this.world,stage);addCaramelRoutes(this.world,stage);addPressureLifts(this.world,stage);
   this.player={x:105,y:GROUND-PLAYER.h,w:PLAYER.w,h:PLAYER.h,vx:0,vy:0,ground:true,coyote:.12,extraJump:false,facing:1,inv:0,hearts:3,checkpoint:105,powers:{feather:false,shield:false,star:false}};
   this.gathered={};this.tokenBonus=false;this.world.target.forEach(([k])=>this.gathered[k]=0);
-  this.camera=0;this.cameraY=0;this.clock=0;this.mode='play';this.pulses=[];this.hazards=[];this.events=[];this.cool=0;this.prevJump=false;this.prevAct=false;this.jumpBuffer=0;this.lastCheckpoint=-1;this.checkpointSave=null;this.lastMessage='';this.gateTip=false;this.ferryHint=false;this.liftHint=false;this.beltHint=false;this.completed=false;
+  this.camera=0;this.cameraY=0;this.clock=0;this.mode='play';this.pulses=[];this.hazards=[];this.events=[];this.cool=0;this.prevJump=false;this.prevAct=false;this.jumpBuffer=0;this.lastCheckpoint=-1;this.checkpointSave=null;this.lastMessage='';this.gateTip=false;this.ferryHint=false;this.liftHint=false;this.beltHint=false;this.pressureSuppress=false;this.completed=false;
  }
  get total(){return this.world.target.reduce((s,[,v])=>s+v,0)}
  get amount(){return Object.values(this.gathered).reduce((a,b)=>a+b,0)}
@@ -537,7 +560,7 @@ class Game {
    this.checkpointSave=this.snapshot();
  }
  get ready(){return this.world.target.every(([k,c])=>this.gathered[k]>=c)&&(!this.world.stations||this.world.stations.every(q=>q.done))}
- cancelControls(){this.cancelStationInput();this.prevJump=false;this.prevAct=false;this.jumpBuffer=0;}
+ cancelControls(){this.cancelStationInput();this.pressureSuppress=false;this.prevJump=false;this.prevAct=false;this.jumpBuffer=0;}
  cancelStationInput(){if(!this.world.stations)return;for(const s of this.world.stations){s.heating=false;s.heat=0;}this.prevAct=false;}
  emit(type,data={}){this.events.push({type,...data})}
  msg(t){this.lastMessage=t;this.emit('message',{text:t})}
@@ -551,7 +574,7 @@ class Game {
  }
  step(input,dt=1/60){
   if(this.mode!=='play')return;
-  dt=Math.min(.035,Math.max(0,dt));this.clock+=dt;const p=this.player,w=this.world;
+  dt=Math.min(.035,Math.max(0,dt));this.clock+=dt;const p=this.player,w=this.world;if(!input.act)this.pressureSuppress=false;
   // Move ferries before collision; a supported player's local deck position is
   // carried exactly by the deck delta, without changing jump/ground checkpoint.
   for(const f of w.ferries){
@@ -572,14 +595,16 @@ class Game {
   // Narrow decks leave more than a half-player gap to the adjacent stone rungs.
   for(const l of w.lifts){
    const previous=l.y,center=p.x+p.w/2,aboard=p.ground&&Math.abs(p.y+p.h-previous)<2&&center>=l.x&&center<=l.x+l.w;
-   l.y=liftPose(l,this.clock);
+   if(l.pressureLift){if(aboard&&input.act)this.pressureSuppress=true;pressurePose(l,this,aboard,!!input.act,dt);
+    if(!l.pressureNotice&&Math.abs(center-l.x-l.w/2)<185&&Math.abs(p.y+p.h-l.y)<280){l.pressureNotice=true;this.msg('Kupferaufzug: aufsteigen, ANGRIFF (X) halten. Oben kurz loslassen und SPRUNG drücken!');}
+   }else l.y=liftPose(l,this.clock);
    if(aboard){
     p.y+=l.y-previous;
     if(l.ridingFrom===null)l.ridingFrom=previous>l.low-10?'low':previous<l.high+10?'high':'mid';
     if(!l.used&&l.y>=l.low-3)l.ridingFrom='low';
-    if(!l.used&&l.ridingFrom==='low'&&l.y<=l.high+3){l.used=true;this.score+=75;this.emit('liftRide',{id:l.id,x:l.x+l.w/2,y:l.y});this.checkpointSave=this.snapshot();}
+    if(!l.used&&l.ridingFrom==='low'&&l.y<=l.high+3){l.used=true;this.score+=75;this.emit('liftRide',{id:l.id,x:l.x+l.w/2,y:l.y,...(l.pressureLift?{pressure:true}:{})});this.checkpointSave=this.snapshot();}
    }else l.ridingFrom=null;
-   if(!this.liftHint&&Math.abs(center-l.x-l.w/2)<185){this.liftHint=true;this.msg('Backkorb-Aufzug: Auf die untere Plattform springen, mitfahren und oben abspringen!');}
+   if(!l.pressureLift&&!this.liftHint&&Math.abs(center-l.x-l.w/2)<185){this.liftHint=true;this.msg('Backkorb-Aufzug: Auf die untere Plattform springen, mitfahren und oben abspringen!');}
   }
   // Horizontal moving decks use the same physical top as visible artwork.
   for(const q of w.gliders||[]){
@@ -613,7 +638,7 @@ class Game {
    else if(p.extraJump){p.vy=-635;p.extraJump=false;this.jumpBuffer=0;this.emit('doubleJump',{x:p.x+p.w/2,y:p.y+p.h});}
   }
   this.prevJump=!!input.jump;
-  if(input.act&&this.cool<=0){
+  if(input.act&&this.cool<=0&&!this.pressureSuppress){
    this.cool=p.powers.star?.28:.45;this.pulses.push({x:p.x+p.w/2+p.facing*24,y:p.y+49,vx:p.facing*(p.powers.star?880:725),r:p.powers.star?32:22,age:0,life:p.powers.star?.65:.52,star:p.powers.star});this.emit('pulse');
   }
   const actEdge=!!input.act&&!this.prevAct,actRelease=!input.act&&this.prevAct;this.prevAct=!!input.act;
@@ -771,5 +796,5 @@ class Game {
  restart(){this.score=this.stageStartScore;this.startLevel(this.stage)}
  next(){if((this.mode==='clear'||this.mode==='recipe'&&this.completed)&&this.stage<LEVELS.length-1){this.startLevel(this.stage+1);return true}return false}
 }
-return {Game,createInputLatch,addCaramelRoutes,removeCaramelRoutes,LEVELS,NAMES,W,H,GROUND,SAVE,PLAYER,buildLevel,hit,isFinal,dronePose,migrateSave,hopperPose,ventPose,BOSS_LABELS,bossAttack,bossCap,liftPose,windPose,trayPose,addTrayGuards,removeTrayGuards,addCampaignMovement,addSpringRoutes,removeCampaignMovement,addPrepStations,stationPosition,stationRequirements,gliderPose,stepRoller,visibleTileStart,gateBarrierX,relocateBlockedCheckpoints};
+return {Game,createInputLatch,addCaramelRoutes,removeCaramelRoutes,addPressureLifts,removePressureLifts,pressureProgress,LEVELS,NAMES,W,H,GROUND,SAVE,PLAYER,buildLevel,hit,isFinal,dronePose,migrateSave,hopperPose,ventPose,BOSS_LABELS,bossAttack,bossCap,liftPose,windPose,trayPose,addTrayGuards,removeTrayGuards,addCampaignMovement,addSpringRoutes,removeCampaignMovement,addPrepStations,stationPosition,stationRequirements,gliderPose,stepRoller,visibleTileStart,gateBarrierX,relocateBlockedCheckpoints};
 });
