@@ -436,8 +436,8 @@ function updateStations(g,input,edge,release,dt){
 }
 function windPose(v,t){const c=((t+v.phase)%5.2+5.2)%5.2;return c>=1.15&&c<2.2?'warning':c>=2.2&&c<3.8?'gust':'calm';}
 function ventPose(v,t){const c=((t+v.phase)%4.5+4.5)%4.5;return c>=2.2&&c<3.2?'warning':c>=3.2&&c<3.92?'burst':'cool';}
-const BOSS_LABELS={roll:'TEIGROLLE · SPRINGEN',air:'FLUGGEBÄCK · AM BODEN BLEIBEN',steam:'DAMPF · AUS DER MARKIERUNG',double:'DOPPELROLLE · ZWEIMAL AUFPASSEN',steamPair:'DOPPELDAMPF · ZUR FREIEN SEITE'};
-function bossAttack(b){const seq=b.eclair?['steamPair','roll','air','double','steamPair','air']:b.ultimate?['steam','double','air','roll','steam','double']:b.master?['roll','air','steam','double']:b.hp<=3?['roll','air','steam']:['roll','air','roll'];return seq[b.round%seq.length];}
+const BOSS_LABELS={roll:'TEIGROLLE · SPRINGEN',air:'FLUGGEBÄCK · AM BODEN BLEIBEN',steam:'DAMPF · AUS DER MARKIERUNG',double:'DOPPELROLLE · ZWEIMAL AUFPASSEN',steamPair:'DOPPELDAMPF · ZUR FREIEN SEITE',glaze:'GLASURWALZE · MEHL ODER SPRUNG'};
+function bossAttack(b){const seq=b.eclair?['steamPair','glaze','air','double','steamPair','glaze']:b.ultimate?['steam','double','air','roll','steam','double']:b.master?['roll','air','steam','double']:b.hp<=3?['roll','air','steam']:['roll','air','roll'];return seq[b.round%seq.length];}
 function bossWarning(b,p){b.phase='warning';b.phaseClock=0;b.attackKind=bossAttack(b);b.warningX=clamp(Math.round((p.x+p.w/2-52)/20)*20,b.x-650,b.x-116);if(b.eclair&&b.attackKind==='steamPair'){b.warningX2=b.warningX+158<=b.x-116?b.warningX+158:b.warningX-158;}b.open=false;}
 function bossCap(b){return b.ultimate&&b.hp<=5||b.master&&b.hp<=3?1:2;}
 // Front-end sampled input preserves actual short down/up pairs across rendering
@@ -736,12 +736,18 @@ class Game {
   if(b&&(b.active||p.x>b.x-650)&&!b.done){
    if(!b.active){b.active=true;bossWarning(b,p);this.msg('Finale: Warnung lesen, ausweichen und im goldenen Fenster mit Mehl angreifen!');this.emit('boss')}
    b.clock+=dt;b.phaseClock+=dt;b.stun=Math.max(0,b.stun-dt);const fast=b.hp<=3;
-   const span=b.phase==='warning'?(b.attackKind==='steamPair'?1.35:b.ultimate?1.06:b.master?1.12:1.28):b.phase==='attack'?(b.attackKind==='steamPair'?1.18:b.attackKind==='steam'?.82:b.attackKind==='double'?.92:.65):b.phase==='open'?(fast?1.42:1.72):.64;
+   const span=b.phase==='warning'?(b.attackKind==='steamPair'?1.35:b.attackKind==='glaze'?1.48:b.ultimate?1.06:b.master?1.12:1.28):b.phase==='attack'?(b.attackKind==='steamPair'?1.18:b.attackKind==='glaze'?(b.hp<=5?1.45:1.14):b.attackKind==='steam'?.82:b.attackKind==='double'?.92:.65):b.phase==='open'?(fast?1.42:1.72):.64;
    if(b.phaseClock>=span){b.phaseClock=0;
     if(b.phase==='warning'){
      b.phase='attack';b.round++;const speed=b.ultimate?(fast?285:250):fast?265:b.master?235:205;
      if(b.attackKind==='steamPair'){this.hazards.push({kind:'steam',x:b.warningX,y:GROUND-154,w:104,h:154,age:0,life:.82});this.hazards.push({kind:'steam',x:b.warningX2,y:GROUND-154,w:104,h:154,age:-.32,life:.82});}
      else if(b.attackKind==='steam')this.hazards.push({kind:'steam',x:b.warningX,y:GROUND-154,w:104,h:154,age:0,life:.82});
+     else if(b.attackKind==='glaze'){
+      const v=b.hp<=5?280:245;this.hazards.push({kind:'glaze',x:b.x-38,y:GROUND-31,vx:-v,age:0,r:31,life:3.5});
+      // A late second wheel is visible in the warning. It starts only after
+      // the normal unpowered flour cooldown has had time to recharge.
+      if(b.hp<=5)this.hazards.push({kind:'glaze',x:b.x-38,y:GROUND-31,vx:-v,age:-.72,r:31,life:3.5});
+     }
      else if(b.attackKind==='air')this.hazards.push({kind:'air',x:b.x-12,y:GROUND-172,vx:-speed,age:0,r:27});
      else{
       this.hazards.push({kind:'roll',x:b.x-12,y:GROUND-30,vx:-speed,age:0,r:23});
@@ -759,6 +765,11 @@ class Game {
   }
   if(this.mode!=='play')return;
   for(const pulse of this.pulses){pulse.age+=dt;pulse.x+=pulse.vx*dt;const box={x:pulse.x-pulse.r,y:pulse.y-pulse.r,w:pulse.r*2,h:pulse.r*2};
+   // The fourth guardian's turquoise rolling pastry can be countered by
+   // a real flour pulse in open space. A counter consumes both projectiles.
+   // No points are awarded, so stalling the guardian cannot farm a score.
+   const glaze=this.hazards.find(q=>q.kind==='glaze'&&!q.countered&&q.age>=0&&q.age<q.life&&hit(box,{x:q.x-q.r,y:q.y-q.r,w:q.r*2,h:q.r*2}));
+   if(glaze){glaze.countered=true;pulse.age=pulse.life;this.emit('glazeCounter',{x:glaze.x,y:glaze.y});continue;}
    // A valid flour pulse opens the latch exactly once. The barrier then
    // visibly retracts downward, never moving upward into a player.
    const lock=(w.shutters||[]).find(q=>!q.opened&&hit(box,q));
@@ -780,12 +791,12 @@ class Game {
   for(const v of w.vents)if(v.danger&&hit({x:p.x+9,y:p.y+12,w:p.w-18,h:p.h-22},v))this.hurt('steam');
   if(this.mode!=='play')return;
   for(const q of this.hazards){
-   q.age+=dt;if(q.age<0)continue;
+   q.age+=dt;if(q.age<0||q.countered)continue;
    if(q.kind==='steam'){if(q.age<q.life&&hit({x:p.x+9,y:p.y+12,w:p.w-18,h:p.h-22},q))this.hurt('steam');continue;}
    q.x+=q.vx*dt;
-   if(hit({x:p.x+7,y:p.y+9,w:p.w-14,h:p.h-16},{x:q.x-q.r,y:q.y-q.r,w:q.r*2,h:q.r*2})){q.age=10;this.hurt(q.kind==='air'?'air pastry':'rolling dough')}
+   if(hit({x:p.x+7,y:p.y+9,w:p.w-14,h:p.h-16},{x:q.x-q.r,y:q.y-q.r,w:q.r*2,h:q.r*2})){q.age=10;this.hurt(q.kind==='air'?'air pastry':q.kind==='glaze'?'glaze':'rolling dough')}
   }
-  this.hazards=this.hazards.filter(q=>q.age<(q.life??5)&&b&&!b.done);
+  this.hazards=this.hazards.filter(q=>!q.countered&&q.age<(q.life??5)&&b&&!b.done);
   if(this.mode!=='play')return;
   if(p.x+p.w>w.gate-5&&(!w.final?this.ready:b.done)){
    this.score+=500;this.mode=w.final?'recipe':'clear';this.completed=this.mode==='recipe';this.emit(this.mode,{recipe:w.recipe||null});
