@@ -438,7 +438,30 @@ function moveWheels(g){const p=g.player;for(const q of g.world.wheelRoutes||[]){
  for(const b of q.baskets){const previous=b.x+b.w/2,oldX=b.x,oldY=b.y,next=wheelPose(q,b.id,g.clock);b.x=next.x;b.y=next.y;
   if(b===on){p.x+=b.x-oldX;p.y+=b.y-oldY;const side=wheelSide(q,next.center);if(!b.ridingFrom)b.ridingFrom=wheelSide(q,previous)||side;if(side&&b.ridingFrom&&side!==b.ridingFrom&&!q.done){q.done=true;g.score+=q.reward;g.emit('wheelReward',{id:q.id,score:q.reward,x:b.x+b.w/2,y:b.y});g.checkpointSave=g.snapshot();}}else b.ridingFrom=null;
  }} }
+// Actual optional mechanical scales: select gram weights on a real overhead
+// sorting ledge, then use a physical counterweighted lift. No required path changes.
+const SCALE_LEVELS={7:{weights:[100,250,450],target:350,reward:225,speed:94},11:{weights:[100,200,300,450],target:600,reward:300,speed:105},15:{weights:[50,125,225,350,500],target:675,reward:375,speed:116},19:{weights:[125,150,225,300,400],target:775,reward:450,speed:129}};
+function addScaleRoutes(w,n){const d=SCALE_LEVELS[n];if(!d)return;const bank=w.floor.find(b=>b.x>=w.initialLength),route=bank&&w.routes.find(r=>r[0].x>=bank.x&&r[0].x<bank.x+bank.w),support=route?.at(-1);if(!support||support.y!==GROUND-242||bank.w<1000)return;const c=w.checkpoints.find(q=>q.x>=bank.x&&q.x<bank.x+bank.w);if(!c)return;
+ const tray={x:bank.x+550,y:GROUND-363,w:322,h:34,type:'scaleTray',oneway:true},deck={x:bank.x+888,y:tray.y,w:96,h:33,type:'scaleDeck',oneway:true};
+ if(deck.x+deck.w>bank.x+bank.w-16||[tray,deck].some(a=>w.platforms.some(p=>hit(p,a))||w.items.some(i=>hit(i,a))))return;
+ const pads=d.weights.map((g,i)=>({i,grams:g,x:tray.x+35+i*(tray.w-70)/(d.weights.length-1),chosen:false}));w.scaleRoutes=[{id:c.id,center:support.x+106,support,bankX:bank.x,tray,deck,pads,target:d.target,reward:d.reward,speed:d.speed,low:tray.y,high:tray.y-112,active:false,done:false,noticed:false,phase:'idle',armed:true,until:0}];}
+function removeScaleRoutes(w){delete w.scaleRoutes;}
+function scaleWeight(q){return q.pads.reduce((v,p)=>v+(p.chosen?p.grams:0),0);}
+function scaleStartNear(p,q){return !q.active&&p.ground&&Math.abs(p.y+p.h-q.support.y)<3&&Math.abs(p.x+p.w/2-q.center)<49&&Math.abs(p.vx)<=85;}
+function scaleSelected(p,q){if(!q.active||!p.ground||Math.abs(p.y+p.h-q.tray.y)>3||Math.abs(p.vx)>90)return null;const cx=p.x+p.w/2;return q.pads.find(a=>Math.abs(cx-a.x)<=27)||null;}
+function scaleAboard(p,q){const d=q.deck,c=p.x+p.w/2;return q.active&&p.ground&&Math.abs(p.y+p.h-d.y)<2&&c>=d.x+6&&c<=d.x+d.w-6;}
+function activeScalePlatforms(w){return (w.scaleRoutes||[]).flatMap(q=>q.active?[q.tray,q.deck]:[]);}
+function moveScales(g,dt){const p=g.player;for(const q of g.world.scaleRoutes||[]){const cx=p.x+p.w/2;if(!q.noticed&&Math.abs(cx-q.center)<218&&Math.abs(p.y+p.h-q.support.y)<150){q.noticed=true;g.msg('Backwaage: oben an der Waage stehen, WAAGE STARTEN tippen. Gewichte passend zusammenstellen und rechts auf das Podest gehen. Freiwilliger Bonus!');}if(!q.active)continue;
+ const d=q.deck,old=d.y,on=scaleAboard(p,q);
+ if(q.phase==='rest'&&!on){q.phase='idle';q.armed=true;}
+ if(q.phase==='idle'&&q.armed&&on&&Math.abs(p.vx)<=90&&scaleWeight(q)===q.target){q.phase='rise';q.armed=false;g.emit('scaleRise',{id:q.id});}
+ if(q.phase==='rise'){if(!on){q.phase='return';}else{d.y=Math.max(q.high,d.y-q.speed*dt);if(d.y<=q.high+1e-8){q.phase='hold';q.until=g.clock+1.45;if(!q.done){q.done=true;g.score+=q.reward;g.emit('scaleReward',{id:q.id,score:q.reward,x:d.x+d.w/2,y:d.y});g.checkpointSave=g.snapshot();}}}}
+ if(q.phase==='hold'&&g.clock>=q.until)q.phase='return';
+ if(q.phase==='return'){d.y=Math.min(q.low,d.y+q.speed*dt);if(d.y>=q.low-1e-8)q.phase='rest';}
+ if(on)p.y+=d.y-old;
+ }}
 function removeCampaignMovement(w){
+ removeScaleRoutes(w);
  removeWheelRoutes(w);
  removeProofChambers(w);
  removePendulums(w);
@@ -709,10 +732,10 @@ function verticalCameraStep(current,p,viewport={},dt=1/60,snap=false){
 class Game {
  constructor(stage=0,score=0){this.stage=clamp(Number(stage)||0,0,LEVELS.length-1);this.score=Number(score)||0;this.completed=false;this.startLevel(this.stage)}
  startLevel(stage){
-  this.stage=stage;this.stageStartScore=this.score;this.world=buildLevel(stage);relocateBlockedCheckpoints(this.world);addTrayGuards(this.world,stage);addCampaignMovement(this.world,stage);addSpringRoutes(this.world,stage);addPrepStations(this.world,stage);addCaramelRoutes(this.world,stage);addPressureLifts(this.world,stage);addEarlyRoof(this.world,stage);addQuetschHarvest(this.world,stage);addPendulums(this.world,stage);addProofChambers(this.world,stage);addWheelRoutes(this.world,stage);
+  this.stage=stage;this.stageStartScore=this.score;this.world=buildLevel(stage);relocateBlockedCheckpoints(this.world);addTrayGuards(this.world,stage);addCampaignMovement(this.world,stage);addSpringRoutes(this.world,stage);addPrepStations(this.world,stage);addCaramelRoutes(this.world,stage);addPressureLifts(this.world,stage);addEarlyRoof(this.world,stage);addQuetschHarvest(this.world,stage);addPendulums(this.world,stage);addProofChambers(this.world,stage);addWheelRoutes(this.world,stage);addScaleRoutes(this.world,stage);
   this.player={x:105,y:GROUND-PLAYER.h,w:PLAYER.w,h:PLAYER.h,vx:0,vy:0,ground:true,coyote:.12,extraJump:false,facing:1,inv:0,hearts:3,checkpoint:105,powers:{feather:false,shield:false,star:false}};
   this.gathered={};this.tokenBonus=false;this.world.target.forEach(([k])=>this.gathered[k]=0);
-  this.camera=0;this.cameraY=0;this.clock=0;this.mode='play';this.pulses=[];this.hazards=[];this.events=[];this.cool=0;this.prevJump=false;this.prevAct=false;this.jumpBuffer=0;this.lastCheckpoint=-1;this.checkpointSave=null;this.lastMessage='';this.gateTip=false;this.ferryHint=false;this.liftHint=false;this.beltHint=false;this.pressureSuppress=false;this.proofSuppress=false;this.wheelSuppress=false;this.wheelExit=null;this.completed=false;
+  this.camera=0;this.cameraY=0;this.clock=0;this.mode='play';this.pulses=[];this.hazards=[];this.events=[];this.cool=0;this.prevJump=false;this.prevAct=false;this.jumpBuffer=0;this.lastCheckpoint=-1;this.checkpointSave=null;this.lastMessage='';this.gateTip=false;this.ferryHint=false;this.liftHint=false;this.beltHint=false;this.pressureSuppress=false;this.proofSuppress=false;this.wheelSuppress=false;this.scaleSuppress=false;this.wheelExit=null;this.completed=false;
  }
  get total(){return this.world.target.reduce((s,[,v])=>s+v,0)}
  get amount(){return Object.values(this.gathered).reduce((a,b)=>a+b,0)}
@@ -732,7 +755,7 @@ class Game {
 
  snapshot(){
    const w=this.world,p=this.player;
-   return {stage:this.stage,score:this.score,stageStartScore:this.stageStartScore,checkpoint:this.lastCheckpoint,items:w.items.filter(i=>i.taken).map(i=>i.id),tokens:w.tokens.filter(t=>t.taken).map(t=>t.id),ferries:w.ferries.filter(f=>f.used).map(f=>f.id),lifts:w.lifts.filter(l=>l.used).map(l=>l.id),tokenBonus:this.tokenBonus,...(w.shutters?{openedShutters:w.shutters.filter(q=>q.opened).map(q=>q.id)}:{}),...(w.crumbRoutes?{completedCrumbRoutes:w.crumbRoutes.filter(q=>q.done).map(q=>q.id)}:{}),...(w.stations?{finishedStations:w.stations.filter(q=>q.done).map(q=>q.id)}:{}),...(w.wheelRoutes?.some(q=>q.done)?{wheelDone:w.wheelRoutes.filter(q=>q.done).map(q=>q.id)}:{}),...(w.proofChambers?.some(q=>q.done)?{proofDone:w.proofChambers.filter(q=>q.done).map(q=>q.id)}:{}),powersTaken:w.powerups.map((i,n)=>i.taken?n:-1).filter(i=>i>=0),powers:{...p.powers},hearts:p.hearts};
+   return {stage:this.stage,score:this.score,stageStartScore:this.stageStartScore,checkpoint:this.lastCheckpoint,items:w.items.filter(i=>i.taken).map(i=>i.id),tokens:w.tokens.filter(t=>t.taken).map(t=>t.id),ferries:w.ferries.filter(f=>f.used).map(f=>f.id),lifts:w.lifts.filter(l=>l.used).map(l=>l.id),tokenBonus:this.tokenBonus,...(w.shutters?{openedShutters:w.shutters.filter(q=>q.opened).map(q=>q.id)}:{}),...(w.crumbRoutes?{completedCrumbRoutes:w.crumbRoutes.filter(q=>q.done).map(q=>q.id)}:{}),...(w.stations?{finishedStations:w.stations.filter(q=>q.done).map(q=>q.id)}:{}),...(w.scaleRoutes?.some(q=>q.done)?{scaleDone:w.scaleRoutes.filter(q=>q.done).map(q=>q.id)}:{}),...(w.wheelRoutes?.some(q=>q.done)?{wheelDone:w.wheelRoutes.filter(q=>q.done).map(q=>q.id)}:{}),...(w.proofChambers?.some(q=>q.done)?{proofDone:w.proofChambers.filter(q=>q.done).map(q=>q.id)}:{}),powersTaken:w.powerups.map((i,n)=>i.taken?n:-1).filter(i=>i>=0),powers:{...p.powers},hearts:p.hearts};
  }
  restore(saved,refill=false){
    if(!saved||saved.stage!==this.stage||this.world.final)return false;
@@ -756,6 +779,7 @@ class Game {
     for(const s of w.stations){s.done=done.has(s.id)&&stationRequirements(w,s);s.progress=s.done?s.hits:0;const q=w.stationGates.find(q=>q.id===s.id);if(q&&s.done){q.opened=true;q.travel=1;q.h=0;}}
     const closed=w.stationGates.find(q=>!q.opened);if(closed&&w.checkpoints[this.lastCheckpoint]?.x>closed.x)this.lastCheckpoint=w.checkpoints.filter(c=>c.x<closed.x).at(-1)?.id??-1;
    }
+   const scaleDone=new Set(Array.isArray(saved.scaleDone)?saved.scaleDone.filter(Number.isInteger):[]);for(const q of w.scaleRoutes||[]){q.done=scaleDone.has(q.id);q.active=false;q.phase='idle';q.armed=true;q.until=0;q.deck.y=q.low;q.pads.forEach(a=>a.chosen=false);}
    const wheelDone=new Set(Array.isArray(saved.wheelDone)?saved.wheelDone.filter(Number.isInteger):[]);for(const q of w.wheelRoutes||[]){q.done=wheelDone.has(q.id);q.active=false;q.start=0;q.baskets.forEach(b=>{b.ridingFrom=null;});}
    const proofDone=new Set(Array.isArray(saved.proofDone)?saved.proofDone.filter(Number.isInteger):[]);for(const q of w.proofChambers||[]){q.done=proofDone.has(q.id);q.open=q.done;q.expired=false;q.stable=q.done?q.hold:0;q.temp=q.done?(q.lo+q.hi)/2:q.ambient;q.next=q.done?q.steps.length:0;q.until=0;q.lastTouch=-1;}
    const chosen=w.checkpoints[this.lastCheckpoint];
@@ -777,7 +801,7 @@ class Game {
    this.checkpointSave=this.snapshot();
  }
  get ready(){return this.world.target.every(([k,c])=>this.gathered[k]>=c)&&(!this.world.stations||this.world.stations.every(q=>q.done))}
- cancelControls(){this.cancelStationInput();this.pressureSuppress=false;this.proofSuppress=false;this.wheelSuppress=false;this.prevJump=false;this.prevAct=false;this.jumpBuffer=0;}
+ cancelControls(){this.cancelStationInput();this.pressureSuppress=false;this.proofSuppress=false;this.wheelSuppress=false;this.scaleSuppress=false;this.prevJump=false;this.prevAct=false;this.jumpBuffer=0;}
  cancelStationInput(){if(!this.world.stations)return;for(const s of this.world.stations){s.heating=false;s.heat=0;}this.prevAct=false;}
  emit(type,data={}){this.events.push({type,...data})}
  msg(t){this.lastMessage=t;this.emit('message',{text:t})}
@@ -791,9 +815,10 @@ class Game {
  }
  step(input,dt=1/60){
   if(this.mode!=='play')return;
-  dt=Math.min(.035,Math.max(0,dt));this.clock+=dt;const p=this.player,w=this.world;if(!input.act){this.pressureSuppress=false;this.proofSuppress=false;this.wheelSuppress=false;}
+  dt=Math.min(.035,Math.max(0,dt));this.clock+=dt;const p=this.player,w=this.world;if(!input.act){this.pressureSuppress=false;this.proofSuppress=false;this.wheelSuppress=false;this.scaleSuppress=false;}
+  const scaleQ=(w.scaleRoutes||[]).find(q=>scaleStartNear(p,q)||scaleSelected(p,q));const scalePad=scaleQ&&scaleSelected(p,scaleQ);if(input.act&&!this.prevAct&&scaleQ){this.scaleSuppress=true;if(!scaleQ.active){scaleQ.active=true;this.emit('scaleStart',{id:scaleQ.id});}else if(scalePad){scalePad.chosen=!scalePad.chosen;this.emit('scaleWeight',{id:scaleQ.id,grams:scalePad.grams,chosen:scalePad.chosen,total:scaleWeight(scaleQ),target:scaleQ.target});}}
   const wheelStart=input.act&&!this.prevAct&&(w.wheelRoutes||[]).find(q=>!q.active&&wheelLeverNear(p,q));if(wheelStart){this.wheelSuppress=true;wheelStart.active=true;wheelStart.start=this.clock;for(const b of wheelStart.baskets){const pose=wheelPose(wheelStart,b.id,this.clock);b.x=pose.x;b.y=pose.y;b.ridingFrom=null;}this.emit('wheelStart',{id:wheelStart.id});}
-  moveWheels(this);
+  moveWheels(this);moveScales(this,dt);
   // Move ferries before collision; a supported player's local deck position is
   // carried exactly by the deck delta, without changing jump/ground checkpoint.
   for(const f of w.ferries){
@@ -864,7 +889,7 @@ class Game {
   }
   this.prevJump=!!input.jump;
   const harvestHere=w.harvest?.find(i=>harvestReach(p,i)),tartStation=w.stations?.find(s=>s.tart&&!s.done&&stationNear(p,s)&&stationRequirements(w,s)),proofControl=w.proofChambers?.find(q=>!q.done&&!q.open&&proofNear(p,q));
-  if(input.act&&this.cool<=0&&!this.pressureSuppress&&!this.proofSuppress&&!harvestHere&&!tartStation&&!proofControl&&!this.wheelSuppress){
+  if(input.act&&this.cool<=0&&!this.pressureSuppress&&!this.proofSuppress&&!harvestHere&&!tartStation&&!proofControl&&!this.wheelSuppress&&!this.scaleSuppress&&!scaleQ){
    this.cool=p.powers.star?.28:.45;this.pulses.push({x:p.x+p.w/2+p.facing*24,y:p.y+49,vx:p.facing*(p.powers.star?880:725),r:p.powers.star?32:22,age:0,life:p.powers.star?.65:.52,star:p.powers.star});this.emit('pulse');
   }
   const actEdge=!!input.act&&!this.prevAct,actRelease=!input.act&&this.prevAct;this.prevAct=!!input.act;
@@ -882,7 +907,7 @@ class Game {
    if(q.opened){q.h=Math.max(0,q.h-420*dt);q.y=GROUND-q.h;}
    else if(!q.noticed&&Math.abs(p.x+p.w/2-(q.x+q.w/2))<220){q.noticed=true;this.msg('Mehlsperre: ANGRIFF oder X auf das goldene Schloss. Oder nimm den hohen Weg!');}
   }
-  const blockers=[...w.floor,...w.platforms.filter(q=>q.caramelState!=='down'),...w.ferries,...(w.shutters||[]).filter(q=>q.h>2),...(w.stationGates||[]).filter(q=>q.h>2),...(w.crumbs||[]).filter(q=>q.state!=='down'),...activeProofSteps(w),...activeWheelBaskets(w).filter(b=>!this.wheelExit||!(w.wheelRoutes||[]).some(q=>q.id===this.wheelExit.id&&q.baskets.includes(b)))],solids=blockers.filter(q=>!q.oneway);
+  const blockers=[...w.floor,...w.platforms.filter(q=>q.caramelState!=='down'),...w.ferries,...(w.shutters||[]).filter(q=>q.h>2),...(w.stationGates||[]).filter(q=>q.h>2),...(w.crumbs||[]).filter(q=>q.state!=='down'),...activeProofSteps(w),...activeScalePlatforms(w),...activeWheelBaskets(w).filter(b=>!this.wheelExit||!(w.wheelRoutes||[]).some(q=>q.id===this.wheelExit.id&&q.baskets.includes(b)))],solids=blockers.filter(q=>!q.oneway);
   // Gust cannot move a standing character, carry a rider or hurt them;
   // only the visible upper air rectangle changes horizontal velocity.
   const wind=!p.ground?(w.winds||[]).find(v=>v.active&&hit(p,v)):null;
@@ -1039,5 +1064,5 @@ class Game {
  restart(){this.score=this.stageStartScore;this.startLevel(this.stage)}
  next(){if((this.mode==='clear'||this.mode==='recipe'&&this.completed)&&this.stage<LEVELS.length-1){this.startLevel(this.stage+1);return true}return false}
 }
-return {Game,WHEEL_LEVELS,wheelPose,wheelLeverNear,wheelAboard,wheelSide,wheelBoardCandidate,addWheelRoutes,removeWheelRoutes,activeWheelBaskets,moveWheels,PROOF_LEVELS,addProofChambers,removeProofChambers,proofNear,proofOn,activeProofSteps,updateProofChambers,pendulumPose,pendulumHits,addPendulums,removePendulums,PENDULUM_LEVELS,harvestPose,harvestReach,addQuetschHarvest,sortSelected,sortBinX,stationNear,holdStation,createGamepadInput,renderSfx,createWarningCue,verticalCameraWindow,verticalCameraStep,SPRITE_HEIGHT,addEarlyRoof,removeEarlyRoof,createInputLatch,addCaramelRoutes,removeCaramelRoutes,addPressureLifts,removePressureLifts,pressureProgress,LEVELS,NAMES,W,H,GROUND,SAVE,PLAYER,buildLevel,hit,isFinal,dronePose,migrateSave,hopperPose,ventPose,BOSS_LABELS,bossAttack,bossCap,liftPose,windPose,trayPose,addTrayGuards,removeTrayGuards,addCampaignMovement,addSpringRoutes,removeCampaignMovement,addPrepStations,stationPosition,stationRequirements,gliderPose,stepRoller,visibleTileStart,gateBarrierX,relocateBlockedCheckpoints};
+return {Game,SCALE_LEVELS,addScaleRoutes,removeScaleRoutes,scaleWeight,scaleStartNear,scaleSelected,scaleAboard,activeScalePlatforms,moveScales,WHEEL_LEVELS,wheelPose,wheelLeverNear,wheelAboard,wheelSide,wheelBoardCandidate,addWheelRoutes,removeWheelRoutes,activeWheelBaskets,moveWheels,PROOF_LEVELS,addProofChambers,removeProofChambers,proofNear,proofOn,activeProofSteps,updateProofChambers,pendulumPose,pendulumHits,addPendulums,removePendulums,PENDULUM_LEVELS,harvestPose,harvestReach,addQuetschHarvest,sortSelected,sortBinX,stationNear,holdStation,createGamepadInput,renderSfx,createWarningCue,verticalCameraWindow,verticalCameraStep,SPRITE_HEIGHT,addEarlyRoof,removeEarlyRoof,createInputLatch,addCaramelRoutes,removeCaramelRoutes,addPressureLifts,removePressureLifts,pressureProgress,LEVELS,NAMES,W,H,GROUND,SAVE,PLAYER,buildLevel,hit,isFinal,dronePose,migrateSave,hopperPose,ventPose,BOSS_LABELS,bossAttack,bossCap,liftPose,windPose,trayPose,addTrayGuards,removeTrayGuards,addCampaignMovement,addSpringRoutes,removeCampaignMovement,addPrepStations,stationPosition,stationRequirements,gliderPose,stepRoller,visibleTileStart,gateBarrierX,relocateBlockedCheckpoints};
 });
