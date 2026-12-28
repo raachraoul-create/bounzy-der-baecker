@@ -325,3 +325,5 @@ canvas{width:100%;height:100%}
 #points{font-variant-numeric:tabular-nums}
 @media(max-width:520px){.speed-entry-row{gap:4px;margin:6px 0 9px}.speed-entry-row .speed-entry{width:100%;margin:0}.speed-profiles{gap:5px}.speed-profiles .speed-profile{min-height:44px}.speed-courses{grid-template-columns:1fr;gap:7px}.speed-courses .speed-course{min-height:70px;padding:9px 10px}.speed-rank-tabs{gap:4px}.speed-rank-tabs button{font-size:12px}.speed-rank-list li{grid-template-columns:34px minmax(0,1fr) max-content;gap:6px;padding:8px}.speed-rank-list strong{font-size:14px}.speed-panel .speed-note{font-size:12px}}
 .offline-status{display:block;width:100%;font-size:12px;line-height:1.35;color:#ddedcf;text-align:center}
+
+#adventureClock{display:block;color:#ffdd91;font-size:12px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums}#adventureClock[hidden]{display:none}.speed-result-time{font-variant-numeric:tabular-nums}

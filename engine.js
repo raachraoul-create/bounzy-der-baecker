@@ -403,6 +403,30 @@ function addTrayGuards(w,n){if(![7,8,10,11,12,15,16].includes(n))return;
  // Two in the Brioche late worlds, three in the more advanced chocolate branch.
  for(const [j,e] of ordinary.entries())if(j%2===0){e.trayGuard=true;e.guardPhase=(j*1.17+n*.31)%4.8;e.guardState='closed';e.guardNotice=false;}
 }
+// Distinct movement in the opening worlds. Chasers cannot leave their
+// previously validated safe patrol interval or approach a saved checkpoint.
+function addOpeningVariety(w,n){
+ if(n<0||n>2||w.final)return;
+ const types=['pastry','brioche','swirl'];
+ for(let i=0;i<w.enemies.length;i++){const e=w.enemies[i];e.kind=types[(i+n)%types.length];
+  if(i%3===0)Object.assign(e,{chaser:true,chaseState:'patrol',chaseClock:0,chaseNotice:false});
+  if(n>0&&i%3===1)Object.assign(e,{hopper:true,baseY:e.y,phase:(i+n)*.57,flight:'ground',warned:false});
+  if(n===2&&i%3===2)Object.assign(e,{trayGuard:true,guardPhase:(i+1)*.52,guardState:'closed',guardNotice:false});
+ }
+ // Second world: a moving hayloft rung, its neighbouring ingredient ledges
+ // stay fixed. Third world: a spring platform above the mill's first bank.
+ if(n===1){const q=w.routes[0][1];if(q?.type==='platform'&&!w.items.some(i=>i.route===0&&i.tier===1)){Object.assign(q,{type:'glider',oneway:true,baseX:q.x,travel:32,period:4.7,gliderNotice:false});(w.gliders||=[]).push(q)}}
+ if(n===2){const q=w.routes[1]?.[0],top=w.routes[1]?.[1];if(q?.type==='platform'&&top&&!w.items.some(i=>i.route===1&&i.tier===0)){Object.assign(q,{type:'spring',oneway:true,originalX:q.x,originalW:q.w,originalTopY:top.y,originalItemY:w.items.find(i=>i.route===1&&i.tier===1)?.y,springNotice:false});(w.springs||=[]).push(q)}}
+}
+function stepChaser(e,p,right,dt){
+ const dx=(p.x+p.w/2)-(e.x+e.w/2),close=Math.abs(dx)<245&&p.y+p.h>e.y-45&&p.x+p.w/2>=e.left-70&&p.x+p.w/2<=right+e.w+70;
+ e.chaseClock=Math.max(0,e.chaseClock-dt);
+ if(e.chaseState==='patrol'&&close){e.chaseState='warn';e.chaseClock=.65;e.dir=dx>=0?1:-1}
+ if(e.chaseState==='warn'){if(e.chaseClock>0)return;e.chaseState='chase';e.chaseClock=1.35;}
+ if(e.chaseState==='chase'){if(!close||e.chaseClock<=0){e.chaseState='cool';e.chaseClock=.85;return;}e.x=clamp(e.x+e.dir*(e.speed+72)*dt,e.left,right);return}
+ if(e.chaseState==='cool'){if(e.chaseClock>0)return;e.chaseState='patrol'}
+ e.x+=e.dir*e.speed*dt;if(e.x<e.left||e.x>right){e.x=clamp(e.x,e.left,right);e.dir*=-1}
+}
 function removeTrayGuards(w){for(const e of w.enemies){delete e.trayGuard;delete e.guardPhase;delete e.guardState;delete e.guardNotice;}}
 // New campaign-only movement: one real moving rung and a deliberately
 // telegraphed dough roller per selected advanced ingredient world.
@@ -979,7 +1003,7 @@ function verticalCameraStep(current,p,viewport={},dt=1/60,snap=false){
 class Game {
  constructor(stage=0,score=0){this.stage=clamp(Number(stage)||0,0,LEVELS.length-1);this.score=Number(score)||0;this.completed=false;this.startLevel(this.stage)}
  startLevel(stage){
-  this.stage=stage;this.stageStartScore=this.score;this.world=buildLevel(stage);relocateBlockedCheckpoints(this.world);addTrayGuards(this.world,stage);addCampaignMovement(this.world,stage);addSpringRoutes(this.world,stage);addPrepStations(this.world,stage);addCaramelRoutes(this.world,stage);addPressureLifts(this.world,stage);addEarlyRoof(this.world,stage);addQuetschHarvest(this.world,stage);addPendulums(this.world,stage);addProofChambers(this.world,stage);addWheelRoutes(this.world,stage);addScaleRoutes(this.world,stage);addLateExtension(this.world,stage);
+  this.stage=stage;this.stageStartScore=this.score;this.world=buildLevel(stage);relocateBlockedCheckpoints(this.world);addTrayGuards(this.world,stage);addCampaignMovement(this.world,stage);addSpringRoutes(this.world,stage);addPrepStations(this.world,stage);addCaramelRoutes(this.world,stage);addPressureLifts(this.world,stage);addEarlyRoof(this.world,stage);addQuetschHarvest(this.world,stage);addPendulums(this.world,stage);addProofChambers(this.world,stage);addWheelRoutes(this.world,stage);addScaleRoutes(this.world,stage);addLateExtension(this.world,stage);addOpeningVariety(this.world,stage);
   this.player={x:105,y:GROUND-PLAYER.h,w:PLAYER.w,h:PLAYER.h,vx:0,vy:0,ground:true,coyote:.12,extraJump:false,facing:1,inv:0,hearts:3,checkpoint:105,powers:{feather:false,shield:false,star:false}};
   this.gathered={};this.tokenBonus=false;this.world.target.forEach(([k])=>this.gathered[k]=0);
   this.camera=0;this.cameraY=0;this.clock=0;this.mode='play';this.pulses=[];this.hazards=[];this.events=[];this.cool=0;this.prevJump=false;this.prevAct=false;this.jumpBuffer=0;this.lastCheckpoint=-1;this.checkpointSave=null;this.lastMessage='';this.gateTip=false;this.ferryHint=false;this.liftHint=false;this.beltHint=false;this.pressureSuppress=false;this.proofSuppress=false;this.wheelSuppress=false;this.scaleSuppress=false;this.wheelExit=null;this.completed=false;
@@ -1218,7 +1242,7 @@ class Game {
   }
   if(w.stations)updateStations(this,input,actEdge,actRelease,dt);
   updateProofChambers(this,input,dt);
-  for(const e of w.enemies){e.stun=Math.max(0,e.stun-dt);if(e.stun){if(e.roller){e.rollState='recover';e.rollClock=0;}if(e.hopper){e.y=e.baseY;e.flight='stun';}continue;}
+  for(const e of w.enemies){e.stun=Math.max(0,e.stun-dt);if(e.stun){if(e.chaser){e.chaseState='cool';e.chaseClock=.85;}if(e.roller){e.rollState='recover';e.rollClock=0;}if(e.hopper){e.y=e.baseY;e.flight='stun';}continue;}
    const q=e.hopper?hopperPose(e,this.clock):null;if(q){e.y=e.baseY-q.height;e.flight=q.phase;
     if(!e.warned&&Math.abs(p.x-e.x)<290){e.warned=true;this.msg('Sprunggebäck: GELB = Anlauf, dann springt es! Mehlangriff stoppt es.');}}
    const guard=e.trayGuard?trayPose(e,this.clock):null;
@@ -1226,7 +1250,7 @@ class Game {
    let right=e.right;
    for(const lock of w.shutters||[])if(lock.h>12&&e.left<lock.x&&e.right+e.w>lock.x)right=Math.min(right,lock.x-e.w-2);
    if(e.roller){stepRoller(e,p,right,dt);if(!e.rollNotice&&Math.abs(p.x-e.x)<390){e.rollNotice=true;this.msg('Teigroller: GELB = Anlauf, ROT = rollen. Spring über die Markierung oder nutze Mehl. GRÜN = sicher vorbei!');}}
-   else if(!(guard&&right-e.left<55)){e.x+=e.dir*e.speed*dt*(guard?.speedFactor??q?.speedFactor??1);if(e.x<e.left||e.x>right){e.x=clamp(e.x,e.left,right);e.dir*=-1}}
+   else if(e.chaser){stepChaser(e,p,right,dt);if(!e.chaseNotice&&Math.abs(p.x-e.x)<290){e.chaseNotice=true;this.msg('Jägergebäck: GELB = Anlauf, dann verfolgt es dich. Springen oder Mehl!')}}else if(!(guard&&right-e.left<55)){e.x+=e.dir*e.speed*dt*(guard?.speedFactor??q?.speedFactor??1);if(e.x<e.left||e.x>right){e.x=clamp(e.x,e.left,right);e.dir*=-1}}
    if(hit(p,e)){if(p.vy>0&&oldY+p.h<=e.y+24){e.stun=4;p.vy=-420;this.score+=40;this.emit('stun',{x:e.x,y:e.y,source:'stomp',guard:!!e.trayGuard})}else if(!e.roller||e.rollState!=='recover')this.hurt('pastry')}}
   updatePendulums(this);
   if(this.mode!=='play')return;
