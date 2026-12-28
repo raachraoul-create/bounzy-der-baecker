@@ -421,6 +421,25 @@ function addOpeningVariety(w,n){
  if(n===4){w.conveyors.push({x:2860,y:GROUND,w:205,h:14,speed:-92,openingVariety:true},{x:3980,y:GROUND,w:165,h:14,speed:94,openingVariety:true});}
 
 }
+// Brioche chapter: each approach has a distinct tactical identity. All
+// ingredient, checkpoint, patrol and existing platform IDs remain untouched.
+function addBriocheVariety(w,n){
+ if(n<6||n>8||w.final)return;
+ const chaser=e=>{if(e.hopper||e.roller||e.trayGuard)return;Object.assign(e,{kind:'brioche',briocheOriginalKind:e.kind,briocheVariety:true,chaser:true,chaseState:'patrol',chaseClock:0,chaseNotice:false,trackTarget:true});};
+ const roller=e=>{if(e.hopper||e.roller||e.trayGuard||e.right-e.left<175)return;Object.assign(e,{kind:'swirl',briocheOriginalKind:e.kind,briocheVariety:true,roller:true,rollState:'patrol',rollClock:1.55,rollStart:e.x,rollTarget:e.x,rollNotice:false});};
+ // Level 7: two trackers in the flour mill. Level 8: the shielded
+ // lower lane has an escape ledge; level 9 mixes trackers and rolling dough.
+ if(n===6){for(const e of w.enemies.filter(e=>e.id===4||e.id===2004||e.id===2006))chaser(e);}
+ if(n===7){for(const e of w.enemies.filter(e=>e.id===4||e.id===2006))chaser(e);
+  for(const [x,y,width] of [[3990,455,145],[4185,375,135]])w.platforms.push({x,y,w:width,h:32,type:'platform',oneway:true,briocheBypass:true});
+ }
+ if(n===8){for(const e of w.enemies.filter(e=>e.id===4||e.id===2006||e.id===2008))chaser(e);
+  for(const e of w.enemies.filter(e=>e.id===5))roller(e);
+  // Alternating faster belts on the existing inland landings; preserve the
+  // 175px safe approach to each subsequent gap and all floor geometry.
+  for(const [j,c] of w.conveyors.entries())Object.assign(c,{briocheOriginalSpeed:c.speed,speed:(j%2===0?-1:1)*(142+j*8),briocheVariety:true});
+ }
+}
 function stepChaser(e,p,right,dt){
  const dx=(p.x+p.w/2)-(e.x+e.w/2),close=Math.abs(dx)<245&&p.y+p.h>e.y-45&&p.x+p.w/2>=e.left-70&&p.x+p.w/2<=right+e.w+70;
  e.chaseClock=Math.max(0,e.chaseClock-dt);
@@ -606,6 +625,7 @@ function addLateExtension(w,n){const keys=LATE_EXTENSIONS[n];if(!keys||w.final)r
 }
 function removeLateExtension(w){const m=w.lateExtension;if(!m)return;if(m.stationId!==null){const s=w.stations?.find(q=>q.id===m.stationId);if(s)s.gateX=null;}for(const [k,count] of Object.entries(m.counts)){if(count===null)delete w[k];else if(w[k])w[k].length=count;}w.length=m.oldLength;w.gate=m.oldGate;w.gaps=m.oldGaps;w.target=m.oldTarget;w.expansion=m.oldExpansion;delete w.lateExtension;}
 function removeCampaignMovement(w){
+ if(w.boss)delete w.boss.brioche;
  removeLateExtension(w);
  removeScaleRoutes(w);
  removeWheelRoutes(w);
@@ -619,10 +639,11 @@ function removeCampaignMovement(w){
   for(const k of ['oneway','originalX','originalW','originalTopY','originalItemY','springNotice','springFlash','springReady'])delete q[k];
  }
  delete w.springs;
- w.platforms=w.platforms.filter(q=>!q.castleBypass);w.conveyors=w.conveyors.filter(q=>!q.openingVariety);
+ w.platforms=w.platforms.filter(q=>!q.castleBypass&&!q.briocheBypass);w.conveyors=w.conveyors.filter(q=>!q.openingVariety);
+ for(const c of w.conveyors){if(c.briocheVariety){c.speed=c.briocheOriginalSpeed;delete c.briocheOriginalSpeed;delete c.briocheVariety;}}
  for(const q of w.gliders||[]){q.x=q.baseX;q.type='platform';delete q.oneway;delete q.baseX;delete q.travel;delete q.period;delete q.gliderNotice;}
  delete w.gliders;
- for(const e of w.enemies){delete e.roller;delete e.rollState;delete e.rollClock;delete e.rollStart;delete e.rollTarget;delete e.rollNotice;}
+ for(const e of w.enemies){if(e.briocheVariety){e.kind=e.briocheOriginalKind;delete e.briocheOriginalKind;delete e.chaser;delete e.chaseState;delete e.chaseClock;delete e.chaseNotice;delete e.trackTarget;delete e.briocheVariety;}delete e.roller;delete e.rollState;delete e.rollClock;delete e.rollStart;delete e.rollTarget;delete e.rollNotice;}
 }
 function stepRoller(e,p,right,dt){
  if(e.rollState==='patrol'){
@@ -863,8 +884,8 @@ function updateStations(g,input,edge,release,dt){
 function windPose(v,t){const c=((t+v.phase)%5.2+5.2)%5.2;return c>=1.15&&c<2.2?'warning':c>=2.2&&c<3.8?'gust':'calm';}
 function ventPose(v,t){const c=((t+v.phase)%4.5+4.5)%4.5;return c>=2.2&&c<3.2?'warning':c>=3.2&&c<3.92?'burst':'cool';}
 const BOSS_LABELS={pretzelTwist:'BREZELWIRBEL · BODEN, SPRUNG, BODEN',pretzelPair:'BREZELPAAR · ZWEIMAL SPRINGEN',grainSweep:'KORNROLLEN · SPRUNG, BODEN, SPRUNG',grainVents:'DAMPFWAND · ZUR FREIEN SEITE',bienenWave:'MANDELWELLEN · SPRUNG, BODEN, SPRUNG',bienenSteam:'HONIGDAMPF · ZUR FREIEN SEITE',strudelSteam:'OFENDAMPF · ZUR FREIEN SEITE',strudelPair:'APFELROLLEN · ZWEIMAL SPRINGEN',citronDuo:'ZITRONENDUO · DOPPELSPRUNG ODER ZWEI SPRÜNGE',citronRain:'ZITRONENREGEN · ZUR FREIEN SEITE',chouxSteam:"BRANDTEIGDAMPF · ZUR FREIEN SEITE",craquelinWave:"KNUSPERWELLE · BODEN, SPRUNG, BODEN",crownWave:'KRONENWELLE · SPRUNG, BODEN, SPRUNG',galetteRoll:'GOLDENE GALETTE · SPRINGEN',cherryDrop:'KIRSCHREGEN · ZUR FREIEN SEITE',cakeRoll:'TORTENROLLE · SPRINGEN',breadRoll:'BROTLAIB · SPRINGEN',ovenSteam:'SCHWADEN · ZUR FREIEN SEITE',macaronWave:'MACARON-WELLEN · BODEN, SPRUNG, BODEN',braid:'BRETZELWIRBEL · BODEN, DANN SPRUNG',croissantWave:'CROISSANT-WELLE · ERST SPRUNG, DANN BODEN',spiral:'ZIMTWIRBEL · ERST SPRUNG, DANN BODEN',roll:'TEIGROLLE · SPRINGEN',air:'FLUGGEBÄCK · AM BODEN BLEIBEN',steam:'DAMPF · AUS DER MARKIERUNG',double:'DOPPELROLLE · ZWEIMAL AUFPASSEN',steamPair:'DOPPELDAMPF · ZUR FREIEN SEITE',glaze:'GLASURWALZE · MEHL ODER SPRUNG',fruitDrop:'ZWETSCHGENREGEN · MARKIERUNG VERLASSEN'};
-function bossAttack(b){const seq=b.pretzel?['pretzelTwist','pretzelPair','air','roll','pretzelTwist','pretzelPair','glaze']:b.grain?['grainVents','grainSweep','air','roll','grainSweep','grainVents','glaze']:b.bienen?['bienenWave','bienenSteam','air','glaze','bienenWave','bienenSteam','roll']:b.strudel?['strudelSteam','strudelPair','air','glaze','strudelSteam','strudelPair','roll']:b.citron?['citronRain','citronDuo','air','glaze','citronRain','citronDuo','roll']:b.craquelin?['craquelinWave','chouxSteam','glaze','air','craquelinWave','glaze','roll']:b.galette?['crownWave','galetteRoll','ovenSteam','air','crownWave','steam','galetteRoll']:b.cake?['cherryDrop','cakeRoll','steam','air','cherryDrop','cakeRoll','roll']:b.bread?['ovenSteam','breadRoll','air','steam','ovenSteam','breadRoll','roll']:b.macaron?['macaronWave','roll','steam','air','macaronWave','steam','roll']:b.bretzel?['braid','steam','double','air','braid','roll']:b.cinnamon?['spiral','steam','double','spiral','air','roll']:b.tart?['fruitDrop','air','double','fruitDrop','steam','roll']:b.eclair?['steamPair','glaze','air','double','steamPair','glaze']:b.ultimate?['steam','double','air','roll','steam','double']:b.master?['roll','air','steam','double']:b.croissant?b.hp<=3?['croissantWave','steam','air','double']:['roll','air','croissantWave','steam']:b.hp<=3?['roll','air','steam']:['roll','air','roll'];return seq[b.round%seq.length];}
-function bossWarning(b,p){b.phase='warning';b.phaseClock=0;b.attackKind=bossAttack(b);b.warningX=clamp(Math.round((p.x+p.w/2-52)/20)*20,b.x-650,b.x-116);if(b.cake&&b.attackKind==='cherryDrop'||b.citron&&b.attackKind==='citronRain'){b.warningX2=b.warningX+190<=b.x-116?b.warningX+190:b.warningX-190;}if((b.bread||b.galette)&&b.attackKind==='ovenSteam'||b.craquelin&&b.attackKind==='chouxSteam'||b.strudel&&b.attackKind==='strudelSteam'||b.bienen&&b.attackKind==='bienenSteam'||b.grain&&b.attackKind==='grainVents'){b.warningX2=b.warningX+190<=b.x-116?b.warningX+190:b.warningX-190;}if(b.eclair&&b.attackKind==='steamPair'){b.warningX2=b.warningX+158<=b.x-116?b.warningX+158:b.warningX-158;}if(b.tart&&b.attackKind==='fruitDrop'){b.warningX2=b.warningX+170<=b.x-116?b.warningX+170:b.warningX-170;}b.open=false;}
+function bossAttack(b){const seq=b.brioche?(b.hp<=4?['steamPair','double','air','roll']:['roll','steamPair','air','double']):b.pretzel?['pretzelTwist','pretzelPair','air','roll','pretzelTwist','pretzelPair','glaze']:b.grain?['grainVents','grainSweep','air','roll','grainSweep','grainVents','glaze']:b.bienen?['bienenWave','bienenSteam','air','glaze','bienenWave','bienenSteam','roll']:b.strudel?['strudelSteam','strudelPair','air','glaze','strudelSteam','strudelPair','roll']:b.citron?['citronRain','citronDuo','air','glaze','citronRain','citronDuo','roll']:b.craquelin?['craquelinWave','chouxSteam','glaze','air','craquelinWave','glaze','roll']:b.galette?['crownWave','galetteRoll','ovenSteam','air','crownWave','steam','galetteRoll']:b.cake?['cherryDrop','cakeRoll','steam','air','cherryDrop','cakeRoll','roll']:b.bread?['ovenSteam','breadRoll','air','steam','ovenSteam','breadRoll','roll']:b.macaron?['macaronWave','roll','steam','air','macaronWave','steam','roll']:b.bretzel?['braid','steam','double','air','braid','roll']:b.cinnamon?['spiral','steam','double','spiral','air','roll']:b.tart?['fruitDrop','air','double','fruitDrop','steam','roll']:b.eclair?['steamPair','glaze','air','double','steamPair','glaze']:b.ultimate?['steam','double','air','roll','steam','double']:b.master?['roll','air','steam','double']:b.croissant?b.hp<=3?['croissantWave','steam','air','double']:['roll','air','croissantWave','steam']:b.hp<=3?['roll','air','steam']:['roll','air','roll'];return seq[b.round%seq.length];}
+function bossWarning(b,p){b.phase='warning';b.phaseClock=0;b.attackKind=bossAttack(b);b.warningX=clamp(Math.round((p.x+p.w/2-52)/20)*20,b.x-650,b.x-116);if(b.cake&&b.attackKind==='cherryDrop'||b.citron&&b.attackKind==='citronRain'){b.warningX2=b.warningX+190<=b.x-116?b.warningX+190:b.warningX-190;}if((b.bread||b.galette)&&b.attackKind==='ovenSteam'||b.craquelin&&b.attackKind==='chouxSteam'||b.strudel&&b.attackKind==='strudelSteam'||b.bienen&&b.attackKind==='bienenSteam'||b.grain&&b.attackKind==='grainVents'){b.warningX2=b.warningX+190<=b.x-116?b.warningX+190:b.warningX-190;}if((b.eclair||b.brioche)&&b.attackKind==='steamPair'){b.warningX2=b.warningX+158<=b.x-116?b.warningX+158:b.warningX-158;}if(b.tart&&b.attackKind==='fruitDrop'){b.warningX2=b.warningX+170<=b.x-116?b.warningX+170:b.warningX-170;}b.open=false;}
 function bossCap(b){return b.ultimate&&b.hp<=5||b.master&&b.hp<=3?1:2;}
 // Front-end sampled input preserves actual short down/up pairs across rendering
 // stalls. A held key remains held, not a series of fabricated repeats. At most
@@ -1007,7 +1028,7 @@ function verticalCameraStep(current,p,viewport={},dt=1/60,snap=false){
 class Game {
  constructor(stage=0,score=0){this.stage=clamp(Number(stage)||0,0,LEVELS.length-1);this.score=Number(score)||0;this.completed=false;this.startLevel(this.stage)}
  startLevel(stage){
-  this.stage=stage;this.stageStartScore=this.score;this.world=buildLevel(stage);if(stage===5&&this.world.boss)this.world.boss.croissant=true;relocateBlockedCheckpoints(this.world);addTrayGuards(this.world,stage);addCampaignMovement(this.world,stage);addSpringRoutes(this.world,stage);addPrepStations(this.world,stage);addCaramelRoutes(this.world,stage);addPressureLifts(this.world,stage);addEarlyRoof(this.world,stage);addQuetschHarvest(this.world,stage);addPendulums(this.world,stage);addProofChambers(this.world,stage);addWheelRoutes(this.world,stage);addScaleRoutes(this.world,stage);addLateExtension(this.world,stage);addOpeningVariety(this.world,stage);
+  this.stage=stage;this.stageStartScore=this.score;this.world=buildLevel(stage);if(stage===5&&this.world.boss)this.world.boss.croissant=true;relocateBlockedCheckpoints(this.world);addTrayGuards(this.world,stage);addCampaignMovement(this.world,stage);addSpringRoutes(this.world,stage);addPrepStations(this.world,stage);addCaramelRoutes(this.world,stage);addPressureLifts(this.world,stage);addEarlyRoof(this.world,stage);addQuetschHarvest(this.world,stage);addPendulums(this.world,stage);addProofChambers(this.world,stage);addWheelRoutes(this.world,stage);addScaleRoutes(this.world,stage);addLateExtension(this.world,stage);addOpeningVariety(this.world,stage);addBriocheVariety(this.world,stage);if(stage===9&&this.world.boss)this.world.boss.brioche=true;
   this.player={x:105,y:GROUND-PLAYER.h,w:PLAYER.w,h:PLAYER.h,vx:0,vy:0,ground:true,coyote:.12,extraJump:false,facing:1,inv:0,hearts:3,checkpoint:105,powers:{feather:false,shield:false,star:false}};
   this.gathered={};this.tokenBonus=false;this.world.target.forEach(([k])=>this.gathered[k]=0);
   this.camera=0;this.cameraY=0;this.clock=0;this.mode='play';this.pulses=[];this.hazards=[];this.events=[];this.cool=0;this.prevJump=false;this.prevAct=false;this.jumpBuffer=0;this.lastCheckpoint=-1;this.checkpointSave=null;this.lastMessage='';this.gateTip=false;this.ferryHint=false;this.liftHint=false;this.beltHint=false;this.pressureSuppress=false;this.proofSuppress=false;this.wheelSuppress=false;this.scaleSuppress=false;this.wheelExit=null;this.completed=false;
