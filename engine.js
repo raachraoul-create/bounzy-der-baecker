@@ -463,6 +463,14 @@ function addChocolateVariety(w,n){
   for(const [x,y,wid] of [[6910,450,125],[7100,370,135]])w.platforms.push({x,y,w:wid,h:28,type:'platform',oneway:true,briocheBypass:true});
  }
 }
+function addEclairVariety(w,n){
+ if(n<14||n>16||w.final)return;
+ const track=e=>{if(e.hopper||e.roller||e.trayGuard||e.right-e.left<100)return;Object.assign(e,{kind:'brioche',briocheOriginalKind:e.kind,briocheVariety:true,chaser:true,chaseState:'patrol',chaseClock:0,chaseNotice:false,trackTarget:true});};
+ const roll=e=>{if(e.hopper||e.roller||e.trayGuard||e.right-e.left<175)return;Object.assign(e,{kind:'swirl',briocheOriginalKind:e.kind,briocheVariety:true,roller:true,rollState:'patrol',rollClock:1.55,rollStart:e.x,rollTarget:e.x,rollNotice:false});};
+ if(n===14){for(const e of w.enemies){if(e.id===5)roll(e);if([2006,2008].includes(e.id))track(e);}}
+ if(n===15){for(const e of w.enemies.filter(e=>[2007,2009].includes(e.id)))track(e);for(const [j,c] of w.conveyors.entries())Object.assign(c,{briocheOriginalSpeed:c.speed,speed:(j%2?1:-1)*(150+5*j),briocheVariety:true});}
+ if(n===16){for(const e of w.enemies.filter(e=>[2007,2009,2011].includes(e.id)))track(e);for(const [x,y,wid] of [[8645,445,125],[8830,360,130]])w.platforms.push({x,y,w:wid,h:28,type:'platform',oneway:true,briocheBypass:true});}
+}
 function stepChaser(e,p,right,dt){
  const dx=(p.x+p.w/2)-(e.x+e.w/2),close=Math.abs(dx)<245&&p.y+p.h>e.y-45&&p.x+p.w/2>=e.left-70&&p.x+p.w/2<=right+e.w+70;
  e.chaseClock=Math.max(0,e.chaseClock-dt);
@@ -1052,7 +1060,7 @@ function verticalCameraStep(current,p,viewport={},dt=1/60,snap=false){
 class Game {
  constructor(stage=0,score=0){this.stage=clamp(Number(stage)||0,0,LEVELS.length-1);this.score=Number(score)||0;this.completed=false;this.startLevel(this.stage)}
  startLevel(stage){
-  this.stage=stage;this.stageStartScore=this.score;this.world=buildLevel(stage);if(stage===5&&this.world.boss)this.world.boss.croissant=true;relocateBlockedCheckpoints(this.world);addTrayGuards(this.world,stage);addCampaignMovement(this.world,stage);addSpringRoutes(this.world,stage);addPrepStations(this.world,stage);addCaramelRoutes(this.world,stage);addPressureLifts(this.world,stage);addEarlyRoof(this.world,stage);addQuetschHarvest(this.world,stage);addPendulums(this.world,stage);addProofChambers(this.world,stage);addWheelRoutes(this.world,stage);addScaleRoutes(this.world,stage);addLateExtension(this.world,stage);addOpeningVariety(this.world,stage);addBriocheVariety(this.world,stage);addChocolateVariety(this.world,stage);if(stage===13&&this.world.boss)this.world.boss.chocolate=true;if(stage===9&&this.world.boss)this.world.boss.brioche=true;
+  this.stage=stage;this.stageStartScore=this.score;this.world=buildLevel(stage);if(stage===5&&this.world.boss)this.world.boss.croissant=true;relocateBlockedCheckpoints(this.world);addTrayGuards(this.world,stage);addCampaignMovement(this.world,stage);addSpringRoutes(this.world,stage);addPrepStations(this.world,stage);addCaramelRoutes(this.world,stage);addPressureLifts(this.world,stage);addEarlyRoof(this.world,stage);addQuetschHarvest(this.world,stage);addPendulums(this.world,stage);addProofChambers(this.world,stage);addWheelRoutes(this.world,stage);addScaleRoutes(this.world,stage);addLateExtension(this.world,stage);addOpeningVariety(this.world,stage);addBriocheVariety(this.world,stage);addChocolateVariety(this.world,stage);addEclairVariety(this.world,stage);if(stage===13&&this.world.boss)this.world.boss.chocolate=true;if(stage===9&&this.world.boss)this.world.boss.brioche=true;
   this.player={x:105,y:GROUND-PLAYER.h,w:PLAYER.w,h:PLAYER.h,vx:0,vy:0,ground:true,coyote:.12,extraJump:false,facing:1,inv:0,hearts:3,checkpoint:105,powers:{feather:false,shield:false,star:false}};
   this.gathered={};this.tokenBonus=false;this.world.target.forEach(([k])=>this.gathered[k]=0);
   this.camera=0;this.cameraY=0;this.clock=0;this.mode='play';this.pulses=[];this.hazards=[];this.events=[];this.cool=0;this.prevJump=false;this.prevAct=false;this.jumpBuffer=0;this.lastCheckpoint=-1;this.checkpointSave=null;this.lastMessage='';this.gateTip=false;this.ferryHint=false;this.liftHint=false;this.beltHint=false;this.pressureSuppress=false;this.proofSuppress=false;this.wheelSuppress=false;this.scaleSuppress=false;this.wheelExit=null;this.completed=false;
