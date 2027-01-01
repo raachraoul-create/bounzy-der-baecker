@@ -471,6 +471,24 @@ function addEclairVariety(w,n){
  if(n===15){for(const e of w.enemies.filter(e=>[2007,2009].includes(e.id)))track(e);for(const [j,c] of w.conveyors.entries())Object.assign(c,{briocheOriginalSpeed:c.speed,speed:(j%2?1:-1)*(150+5*j),briocheVariety:true});}
  if(n===16){for(const e of w.enemies.filter(e=>[2007,2009,2011].includes(e.id)))track(e);for(const [x,y,wid] of [[8645,445,125],[8830,360,130]])w.platforms.push({x,y,w:wid,h:28,type:'platform',oneway:true,briocheBypass:true});}
 }
+// Physical cooling-tray passages in the three Quetschentaart campaign stages.
+// A baking rack crosses the lane at red; visible green time and a safety
+// sensor prevent crushing or blocking a player inside the passage.
+const COOLING_GATE_LEVELS={18:[[4480,2.1,3.8,0.8,0]],19:[[4640,2.7,3.0,.75,.4],[5530,2.8,2.6,.7,1.7]],20:[[1110,3.0,2.3,.65,0],[11486,3.1,2.0,.65,1.1]]};
+function coolingGatePose(q,t,p){
+ const cycle=q.closed+q.green+q.warn,phase=((t+q.offset)%cycle+cycle)%cycle;
+ const occupied=(!q.blocked&&p.x+p.w>q.x-16&&p.x<q.x+q.w+16)||(p.x+p.w>q.x&&p.x<q.x+q.w);
+ const state=phase<q.closed?(occupied?'hold':'closed'):phase<q.closed+q.green?'green':'warn';
+ const remain=state==='closed'?q.closed-phase:state==='green'?q.closed+q.green-phase:state==='warn'?cycle-phase:0;
+ return {state,remain,blocked:state==='closed',fraction:phase/cycle};
+}
+function addCoolingGates(w,n){const defs=COOLING_GATE_LEVELS[n];if(!defs||w.final)return;
+ w.coolingGates=defs.map(([x,closed,green,warn,offset],id)=>({id,x,y:-700,w:40,h:GROUND+700,closed,green,warn,offset,noticed:false,state:'closed',remain:closed,blocked:true,fraction:0,type:'coolingGate'}));
+ // The later workshop has a pursuing pastry and a rolling dough opponent;
+ // their previously safe patrol bounds and stable IDs are unchanged.
+ if(n===20){const e=w.enemies.find(q=>q.id===3&&!q.hopper&&!q.roller&&!q.trayGuard);if(e)Object.assign(e,{kind:'brioche',chaser:true,chaseState:'patrol',chaseClock:0,chaseNotice:false,trackTarget:true});const r=w.enemies.find(q=>q.id===4&&!q.hopper&&!q.roller&&!q.trayGuard);if(r&&r.right-r.left>=175)Object.assign(r,{kind:'swirl',roller:true,rollState:'patrol',rollClock:1.55,rollStart:r.x,rollTarget:r.x,rollNotice:false});}
+}
+function updateCoolingGates(g){for(const q of g.world.coolingGates||[]){Object.assign(q,coolingGatePose(q,g.clock,g.player));if(!q.noticed&&Math.abs(g.player.x+g.player.w/2-(q.x+q.w/2))<265){q.noticed=true;g.msg('Kühlblech-Schleuse: ROT = warten. GRÜN = durchlaufen! Gelb warnt vor dem nächsten Blech.');}}}
 function stepChaser(e,p,right,dt){
  const dx=(p.x+p.w/2)-(e.x+e.w/2),close=Math.abs(dx)<245&&p.y+p.h>e.y-45&&p.x+p.w/2>=e.left-70&&p.x+p.w/2<=right+e.w+70;
  e.chaseClock=Math.max(0,e.chaseClock-dt);
@@ -1060,7 +1078,7 @@ function verticalCameraStep(current,p,viewport={},dt=1/60,snap=false){
 class Game {
  constructor(stage=0,score=0){this.stage=clamp(Number(stage)||0,0,LEVELS.length-1);this.score=Number(score)||0;this.completed=false;this.startLevel(this.stage)}
  startLevel(stage){
-  this.stage=stage;this.stageStartScore=this.score;this.world=buildLevel(stage);if(stage===5&&this.world.boss)this.world.boss.croissant=true;relocateBlockedCheckpoints(this.world);addTrayGuards(this.world,stage);addCampaignMovement(this.world,stage);addSpringRoutes(this.world,stage);addPrepStations(this.world,stage);addCaramelRoutes(this.world,stage);addPressureLifts(this.world,stage);addEarlyRoof(this.world,stage);addQuetschHarvest(this.world,stage);addPendulums(this.world,stage);addProofChambers(this.world,stage);addWheelRoutes(this.world,stage);addScaleRoutes(this.world,stage);addLateExtension(this.world,stage);addOpeningVariety(this.world,stage);addBriocheVariety(this.world,stage);addChocolateVariety(this.world,stage);addEclairVariety(this.world,stage);if(stage===13&&this.world.boss)this.world.boss.chocolate=true;if(stage===9&&this.world.boss)this.world.boss.brioche=true;
+  this.stage=stage;this.stageStartScore=this.score;this.world=buildLevel(stage);if(stage===5&&this.world.boss)this.world.boss.croissant=true;relocateBlockedCheckpoints(this.world);addTrayGuards(this.world,stage);addCampaignMovement(this.world,stage);addSpringRoutes(this.world,stage);addPrepStations(this.world,stage);addCaramelRoutes(this.world,stage);addPressureLifts(this.world,stage);addEarlyRoof(this.world,stage);addQuetschHarvest(this.world,stage);addPendulums(this.world,stage);addProofChambers(this.world,stage);addWheelRoutes(this.world,stage);addScaleRoutes(this.world,stage);addLateExtension(this.world,stage);addOpeningVariety(this.world,stage);addBriocheVariety(this.world,stage);addChocolateVariety(this.world,stage);addEclairVariety(this.world,stage);addCoolingGates(this.world,stage);if(stage===13&&this.world.boss)this.world.boss.chocolate=true;if(stage===9&&this.world.boss)this.world.boss.brioche=true;
   this.player={x:105,y:GROUND-PLAYER.h,w:PLAYER.w,h:PLAYER.h,vx:0,vy:0,ground:true,coyote:.12,extraJump:false,facing:1,inv:0,hearts:3,checkpoint:105,powers:{feather:false,shield:false,star:false}};
   this.gathered={};this.tokenBonus=false;this.world.target.forEach(([k])=>this.gathered[k]=0);
   this.camera=0;this.cameraY=0;this.clock=0;this.mode='play';this.pulses=[];this.hazards=[];this.events=[];this.cool=0;this.prevJump=false;this.prevAct=false;this.jumpBuffer=0;this.lastCheckpoint=-1;this.checkpointSave=null;this.lastMessage='';this.gateTip=false;this.ferryHint=false;this.liftHint=false;this.beltHint=false;this.pressureSuppress=false;this.proofSuppress=false;this.wheelSuppress=false;this.scaleSuppress=false;this.wheelExit=null;this.completed=false;
@@ -1236,7 +1254,8 @@ class Game {
    if(q.opened){q.h=Math.max(0,q.h-420*dt);q.y=GROUND-q.h;}
    else if(!q.noticed&&Math.abs(p.x+p.w/2-(q.x+q.w/2))<220){q.noticed=true;this.msg('Mehlsperre: ANGRIFF oder X auf das goldene Schloss. Oder nimm den hohen Weg!');}
   }
-  const blockers=[...w.floor,...w.platforms.filter(q=>q.caramelState!=='down'),...w.ferries,...(w.shutters||[]).filter(q=>q.h>2),...(w.stationGates||[]).filter(q=>q.h>2),...(w.crumbs||[]).filter(q=>q.state!=='down'),...activeProofSteps(w),...activeScalePlatforms(w),...activeWheelBaskets(w).filter(b=>!this.wheelExit||!(w.wheelRoutes||[]).some(q=>q.id===this.wheelExit.id&&q.baskets.includes(b)))],solids=blockers.filter(q=>!q.oneway);
+  updateCoolingGates(this);
+  const blockers=[...w.floor,...(w.coolingGates||[]).filter(q=>q.blocked),...w.platforms.filter(q=>q.caramelState!=='down'),...w.ferries,...(w.shutters||[]).filter(q=>q.h>2),...(w.stationGates||[]).filter(q=>q.h>2),...(w.crumbs||[]).filter(q=>q.state!=='down'),...activeProofSteps(w),...activeScalePlatforms(w),...activeWheelBaskets(w).filter(b=>!this.wheelExit||!(w.wheelRoutes||[]).some(q=>q.id===this.wheelExit.id&&q.baskets.includes(b)))],solids=blockers.filter(q=>!q.oneway);
   // Gust cannot move a standing character, carry a rider or hurt them;
   // only the visible upper air rectangle changes horizontal velocity.
   const wind=!p.ground?(w.winds||[]).find(v=>v.active&&hit(p,v)):null;
@@ -1415,5 +1434,5 @@ class Game {
  restart(){this.score=this.stageStartScore;this.startLevel(this.stage)}
  next(){if((this.mode==='clear'||this.mode==='recipe'&&this.completed)&&this.stage<LEVELS.length-1){this.startLevel(this.stage+1);return true}return false}
 }
-return {Game,LATE_EXTENSIONS,addLateExtension,removeLateExtension,SCALE_LEVELS,addScaleRoutes,removeScaleRoutes,scaleWeight,scaleStartNear,scaleSelected,scaleAboard,activeScalePlatforms,moveScales,WHEEL_LEVELS,wheelPose,wheelLeverNear,wheelAboard,wheelSide,wheelBoardCandidate,addWheelRoutes,removeWheelRoutes,activeWheelBaskets,moveWheels,PROOF_LEVELS,addProofChambers,removeProofChambers,proofNear,proofOn,activeProofSteps,updateProofChambers,pendulumPose,pendulumHits,addPendulums,removePendulums,PENDULUM_LEVELS,harvestPose,harvestReach,addQuetschHarvest,stretchSide,sortSelected,sortBinX,stationNear,holdStation,createGamepadInput,renderSfx,createWarningCue,verticalCameraWindow,verticalCameraStep,SPRITE_HEIGHT,addEarlyRoof,removeEarlyRoof,createInputLatch,addCaramelRoutes,removeCaramelRoutes,addPressureLifts,removePressureLifts,pressureProgress,LEVELS,NAMES,W,H,GROUND,SAVE,PLAYER,buildLevel,hit,isFinal,dronePose,migrateSave,hopperPose,ventPose,BOSS_LABELS,bossAttack,bossCap,liftPose,windPose,trayPose,addTrayGuards,removeTrayGuards,addCampaignMovement,addSpringRoutes,removeCampaignMovement,addPrepStations,stationPosition,stationRequirements,gliderPose,stepRoller,visibleTileStart,gateBarrierX,relocateBlockedCheckpoints};
+return {Game,COOLING_GATE_LEVELS,coolingGatePose,addCoolingGates,updateCoolingGates,LATE_EXTENSIONS,addLateExtension,removeLateExtension,SCALE_LEVELS,addScaleRoutes,removeScaleRoutes,scaleWeight,scaleStartNear,scaleSelected,scaleAboard,activeScalePlatforms,moveScales,WHEEL_LEVELS,wheelPose,wheelLeverNear,wheelAboard,wheelSide,wheelBoardCandidate,addWheelRoutes,removeWheelRoutes,activeWheelBaskets,moveWheels,PROOF_LEVELS,addProofChambers,removeProofChambers,proofNear,proofOn,activeProofSteps,updateProofChambers,pendulumPose,pendulumHits,addPendulums,removePendulums,PENDULUM_LEVELS,harvestPose,harvestReach,addQuetschHarvest,stretchSide,sortSelected,sortBinX,stationNear,holdStation,createGamepadInput,renderSfx,createWarningCue,verticalCameraWindow,verticalCameraStep,SPRITE_HEIGHT,addEarlyRoof,removeEarlyRoof,createInputLatch,addCaramelRoutes,removeCaramelRoutes,addPressureLifts,removePressureLifts,pressureProgress,LEVELS,NAMES,W,H,GROUND,SAVE,PLAYER,buildLevel,hit,isFinal,dronePose,migrateSave,hopperPose,ventPose,BOSS_LABELS,bossAttack,bossCap,liftPose,windPose,trayPose,addTrayGuards,removeTrayGuards,addCampaignMovement,addSpringRoutes,removeCampaignMovement,addPrepStations,stationPosition,stationRequirements,gliderPose,stepRoller,visibleTileStart,gateBarrierX,relocateBlockedCheckpoints};
 });
